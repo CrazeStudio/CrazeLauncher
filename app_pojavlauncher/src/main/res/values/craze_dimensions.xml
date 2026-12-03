@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Portrait-era dimens (kept) -->
     <dimen name="craze_sidebar_width">108dp</dimen>
     <dimen name="craze_home_hero_height">104dp</dimen>
     <dimen name="craze_home_account_width">132dp</dimen>
     <dimen name="craze_home_play_width">72dp</dimen>
+
+    <!-- Landscape home (the launcher is landscape-only) -->
+    <dimen name="craze_land_sidebar_width">124dp</dimen>
+    <dimen name="craze_land_dock_width">236dp</dimen>
+    <dimen name="craze_nav_item_height">40dp</dimen>
+    <dimen name="craze_icon_button">40dp</dimen>
+    <dimen name="craze_button_height">40dp</dimen>
 </resources>

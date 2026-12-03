@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- Top bar -->
+    <string name="ch_app_name_caps">CRAZELAUNCHER</string>
+    <string name="ch_tagline">Play beyond limits</string>
+    <string name="ch_back">Back</string>
+    <string name="ch_discord">Discord</string>
+    <string name="ch_github">GitHub</string>
+
+    <!-- Sidebar -->
+    <string name="ch_nav_home">Home</string>
+    <string name="ch_nav_instances">Instances</string>
+    <string name="ch_nav_mods">Mods</string>
+    <string name="ch_nav_packs">Modpacks</string>
+    <string name="ch_nav_settings">Settings</string>
+
+    <!-- Quick actions -->
+    <string name="ch_quick_actions">Quick actions</string>
+    <string name="ch_card_new_instance">New instance</string>
+    <string name="ch_card_new_instance_sub">Create a profile</string>
+    <string name="ch_card_mods">Mods</string>
+    <string name="ch_card_mods_sub">Find and install</string>
+    <string name="ch_card_modpacks">Modpacks</string>
+    <string name="ch_card_modpacks_sub">Find and install</string>
+    <string name="ch_card_controls">Controls</string>
+    <string name="ch_card_controls_sub">Touch layout</string>
+    <string name="ch_card_jar">Install JAR</string>
+    <string name="ch_card_jar_sub">Forge, Fabric, more</string>
+    <string name="ch_card_news">News</string>
+    <string name="ch_card_news_sub">Latest releases</string>
+
+    <!-- Launch dock -->
+    <string name="ch_selected_instance">Selected instance</string>
+    <string name="ch_ready">Ready to launch</string>
+    <string name="ch_play">Play</string>
+    <string name="ch_play_sub">Minecraft: Java Edition</string>
+    <string name="ch_logs">Logs</string>
+    <string name="ch_files">Files</string>
+</resources>

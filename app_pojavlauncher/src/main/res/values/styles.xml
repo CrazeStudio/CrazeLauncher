@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Light or not? -->
+    <!-- Dark theme, single orange accent. All colours come from colors.xml tokens. -->
     <style name="AppTheme" parent="@style/Theme.AppCompat.NoActionBar">
         <item name="windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
@@ -17,37 +17,43 @@
         <item name="android:spinnerDropDownItemStyle">@style/CrazeSpinnerDropDownItem</item>
         <item name="spinnerDropDownItemStyle">@style/CrazeSpinnerDropDownItem</item>
 
-        <item name="colorAccent">#FF7900</item>
-        <item name="colorControlActivated">#FF7900</item>
-        <item name="colorControlNormal">#9AA4B2</item>
-        <item name="colorControlHighlight">#26FFFFFF</item>
-        <item name="android:textColor">#FFFFFF</item>
-        <item name="android:editTextColor">#FFFFFF</item>
-        <item name="android:textColorPrimary">#FFFFFF</item>
-        <item name="android:textColorSecondary">#8E98A5</item>
+        <item name="colorAccent">@color/craze_accent</item>
+        <item name="colorControlActivated">@color/craze_accent</item>
+        <item name="colorControlNormal">@color/craze_text_secondary</item>
+        <item name="colorControlHighlight">@color/craze_highlight</item>
+        <item name="android:textColor">@color/craze_text_primary</item>
+        <item name="android:editTextColor">@color/craze_text_primary</item>
+        <item name="android:textColorPrimary">@color/craze_text_primary</item>
+        <item name="android:textColorSecondary">@color/craze_text_muted</item>
+        <item name="android:textColorHint">@color/craze_text_muted</item>
 
         <item name="android:textSize">@dimen/_12ssp</item>
     </style>
 
     <style name="CrazeAlertDialogTheme" parent="Theme.AppCompat.Dialog.Alert">
         <item name="android:windowBackground">@drawable/bg_landscape_panel</item>
-        <item name="android:textColorPrimary">#FFFFFF</item>
-        <item name="android:textColorSecondary">#8E98A5</item>
-        <item name="colorAccent">#FF7900</item>
-        <item name="buttonBarPositiveButtonStyle">@style/CrazeDialogButton</item>
+        <item name="android:textColorPrimary">@color/craze_text_primary</item>
+        <item name="android:textColorSecondary">@color/craze_text_muted</item>
+        <item name="colorAccent">@color/craze_accent</item>
+        <item name="buttonBarPositiveButtonStyle">@style/CrazeDialogButton.Positive</item>
         <item name="buttonBarNegativeButtonStyle">@style/CrazeDialogButton.Negative</item>
         <item name="buttonBarNeutralButtonStyle">@style/CrazeDialogButton</item>
     </style>
 
     <style name="CrazeDialogButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
-        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textColor">@color/craze_text_primary</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:background">?attr/selectableItemBackground</item>
     </style>
 
+    <!-- Primary dialog action is accent-coloured so it reads as the main choice -->
+    <style name="CrazeDialogButton.Positive" parent="CrazeDialogButton">
+        <item name="android:textColor">@color/craze_accent</item>
+    </style>
+
     <style name="CrazeDialogButton.Negative" parent="CrazeDialogButton">
-        <item name="android:textColor">#8E98A5</item>
+        <item name="android:textColor">@color/craze_text_secondary</item>
     </style>
 
     <style name="CrazeSpinnerStyle" parent="Widget.AppCompat.Spinner">
@@ -55,7 +61,7 @@
     </style>
 
     <style name="CrazeSpinnerDropDownItem" parent="Widget.AppCompat.DropDownItem.Spinner">
-        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textColor">@color/craze_text_primary</item>
         <item name="android:background">?attr/selectableItemBackground</item>
     </style>
 
@@ -69,38 +75,132 @@
         <item name="dialogPreferenceStyle">@style/CrazePreference</item>
         <item name="editTextPreferenceStyle">@style/CrazePreference</item>
 
-        <item name="colorAccent">#FF7900</item>
-        <item name="colorControlActivated">#FF7900</item>
-        <item name="colorControlNormal">#9AA4B2</item>
-        <item name="colorControlHighlight">#26FFFFFF</item>
+        <item name="colorAccent">@color/craze_accent</item>
+        <item name="colorControlActivated">@color/craze_accent</item>
+        <item name="colorControlNormal">@color/craze_text_secondary</item>
+        <item name="colorControlHighlight">@color/craze_highlight</item>
     </style>
 
     <style name="CrazePreferenceCategory" parent="@style/Preference.Category">
-        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textColor">@color/craze_accent</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">13sp</item>
     </style>
 
     <style name="CrazePreference" parent="@style/Preference.Material">
-        <item name="android:textColorPrimary">#FFFFFF</item>
-        <item name="android:textColorSecondary">#8E98A5</item>
+        <item name="android:textColorPrimary">@color/craze_text_primary</item>
+        <item name="android:textColorSecondary">@color/craze_text_muted</item>
     </style>
 
     <style name="CrazePreference.CheckBox" parent="@style/Preference.CheckBoxPreference.Material">
-        <item name="android:textColorPrimary">#FFFFFF</item>
-        <item name="android:textColorSecondary">#8D9AA8</item>
+        <item name="android:textColorPrimary">@color/craze_text_primary</item>
+        <item name="android:textColorSecondary">@color/craze_text_muted</item>
     </style>
 
     <style name="CrazePreference.Switch" parent="@style/Preference.SwitchPreferenceCompat.Material">
-        <item name="android:textColorPrimary">#FFFFFF</item>
-        <item name="android:textColorSecondary">#8D9AA8</item>
+        <item name="android:textColorPrimary">@color/craze_text_primary</item>
+        <item name="android:textColorSecondary">@color/craze_text_muted</item>
     </style>
 
     <style name="CrazePreference.SeekBar" parent="@style/Preference.SeekBarPreference.Material">
-        <item name="android:textColorPrimary">#FFFFFF</item>
-        <item name="android:textColorSecondary">#8D9AA8</item>
+        <item name="android:textColorPrimary">@color/craze_text_primary</item>
+        <item name="android:textColorSecondary">@color/craze_text_muted</item>
     </style>
 
+    <!-- ===== Reusable CrazeLauncher UI styles ===== -->
+
+    <!-- Sidebar navigation -->
+    <style name="CrazeNavItem">
+        <item name="android:background">@drawable/bg_craze_nav_item</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="CrazeNavItem.Active">
+        <item name="android:background">@drawable/bg_landscape_active_tab</item>
+    </style>
+
+    <style name="CrazeNavIcon">
+        <item name="android:tint">@color/craze_text_secondary</item>
+    </style>
+
+    <style name="CrazeNavIcon.Active">
+        <item name="android:tint">@color/craze_accent</item>
+    </style>
+
+    <style name="CrazeNavLabel">
+        <item name="android:textColor">@color/craze_text_secondary</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="CrazeNavLabel.Active">
+        <item name="android:textColor">@color/craze_accent</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Text roles -->
+    <style name="CrazeText.Overline">
+        <item name="android:textColor">@color/craze_text_muted</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="CrazeText.CardTitle">
+        <item name="android:textColor">@color/craze_text_primary</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="CrazeText.CardSubtitle">
+        <item name="android:textColor">@color/craze_text_muted</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- Quick-action grid cards -->
+    <style name="CrazeActionCard">
+        <item name="android:background">@drawable/bg_craze_card_clickable</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="CrazeActionIcon">
+        <item name="android:tint">@color/craze_accent</item>
+    </style>
+
+    <!-- Small secondary buttons (Logs / Files) -->
+    <style name="CrazeSecondaryButton">
+        <item name="android:background">@drawable/bg_craze_card_clickable</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- Top-bar icon buttons -->
+    <style name="CrazeIconButton">
+        <item name="android:background">?selectableItemBackgroundBorderless</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="android:padding">8dp</item>
+    </style>
+
+    <!-- Existing helper styles -->
     <style name="LauncherFragment_Divider">
         <item name="android:layout_width">@dimen/padding_tiny</item>
         <item name="android:layout_height">0dp</item>
