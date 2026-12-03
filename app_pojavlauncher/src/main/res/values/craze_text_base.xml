@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Parent for the CrazeText.* text-role styles in styles.xml -->
+    <style name="CrazeText" />
+</resources>
