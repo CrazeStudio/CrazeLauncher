@@ -87,7 +87,7 @@
                     android:textColorHint="@color/text_tertiary"
                     android:textSize="15sp" />
 
-                <!-- Submit Button -->
+                <!-- Submit Button: pastel gradient with dark text -->
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/login_button"
                     android:layout_width="match_parent"
@@ -96,7 +96,7 @@
                     android:stateListAnimator="@null"
                     android:text="@string/login_online_login_label"
                     android:textAllCaps="false"
-                    android:textColor="@color/craze_text_primary"
+                    android:textColor="@color/craze_on_accent"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
