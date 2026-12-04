@@ -3,16 +3,16 @@
     <item android:state_checked="true">
         <shape android:shape="rectangle">
             <corners android:radius="10dp" />
-            <solid android:color="#26FFFFFF" />
-            <stroke android:width="1.5dp" android:color="#FFFFFFFF" />
+            <solid android:color="@color/craze_accent_soft" />
+            <stroke android:width="1.5dp" android:color="@color/craze_accent" />
             <padding android:left="12dp" android:top="6dp" android:right="12dp" android:bottom="6dp" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="10dp" />
-            <solid android:color="#FF000000" />
-            <stroke android:width="1dp" android:color="#FF000000" />
+            <solid android:color="@color/craze_surface" />
+            <stroke android:width="1dp" android:color="@color/craze_border" />
             <padding android:left="12dp" android:top="6dp" android:right="12dp" android:bottom="6dp" />
         </shape>
     </item>

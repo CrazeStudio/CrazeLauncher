@@ -11,11 +11,19 @@
     <color name="craze_play_start">#FF818CF8</color>
     <color name="craze_play_end">#FFB794F6</color>
 
+    <!-- Pastel gradient used by secondary filled buttons (dark text on top) -->
+    <color name="craze_pastel_end">#FFC4B5FD</color>
+
     <!-- Soft chip fills behind quick-action icons -->
     <color name="craze_chip_indigo">#29818CF8</color>
     <color name="craze_chip_teal">#292DD4BF</color>
     <color name="craze_chip_amber">#33FBBF24</color>
     <color name="craze_chip_pink">#33F9A8D4</color>
+    <color name="craze_chip_green">#2934D399</color>
+    <color name="craze_chip_green_stroke">#6634D399</color>
+
+    <!-- Light scrim end colour -->
+    <color name="craze_scrim_end">#F0FAFBFF</color>
 
     <!-- Soft error / destructive tone that stays readable on light surfaces -->
     <color name="craze_danger">#FFF26B6B</color>
