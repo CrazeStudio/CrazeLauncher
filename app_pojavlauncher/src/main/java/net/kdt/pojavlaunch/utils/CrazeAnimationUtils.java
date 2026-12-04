@@ -215,6 +215,17 @@ public final class CrazeAnimationUtils {
         return loops;
     }
 
+    /**
+     * Gently floats a single view up and down (used for empty-state illustrations).
+     */
+    public static Loops startFloating(@Nullable View view) {
+        Loops loops = new Loops();
+        if (view == null || !animationsEnabled(view)) return loops;
+        float density = view.getResources().getDisplayMetrics().density;
+        bob(loops, view, 6f * density, 2200L, 0L, 3f);
+        return loops;
+    }
+
     private static void bob(Loops loops, @Nullable View view, float amplitudePx,
                             long durationMs, long startDelayMs, float rotationDeg) {
         if (view == null) return;
