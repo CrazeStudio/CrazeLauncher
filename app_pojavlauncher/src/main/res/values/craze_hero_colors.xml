@@ -1,30 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Hero banner sky + text -->
+    <!-- Hero banner sky + text (a bright banner that pops on the charcoal background) -->
     <color name="craze_sky_top">#FFBAE6FD</color>
     <color name="craze_sky_bottom">#FFF0F9FF</color>
-    <color name="craze_hero_overline">#FF4F94C9</color>
-    <color name="craze_hero_title">#FF2F6FA8</color>
-    <color name="craze_hero_subtitle">#FF5B9BD0</color>
+    <color name="craze_hero_overline">#FF3F7FB3</color>
+    <color name="craze_hero_title">#FF1E4F80</color>
+    <color name="craze_hero_subtitle">#FF3F7FB3</color>
 
     <!-- Play button gradient -->
-    <color name="craze_play_start">#FF818CF8</color>
-    <color name="craze_play_end">#FFB794F6</color>
+    <color name="craze_play_start">#FF9AA5FF</color>
+    <color name="craze_play_end">#FFC4A8FF</color>
 
     <!-- Pastel gradient used by secondary filled buttons (dark text on top) -->
-    <color name="craze_pastel_end">#FFC4B5FD</color>
+    <color name="craze_pastel_end">#FFD5C4FF</color>
 
     <!-- Soft chip fills behind quick-action icons -->
-    <color name="craze_chip_indigo">#29818CF8</color>
-    <color name="craze_chip_teal">#292DD4BF</color>
-    <color name="craze_chip_amber">#33FBBF24</color>
-    <color name="craze_chip_pink">#33F9A8D4</color>
-    <color name="craze_chip_green">#2934D399</color>
-    <color name="craze_chip_green_stroke">#6634D399</color>
+    <color name="craze_chip_indigo">#2E9AA5FF</color>
+    <color name="craze_chip_teal">#2E5EEAD4</color>
+    <color name="craze_chip_amber">#33FFD166</color>
+    <color name="craze_chip_pink">#33FF9EC7</color>
+    <color name="craze_chip_green">#2E6EE7B7</color>
+    <color name="craze_chip_green_stroke">#666EE7B7</color>
 
-    <!-- Light scrim end colour -->
-    <color name="craze_scrim_end">#F0FAFBFF</color>
+    <!-- Dark scrim end colour -->
+    <color name="craze_scrim_end">#F01B1D26</color>
 
-    <!-- Soft error / destructive tone that stays readable on light surfaces -->
-    <color name="craze_danger">#FFF26B6B</color>
+    <!-- Soft error / destructive tone that stays readable on charcoal surfaces -->
+    <color name="craze_danger">#FFFF8A8A</color>
 </resources>

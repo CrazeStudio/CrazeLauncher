@@ -22,7 +22,13 @@ public class MineButton extends androidx.appcompat.widget.AppCompatButton {
 	public void init() {
 		setTypeface(ResourcesCompat.getFont(getContext(), R.font.noto_sans_bold));
 		setBackground(ResourcesCompat.getDrawable(getResources(), R.drawable.mine_button_background, null));
-		setTextColor(ContextCompat.getColor(getContext(), R.color.craze_text_primary));
+		// Dark text on the pastel button; disabled state falls back to muted grey.
+		setTextColor(new android.content.res.ColorStateList(
+				new int[][]{new int[]{-android.R.attr.state_enabled}, new int[]{}},
+				new int[]{
+						ContextCompat.getColor(getContext(), R.color.craze_text_muted),
+						ContextCompat.getColor(getContext(), R.color.craze_on_accent)
+				}));
 		setAllCaps(false);
 		setStateListAnimator(null);
 		setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimensionPixelSize(R.dimen._13ssp));

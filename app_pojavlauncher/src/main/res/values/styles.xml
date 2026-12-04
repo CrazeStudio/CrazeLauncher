@@ -1,16 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Light theme. All colors come from colors.xml tokens. -->
-    <style name="AppTheme" parent="@style/Theme.AppCompat.Light.NoActionBar">
+    <!-- Soft dark theme. All colors come from colors.xml tokens. -->
+    <style name="AppTheme" parent="@style/Theme.AppCompat.NoActionBar">
         <item name="windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
         <item name="android:windowContentOverlay">@null</item>
         <item name="android:statusBarColor">@color/background_status_bar</item>
         <item name="android:navigationBarColor">@color/background_app</item>
         <item name="android:windowBackground">@color/background_app</item>
-        <!-- Dark status/navigation bar icons so they stay visible on the light background. -->
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="preferenceTheme">@style/CrazePreferenceTheme</item>
 
         <item name="android:alertDialogTheme">@style/CrazeAlertDialogTheme</item>
@@ -33,7 +32,7 @@
         <item name="android:textSize">@dimen/_12ssp</item>
     </style>
 
-    <style name="CrazeAlertDialogTheme" parent="Theme.AppCompat.Light.Dialog.Alert">
+    <style name="CrazeAlertDialogTheme" parent="Theme.AppCompat.Dialog.Alert">
         <item name="android:windowBackground">@drawable/bg_landscape_panel</item>
         <item name="android:textColorPrimary">@color/craze_text_primary</item>
         <item name="android:textColorSecondary">@color/craze_text_muted</item>
@@ -50,9 +49,9 @@
         <item name="android:background">?attr/selectableItemBackground</item>
     </style>
 
-    <!-- Primary dialog action uses the accent colour. -->
+    <!-- Primary dialog action uses the pastel accent colour. -->
     <style name="CrazeDialogButton.Positive" parent="CrazeDialogButton">
-        <item name="android:textColor">@color/craze_accent_dark</item>
+        <item name="android:textColor">@color/craze_accent</item>
     </style>
 
     <style name="CrazeDialogButton.Negative" parent="CrazeDialogButton">
@@ -84,23 +83,29 @@
         <item name="colorControlHighlight">@color/craze_highlight</item>
     </style>
 
+    <!-- Category heading: small accent caps label. -->
     <style name="CrazePreferenceCategory" parent="@style/Preference.Category">
-        <item name="android:textColor">@color/craze_accent_dark</item>
+        <item name="android:layout">@layout/craze_preference_category</item>
+        <item name="android:textColor">@color/craze_accent</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">13sp</item>
     </style>
 
+    <!-- Each preference row is a rounded card. -->
     <style name="CrazePreference" parent="@style/Preference.Material">
+        <item name="android:layout">@layout/craze_preference</item>
         <item name="android:textColorPrimary">@color/craze_text_primary</item>
         <item name="android:textColorSecondary">@color/craze_text_muted</item>
     </style>
 
     <style name="CrazePreference.CheckBox" parent="@style/Preference.CheckBoxPreference.Material">
+        <item name="android:layout">@layout/craze_preference</item>
         <item name="android:textColorPrimary">@color/craze_text_primary</item>
         <item name="android:textColorSecondary">@color/craze_text_muted</item>
     </style>
 
     <style name="CrazePreference.Switch" parent="@style/Preference.SwitchPreferenceCompat.Material">
+        <item name="android:layout">@layout/craze_preference</item>
         <item name="android:textColorPrimary">@color/craze_text_primary</item>
         <item name="android:textColorSecondary">@color/craze_text_muted</item>
     </style>

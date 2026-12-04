@@ -7,7 +7,7 @@
     android:orientation="vertical">
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="64dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp">
@@ -20,15 +20,35 @@
             android:padding="10dp"
             android:src="@drawable/ic_craze_back"
             app:tint="@color/craze_text_secondary" />
-        <TextView
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="12dp"
+            android:background="@drawable/bg_craze_chip_indigo"
+            android:contentDescription="@null"
+            android:padding="8dp"
+            android:src="@drawable/ic_px_sliders"
+            app:tint="@color/craze_accent" />
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:text="Settings"
-            android:textColor="@color/craze_text_primary"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:orientation="vertical">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Settings"
+                android:textColor="@color/craze_text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tune performance, video and controls"
+                android:textColor="@color/craze_text_muted"
+                android:textSize="11sp" />
+        </LinearLayout>
     </LinearLayout>
     <View
         android:layout_width="match_parent"
@@ -39,6 +59,8 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipToPadding="false"
         android:paddingHorizontal="12dp"
+        android:paddingTop="4dp"
         android:paddingBottom="8dp" />
 </LinearLayout>
