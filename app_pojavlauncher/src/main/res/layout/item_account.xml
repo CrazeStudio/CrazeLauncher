@@ -33,12 +33,9 @@
         android:layout_height="36dp"
         android:background="@drawable/bg_craze_edit_btn"
         android:src="@drawable/ic_px_trash"
-        app:tint="@color/secondary_text"
+        app:tint="@color/craze_danger"
         android:padding="8dp"
         android:scaleType="centerInside"
         android:contentDescription="@string/global_delete" />
 
 </LinearLayout>
-
-
-
