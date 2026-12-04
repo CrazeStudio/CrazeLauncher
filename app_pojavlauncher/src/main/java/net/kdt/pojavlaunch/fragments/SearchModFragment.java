@@ -6,7 +6,6 @@ import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -21,6 +20,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.core.math.MathUtils;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -275,14 +275,15 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
 
     private void updateFilterBadge() {
         if (mFilterBadge != null) {
+            Context context = mFilterBadge.getContext();
             String ver = mSearchFilters.mcVersion;
             if (ver != null && !ver.isEmpty()) {
                 mFilterBadge.setText("MC: " + ver);
-                mFilterBadge.setTextColor(Color.parseColor("#FFFFFF"));
+                mFilterBadge.setTextColor(ContextCompat.getColor(context, R.color.craze_accent_dark));
                 if (mFilterClear != null) mFilterClear.setVisibility(View.VISIBLE);
             } else {
                 mFilterBadge.setText("All MC Versions");
-                mFilterBadge.setTextColor(Color.parseColor("#9E9E9E"));
+                mFilterBadge.setTextColor(ContextCompat.getColor(context, R.color.craze_text_muted));
                 if (mFilterClear != null) mFilterClear.setVisibility(View.GONE);
             }
         }
@@ -330,13 +331,14 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
 
     private void setChipStyle(TextView chip, boolean isSelected) {
         if (chip == null) return;
+        Context context = chip.getContext();
         if (isSelected) {
             chip.setBackgroundResource(R.drawable.bg_craze_chip_selected);
-            chip.setTextColor(Color.WHITE);
+            chip.setTextColor(ContextCompat.getColor(context, R.color.craze_on_accent));
             chip.setTypeface(null, android.graphics.Typeface.BOLD);
         } else {
             chip.setBackgroundResource(R.drawable.bg_craze_chip_unselected);
-            chip.setTextColor(Color.parseColor("#9E9E9E"));
+            chip.setTextColor(ContextCompat.getColor(context, R.color.craze_text_secondary));
             chip.setTypeface(null, android.graphics.Typeface.NORMAL);
         }
     }
@@ -364,7 +366,7 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
             mStatusTextView.setVisibility(View.VISIBLE);
             switch (error) {
                 case ERROR_INTERNAL:
-                    mStatusTextView.setTextColor(Color.WHITE);
+                    mStatusTextView.setTextColor(ContextCompat.getColor(mStatusTextView.getContext(), R.color.craze_danger));
                     mStatusTextView.setText(R.string.search_modpack_error);
                     break;
                 case ERROR_NO_RESULTS:

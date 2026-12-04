@@ -29,6 +29,9 @@ public class InstanceManagementFragment extends Fragment {
     public static final String TAG = "InstanceManagementFragment";
 
     private LinearLayout mInstancesContainer;
+    private View mEmptyState;
+    private boolean mItemsAnimated;
+    private CrazeAnimationUtils.Loops mEmptyLoops;
 
     public InstanceManagementFragment() {
         super(R.layout.fragment_instance_management);
@@ -38,6 +41,8 @@ public class InstanceManagementFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         mInstancesContainer = view.findViewById(R.id.instances_container);
+        mEmptyState = view.findViewById(R.id.instances_empty);
+        mItemsAnimated = false;
 
         View createCard = view.findViewById(R.id.card_create_instance_action);
 
@@ -54,6 +59,22 @@ public class InstanceManagementFragment extends Fragment {
     public void onResume() {
         super.onResume();
         loadAndDisplayInstances();
+        if (mEmptyLoops != null) mEmptyLoops.resume();
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        if (mEmptyLoops != null) mEmptyLoops.pause();
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (mEmptyLoops != null) {
+            mEmptyLoops.cancel();
+            mEmptyLoops = null;
+        }
+        super.onDestroyView();
     }
 
     private void loadAndDisplayInstances() {
@@ -142,6 +163,19 @@ public class InstanceManagementFragment extends Fragment {
                 }
 
                 mInstancesContainer.addView(itemView);
+            }
+
+            boolean isEmpty = instances.isEmpty();
+            if (mEmptyState != null) {
+                mEmptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+                if (isEmpty && mEmptyLoops == null) {
+                    mEmptyLoops = CrazeAnimationUtils.startFloating(mEmptyState.findViewById(R.id.instances_empty_block));
+                }
+            }
+            // Stagger the rows in only the first time the list is shown.
+            if (!isEmpty && !mItemsAnimated) {
+                mItemsAnimated = true;
+                CrazeAnimationUtils.animateStaggeredChildren(mInstancesContainer);
             }
         } catch (IOException e) {
             Tools.showError(requireContext(), e);
