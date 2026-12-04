@@ -1,63 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Monochrome legacy names retained for existing views and code. -->
-    <color name="control_button_color">#33FFFFFF</color>
-    <color name="control_button_pressed_color">#66FFFFFF</color>
-    <color name="minebutton_color">#FFFFFFFF</color>
-    <color name="background_app">#FF000000</color>
-    <color name="divider">#33FFFFFF</color>
-    <color name="background_overlay">#FF000000</color>
-    <color name="background_status_bar">#FF000000</color>
-    <color name="background_bottom_bar">#FF000000</color>
-    <color name="icon_outline_color">#FFFFFFFF</color>
+    <!-- Light premium palette. Legacy names are kept so existing views and code keep working. -->
+    <color name="control_button_color">#1F0F172A</color>
+    <color name="control_button_pressed_color">#330F172A</color>
+    <color name="minebutton_color">#FF1F2937</color>
+    <color name="background_app">#FFF5F7FB</color>
+    <color name="divider">#1F0F172A</color>
+    <color name="background_overlay">#FFF5F7FB</color>
+    <color name="background_status_bar">#FFF5F7FB</color>
+    <color name="background_bottom_bar">#FFFFFFFF</color>
+    <color name="icon_outline_color">#FF1F2937</color>
 
-    <color name="card_surface">#FF000000</color>
-    <color name="card_surface_elevated">#FF000000</color>
-    <color name="card_surface_hover">#FF000000</color>
-    <color name="card_border">#40FFFFFF</color>
-    <color name="card_border_highlight">#80FFFFFF</color>
+    <color name="card_surface">#FFFFFFFF</color>
+    <color name="card_surface_elevated">#FFFFFFFF</color>
+    <color name="card_surface_hover">#FFEEF2FF</color>
+    <color name="card_border">#1A0F172A</color>
+    <color name="card_border_highlight">#335B5BD6</color>
 
-    <color name="glass_bg_panel">#FF000000</color>
-    <color name="glass_bg_card">#FF000000</color>
-    <color name="glass_stroke">#40FFFFFF</color>
-    <color name="glass_stroke_bright">#80FFFFFF</color>
-    <color name="glass_glow">#22FFFFFF</color>
+    <color name="glass_bg_panel">#FFFFFFFF</color>
+    <color name="glass_bg_card">#FFFFFFFF</color>
+    <color name="glass_stroke">#1A0F172A</color>
+    <color name="glass_stroke_bright">#335B5BD6</color>
+    <color name="glass_glow">#145B5BD6</color>
 
-    <color name="primary_text">#FFFFFFFF</color>
-    <color name="secondary_text">#CCFFFFFF</color>
-    <color name="text_tertiary">#99FFFFFF</color>
+    <color name="primary_text">#FF111827</color>
+    <color name="secondary_text">#FF4B5563</color>
+    <color name="text_tertiary">#FF6B7280</color>
 
-    <!-- Historical status/accent names now resolve to monochrome white. -->
-    <color name="accent_green">#FFFFFFFF</color>
-    <color name="accent_green_dark">#FFFFFFFF</color>
-    <color name="accent_emerald_glow">#FFFFFFFF</color>
-    <color name="accent_cyan">#FFFFFFFF</color>
-    <color name="accent_indigo">#FFFFFFFF</color>
-    <color name="accent_purple">#FFFFFFFF</color>
-    <color name="badge_bg">#FF000000</color>
-    <color name="badge_border">#80FFFFFF</color>
+    <!-- Accent palette: these now carry real colour. -->
+    <color name="accent_green">#FF10B981</color>
+    <color name="accent_green_dark">#FF059669</color>
+    <color name="accent_emerald_glow">#FF34D399</color>
+    <color name="accent_cyan">#FF06B6D4</color>
+    <color name="accent_indigo">#FF6366F1</color>
+    <color name="accent_purple">#FFA855F7</color>
+    <color name="badge_bg">#FFFFFFFF</color>
+    <color name="badge_border">#336366F1</color>
 
-    <!-- CrazeLauncher monochrome design tokens. -->
-    <color name="craze_accent">#FFFFFFFF</color>
-    <color name="craze_accent_light">#FFFFFFFF</color>
-    <color name="craze_accent_dark">#FFFFFFFF</color>
-    <color name="craze_accent_soft">#22FFFFFF</color>
-    <color name="craze_accent_stroke">#66FFFFFF</color>
-    <color name="craze_ripple_accent">#33FFFFFF</color>
-    <color name="craze_on_accent">#FF000000</color>
-    <color name="craze_on_accent_muted">#FF000000</color>
+    <!-- Extra accents for chips, highlights and gradients. -->
+    <color name="craze_pink">#FFF472B6</color>
+    <color name="craze_amber">#FFF59E0B</color>
+    <color name="craze_teal">#FF14B8A6</color>
+    <color name="craze_sky">#FF38BDF8</color>
 
-    <!-- All cards and panels remain true black; white strokes define hierarchy. -->
-    <color name="craze_surface_top">#FF000000</color>
-    <color name="craze_surface">#FF000000</color>
-    <color name="craze_surface_bottom">#FF000000</color>
-    <color name="craze_border">#40FFFFFF</color>
-    <color name="craze_highlight">#26FFFFFF</color>
-    <color name="craze_disabled">#1AFFFFFF</color>
+    <!-- CrazeLauncher design tokens. -->
+    <color name="craze_accent">#FF5B5BD6</color>
+    <color name="craze_accent_light">#FF818CF8</color>
+    <color name="craze_accent_dark">#FF4338CA</color>
+    <color name="craze_accent_soft">#1F5B5BD6</color>
+    <color name="craze_accent_stroke">#665B5BD6</color>
+    <color name="craze_ripple_accent">#335B5BD6</color>
+    <color name="craze_on_accent">#FFFFFFFF</color>
+    <color name="craze_on_accent_muted">#DDFFFFFF</color>
 
-    <color name="craze_text_primary">#FFFFFFFF</color>
-    <color name="craze_text_secondary">#E6FFFFFF</color>
-    <color name="craze_text_muted">#99FFFFFF</color>
+    <!-- Soft, slightly tinted surfaces for depth on the light background. -->
+    <color name="craze_surface_top">#FFFFFFFF</color>
+    <color name="craze_surface">#FFFFFFFF</color>
+    <color name="craze_surface_bottom">#FFF8FAFF</color>
+    <color name="craze_border">#1A0F172A</color>
+    <color name="craze_highlight">#14FFFFFF</color>
+    <color name="craze_disabled">#1A0F172A</color>
 
-    <color name="craze_status_ready">#FFFFFFFF</color>
+    <color name="craze_text_primary">#FF111827</color>
+    <color name="craze_text_secondary">#FF374151</color>
+    <color name="craze_text_muted">#FF6B7280</color>
+
+    <color name="craze_status_ready">#FF10B981</color>
 </resources>
