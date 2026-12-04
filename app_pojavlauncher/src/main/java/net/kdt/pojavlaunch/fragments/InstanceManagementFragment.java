@@ -1,10 +1,5 @@
 package net.kdt.pojavlaunch.fragments;
 
-import android.content.ClipData;
-import android.content.ClipboardManager;
-import android.content.Context;
-import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -44,24 +39,7 @@ public class InstanceManagementFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         mInstancesContainer = view.findViewById(R.id.instances_container);
 
-        View webLinkCard = view.findViewById(R.id.web_link_card);
         View createCard = view.findViewById(R.id.card_create_instance_action);
-
-        if (webLinkCard != null) {
-            CrazeAnimationUtils.attachTouchFeedback(webLinkCard);
-            webLinkCard.setOnClickListener(v -> {
-                String url = "https://Crazelauncher-steel.vercel.app";
-                try {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                    startActivity(intent);
-                } catch (Exception e) {
-                    ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
-                    ClipData clip = ClipData.newPlainText("CrazeLauncher Web", url);
-                    if (clipboard != null) clipboard.setPrimaryClip(clip);
-                    Toast.makeText(requireContext(), "Copied web link to clipboard: " + url, Toast.LENGTH_LONG).show();
-                }
-            });
-        }
 
         if (createCard != null) {
             CrazeAnimationUtils.attachTouchFeedback(createCard);
