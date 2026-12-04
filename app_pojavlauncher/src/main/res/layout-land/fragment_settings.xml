@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="horizontal"
-    android:background="#0A0D14"
+    android:background="#0D0D0D"
     android:padding="8dp">
 
     <!-- Left Sidebar: Category Deck (Fixed 240dp) with Frosted Glass -->
@@ -57,7 +57,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Graphics, controls &amp; runtime"
-                    android:textColor="#8D9AA8"
+                    android:textColor="#989898"
                     android:textSize="9.5sp"
                     android:layout_marginTop="1dp" />
             </LinearLayout>
@@ -125,7 +125,7 @@
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:src="@drawable/ic_px_gamepad"
-                        app:tint="#8D9AA8" />
+                        app:tint="#989898" />
 
                     <TextView
                         android:id="@+id/text_controls"
@@ -133,7 +133,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
                         android:text="Control Settings"
-                        android:textColor="#8D9AA8"
+                        android:textColor="#989898"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -156,7 +156,7 @@
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:src="@drawable/ic_px_java"
-                        app:tint="#8D9AA8" />
+                        app:tint="#989898" />
 
                     <TextView
                         android:id="@+id/text_java"
@@ -164,7 +164,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
                         android:text="Java &amp; Memory"
-                        android:textColor="#8D9AA8"
+                        android:textColor="#989898"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -187,7 +187,7 @@
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:src="@drawable/ic_px_alt_sliders"
-                        app:tint="#8D9AA8" />
+                        app:tint="#989898" />
 
                     <TextView
                         android:id="@+id/text_misc"
@@ -195,7 +195,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
                         android:text="Miscellaneous"
-                        android:textColor="#8D9AA8"
+                        android:textColor="#989898"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -218,7 +218,7 @@
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:src="@drawable/ic_px_experiment"
-                        app:tint="#8D9AA8" />
+                        app:tint="#989898" />
 
                     <TextView
                         android:id="@+id/text_experimental"
@@ -226,7 +226,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
                         android:text="Experimental"
-                        android:textColor="#8D9AA8"
+                        android:textColor="#989898"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -254,7 +254,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Settings auto-save on change"
-                android:textColor="#8D9AA8"
+                android:textColor="#989898"
                 android:textSize="9.5sp" />
         </LinearLayout>
 

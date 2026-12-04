@@ -30,7 +30,7 @@
   <!-- Dimensional Shadow Base (Isometric Hexagon) -->
   <path
       android:pathData="M54,24 L80,39 L80,69 L54,84 L28,69 L28,39 Z"
-      android:fillColor="#040609" />
+      android:fillColor="#FF000000" />
 
   <!-- Top Isometric Facet (Pure Specular White to Crisp Silver) -->
   <path
@@ -42,9 +42,9 @@
           android:endX="54"
           android:endY="54"
           android:type="linear">
-        <item android:offset="0.0" android:color="#FFFFFF" />
-        <item android:offset="0.55" android:color="#E2E8F0" />
-        <item android:offset="1.0" android:color="#CBD5E1" />
+        <item android:offset="0.0" android:color="#FFFFFFFF" />
+        <item android:offset="0.55" android:color="#FFFFFFFF" />
+        <item android:offset="1.0" android:color="#FFFFFFFF" />
       </gradient>
     </aapt:attr>
   </path>
@@ -59,10 +59,10 @@
           android:endX="54"
           android:endY="84"
           android:type="linear">
-        <item android:offset="0.0" android:color="#E2E8F0" />
-        <item android:offset="0.4" android:color="#94A3B8" />
-        <item android:offset="0.85" android:color="#64748B" />
-        <item android:offset="1.0" android:color="#334155" />
+        <item android:offset="0.0" android:color="#FFFFFFFF" />
+        <item android:offset="0.4" android:color="#FFFFFFFF" />
+        <item android:offset="0.85" android:color="#FF000000" />
+        <item android:offset="1.0" android:color="#FF000000" />
       </gradient>
     </aapt:attr>
   </path>
@@ -77,10 +77,10 @@
           android:endX="54"
           android:endY="84"
           android:type="linear">
-        <item android:offset="0.0" android:color="#94A3B8" />
-        <item android:offset="0.35" android:color="#475569" />
-        <item android:offset="0.75" android:color="#1E293B" />
-        <item android:offset="1.0" android:color="#0F172A" />
+        <item android:offset="0.0" android:color="#FFFFFFFF" />
+        <item android:offset="0.35" android:color="#FF000000" />
+        <item android:offset="0.75" android:color="#FF000000" />
+        <item android:offset="1.0" android:color="#FF000000" />
       </gradient>
     </aapt:attr>
   </path>
@@ -89,17 +89,17 @@
   <!-- Top Face Channel Groove -->
   <path
       android:pathData="M54,28 L72,38.5 L54,49 L36,38.5 Z"
-      android:fillColor="#040609" />
+      android:fillColor="#FF000000" />
 
   <!-- Left Face Geometric Speed Slots -->
   <path
       android:pathData="M33,45 L50,55 L50,60 L33,50 Z M33,54 L50,64 L50,69 L33,59 Z"
-      android:fillColor="#040609" />
+      android:fillColor="#FF000000" />
 
   <!-- Right Face Geometric Chevron Slot -->
   <path
       android:pathData="M58,55 L75,45 L75,50 L58,60 Z M58,64 L75,54 L75,59 L58,69 Z"
-      android:fillColor="#040609" />
+      android:fillColor="#FF000000" />
 
   <!-- Central Floating Nexus Diamond (Pure Brilliant White Core) -->
   <path
@@ -111,8 +111,8 @@
           android:endX="54"
           android:endY="49"
           android:type="linear">
-        <item android:offset="0.0" android:color="#FFFFFF" />
-        <item android:offset="1.0" android:color="#E2E8F0" />
+        <item android:offset="0.0" android:color="#FFFFFFFF" />
+        <item android:offset="1.0" android:color="#FFFFFFFF" />
       </gradient>
     </aapt:attr>
   </path>
@@ -127,8 +127,8 @@
           android:endX="54"
           android:endY="63"
           android:type="linear">
-        <item android:offset="0.0" android:color="#CBD5E1" />
-        <item android:offset="1.0" android:color="#64748B" />
+        <item android:offset="0.0" android:color="#FFFFFFFF" />
+        <item android:offset="1.0" android:color="#FF000000" />
       </gradient>
     </aapt:attr>
   </path>
@@ -142,8 +142,8 @@
           android:endX="54"
           android:endY="63"
           android:type="linear">
-        <item android:offset="0.0" android:color="#FFFFFF" />
-        <item android:offset="1.0" android:color="#94A3B8" />
+        <item android:offset="0.0" android:color="#FFFFFFFF" />
+        <item android:offset="1.0" android:color="#FFFFFFFF" />
       </gradient>
     </aapt:attr>
   </path>
@@ -151,13 +151,13 @@
   <!-- Inner High-Power Focus Spark -->
   <path
       android:pathData="M54,45 L56.5,49 L60.5,49 L57.5,51.5 L58.5,55.5 L54,53 L49.5,55.5 L50.5,51.5 L47.5,49 L51.5,49 Z"
-      android:fillColor="#FFFFFF" />
+      android:fillColor="#FFFFFFFF" />
 
   <!-- Outer Specular Wireframe Edge Highlights -->
   <path
       android:pathData="M54,24 L80,39 L80,69 L54,84 L28,69 L28,39 Z"
       android:strokeWidth="1.2"
-      android:strokeColor="#FFFFFF" />
+      android:strokeColor="#FFFFFFFF" />
 
   <path
       android:pathData="M54,24 L54,54 M54,54 L28,39 M54,54 L80,39 M54,54 L54,84"

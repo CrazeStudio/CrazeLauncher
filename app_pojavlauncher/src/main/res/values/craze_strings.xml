@@ -13,6 +13,7 @@
     <string name="ch_nav_mods">Mods</string>
     <string name="ch_nav_packs">Modpacks</string>
     <string name="ch_nav_settings">Settings</string>
+    <string name="ch_nav_more">More</string>
 
     <!-- Quick actions -->
     <string name="ch_quick_actions">Quick actions</string>
@@ -36,4 +37,33 @@
     <string name="ch_play_sub">Minecraft: Java Edition</string>
     <string name="ch_logs">Logs</string>
     <string name="ch_files">Files</string>
+
+    <!-- Minimal dashboard and instance management -->
+    <string name="ch_dashboard_title">Launcher</string>
+    <string name="ch_dashboard_subtitle">Select an instance to play.</string>
+    <string name="ch_launch_label">Selected instance</string>
+    <string name="ch_launch_hint">Choose an instance, then launch Minecraft.</string>
+    <string name="ch_quick_access">Quick access</string>
+    <string name="ch_new_instance_title">New instance</string>
+    <string name="ch_browse_mods">Browse mods</string>
+    <string name="ch_browse_modpacks">Browse modpacks</string>
+    <string name="ch_controls">Controls</string>
+    <string name="ch_system_title">System</string>
+    <string name="ch_memory_allocation">Memory allocation</string>
+    <string name="ch_java_runtime">Java runtime</string>
+    <string name="ch_renderer">Renderer</string>
+    <string name="ch_news_updates">News &amp; updates</string>
+    <string name="ch_installed_instances">Installed instances</string>
+    <string name="ch_instance_intro">Keep separate profiles for vanilla, modded, and experimental play.</string>
+    <string name="ch_create_instance_subtitle">Create a clean, separate Minecraft setup.</string>
+    <string name="ch_create_instance">Create instance</string>
+    <string name="ch_more_downloads">Downloads</string>
+    <string name="ch_more_resource_packs">Resource packs</string>
+    <string name="ch_more_shader_packs">Shader packs</string>
+    <string name="ch_more_logs">Share logs</string>
+    <string name="ch_more_files">Game files</string>
+    <string name="ch_more_install_jar">Install a mod or JAR</string>
+    <string name="ch_more_news">News &amp; updates</string>
+    <string name="ch_about_title">About CrazeLauncher</string>
+    <string name="ch_about_message">A Minecraft: Java Edition launcher for Android, powered by PojavLauncher.</string>
 </resources>

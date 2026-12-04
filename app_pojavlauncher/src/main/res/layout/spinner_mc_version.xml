@@ -10,5 +10,5 @@
     android:paddingVertical="8dp"
     android:scrollbarSize="4dp"
     android:background="@drawable/bg_craze_card_dark"
-    android:divider="#1C242D"
+    android:divider="#232323"
     android:dividerHeight="1dp" />

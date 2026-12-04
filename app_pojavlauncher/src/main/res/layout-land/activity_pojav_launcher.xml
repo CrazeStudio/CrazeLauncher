@@ -5,22 +5,20 @@
     android:layout_height="match_parent"
     android:background="@color/background_app">
 
-    <!-- Top bar -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/top_bar_layout"
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:paddingHorizontal="12dp"
+        android:layout_height="56dp"
+        android:paddingHorizontal="16dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <!-- Back button (shown on sub-screens) -->
         <LinearLayout
             android:id="@+id/top_bar_back_button"
             android:layout_width="wrap_content"
-            android:layout_height="@dimen/craze_button_height"
-            android:background="@drawable/bg_craze_edit_btn"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_craze_card_clickable"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center_vertical"
@@ -30,115 +28,51 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
-
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_craze_back"
-                app:tint="@color/craze_text_primary" />
-
-            <TextView
-                android:id="@+id/top_bar_screen_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="@string/ch_back"
-                android:textColor="@color/craze_text_primary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:contentDescription="@null" android:src="@drawable/ic_craze_back" app:tint="@color/craze_text_secondary" />
+            <TextView android:id="@+id/top_bar_screen_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="@string/ch_back" android:textColor="@color/craze_text_primary" android:textSize="13sp" android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Logo -->
         <ImageView
             android:id="@+id/logo_icon"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:contentDescription="@null"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:contentDescription="@string/app_short_name"
             android:src="@drawable/ic_craze_logo"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
-
         <LinearLayout
             android:id="@+id/logo_container"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="9dp"
             android:orientation="vertical"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/logo_icon"
             app:layout_constraintTop_toTopOf="parent">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:letterSpacing="0.04"
-                android:text="@string/ch_app_name_caps"
-                android:textColor="@color/craze_text_primary"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                style="@style/CrazeText.Overline"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/ch_tagline" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ch_app_name_caps" android:textColor="@color/craze_text_primary" android:textSize="14sp" android:textStyle="bold" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ch_tagline" android:textColor="@color/craze_text_muted" android:textSize="10sp" />
         </LinearLayout>
 
-        <!-- Account + quick links -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             app:layout_constraintEnd_toEndOf="parent">
-
-            <com.kdt.mcgui.AccountSpinner
-                android:id="@+id/account_spinner"
-                android:layout_width="wrap_content"
-                android:layout_height="@dimen/craze_button_height"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_landscape_card"
-                android:gravity="center_vertical"
-                android:paddingHorizontal="12dp"
-                android:visibility="visible" />
-
-            <ImageButton
-                android:id="@+id/discord_button"
-                style="@style/CrazeIconButton"
-                android:layout_width="@dimen/craze_icon_button"
-                android:layout_height="@dimen/craze_icon_button"
-                android:contentDescription="@string/ch_discord"
-                android:src="@drawable/ic_discord" />
-
-            <ImageButton
-                android:id="@+id/github_button"
-                style="@style/CrazeIconButton"
-                android:layout_width="@dimen/craze_icon_button"
-                android:layout_height="@dimen/craze_icon_button"
-                android:contentDescription="@string/ch_github"
-                android:src="@drawable/ic_github" />
-
-            <ImageButton
-                android:id="@+id/setting_button"
-                style="@style/CrazeIconButton"
-                android:layout_width="@dimen/craze_icon_button"
-                android:layout_height="@dimen/craze_icon_button"
-                android:contentDescription="@string/preference_category_miscellaneous"
-                android:src="@drawable/ic_px_sliders" />
+            <ImageButton android:id="@+id/discord_button" style="@style/CrazeIconButton" android:layout_width="40dp" android:layout_height="40dp" android:contentDescription="@string/ch_discord" android:src="@drawable/ic_discord" app:tint="@color/craze_text_secondary" />
+            <ImageButton android:id="@+id/github_button" style="@style/CrazeIconButton" android:layout_width="40dp" android:layout_height="40dp" android:contentDescription="@string/ch_github" android:src="@drawable/ic_github" app:tint="@color/craze_text_secondary" />
+            <ImageButton android:id="@+id/setting_button" style="@style/CrazeIconButton" android:layout_width="40dp" android:layout_height="40dp" android:contentDescription="@string/preference_category_miscellaneous" android:src="@drawable/ic_px_sliders" app:tint="@color/craze_text_secondary" />
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- Divider under top bar -->
     <View
         android:id="@+id/top_bar_divider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/divider"
+        android:background="@color/craze_border"
         app:layout_constraintTop_toBottomOf="@id/top_bar_layout" />
 
-    <!-- Main content -->
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/container_fragment"
         android:name="net.kdt.pojavlaunch.fragments.MainMenuFragment"
@@ -149,42 +83,12 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/top_bar_divider" />
 
-    <!-- Hidden views kept so activity bindings never break -->
-    <Button
-        android:id="@+id/social_media_button"
-        android:layout_width="1dp"
-        android:layout_height="1dp"
-        android:visibility="gone"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-    <ImageButton
-        android:id="@+id/drawer_button"
-        android:layout_width="1dp"
-        android:layout_height="1dp"
-        android:visibility="gone"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-    <LinearLayout
-        android:id="@+id/add_account_button"
-        android:layout_width="1dp"
-        android:layout_height="1dp"
-        android:visibility="gone"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-    <ImageButton
-        android:id="@+id/download_button"
-        android:layout_width="1dp"
-        android:layout_height="1dp"
-        android:visibility="gone"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    <ImageButton android:id="@+id/drawer_button" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Bottom progress overlay -->
     <com.kdt.mcgui.ProgressLayout
         android:id="@+id/progress_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent" />
-
 </androidx.constraintlayout.widget.ConstraintLayout>

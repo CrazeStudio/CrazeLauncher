@@ -61,7 +61,6 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
 
     private FragmentContainerView mFragmentView;
     private ImageButton mSettingsButton;
-    private ImageButton mDownloadButton;
     private ProgressLayout mProgressLayout;
     private ProgressServiceKeeper mProgressServiceKeeper;
     private NotificationManager mNotificationManager;
@@ -84,7 +83,6 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
             View backButton = findViewById(R.id.top_bar_back_button);
             View logoIcon = findViewById(R.id.logo_icon);
             View logoContainer = findViewById(R.id.logo_container);
-            View drawerButton = findViewById(R.id.drawer_button);
             android.widget.TextView screenTitle = findViewById(R.id.top_bar_screen_title);
 
             if (backButton != null) {
@@ -92,12 +90,10 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
                     backButton.setVisibility(View.GONE);
                     if (logoIcon != null) logoIcon.setVisibility(View.VISIBLE);
                     if (logoContainer != null) logoContainer.setVisibility(View.VISIBLE);
-                    if (drawerButton != null) drawerButton.setVisibility(View.VISIBLE);
                 } else {
                     backButton.setVisibility(View.VISIBLE);
                     if (logoIcon != null) logoIcon.setVisibility(View.GONE);
                     if (logoContainer != null) logoContainer.setVisibility(View.GONE);
-                    if (drawerButton != null) drawerButton.setVisibility(View.GONE);
                     if (screenTitle != null) {
                         String title = "Back";
                         if (f instanceof net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceVideoFragment) {
@@ -184,43 +180,6 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
         }
     };
 
-    /* Listener for the download and mods manager button */
-    private final View.OnClickListener mDownloadButtonListener = v -> {
-        FragmentManager manager = getSupportFragmentManager();
-        if(manager.isStateSaved()) return;
-
-        View dialogView = getLayoutInflater().inflate(R.layout.dialog_download_manager, null);
-        AlertDialog dialog = new AlertDialog.Builder(this)
-            .setView(dialogView)
-            .create();
-
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-        }
-
-        dialogView.findViewById(R.id.option_download_versions).setOnClickListener(view -> {
-            dialog.dismiss();
-            Tools.swapFragment(this, ProfileTypeSelectFragment.class, ProfileTypeSelectFragment.TAG, null);
-        });
-
-        dialogView.findViewById(R.id.option_browse_mods).setOnClickListener(view -> {
-            dialog.dismiss();
-            Tools.swapFragment(this, SearchModFragment.class, SearchModFragment.TAG, null);
-        });
-
-        dialogView.findViewById(R.id.option_instance_editor).setOnClickListener(view -> {
-            dialog.dismiss();
-            Instance selected = Instances.loadSelectedInstance();
-            Bundle bundle = new Bundle();
-            if(selected != null) {
-                bundle.putString("instanceName", selected.name);
-            }
-            Tools.swapFragment(this, InstanceEditorFragment.class, InstanceEditorFragment.TAG, bundle);
-        });
-
-        dialog.show();
-    };
-
     private final ExtraListener<Boolean> mLaunchGameListener = (key, value) -> {
         if(mProgressLayout.hasProcesses()){
             Toast.makeText(this, R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
@@ -277,7 +236,7 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
 
     @Override
     public boolean setFullscreen() {
-        return false;
+        return true;
     }
 
     @Override
@@ -323,17 +282,6 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
         if (githubBtn != null) {
             attachTouchAnimation(githubBtn);
             githubBtn.setOnClickListener(v -> Tools.openURL(this, "https://github.com/CrazeStudio/CrazeLauncher"));
-        }
-        if (mDownloadButton != null) mDownloadButton.setOnClickListener(mDownloadButtonListener);
-        View addAccountBtn = findViewById(R.id.add_account_button);
-        if (addAccountBtn != null) {
-            attachTouchAnimation(addAccountBtn);
-            addAccountBtn.setOnClickListener(v -> ExtraCore.setValue(ExtraConstants.SELECT_AUTH_METHOD, true));
-        }
-        View drawerBtn = findViewById(R.id.drawer_button);
-        if (drawerBtn != null) {
-            attachTouchAnimation(drawerBtn);
-            drawerBtn.setOnClickListener(v -> ExtraCore.setValue(ExtraConstants.SELECT_AUTH_METHOD, true));
         }
         ProgressKeeper.addTaskCountListener(mProgressLayout);
         ExtraCore.addExtraListener(ExtraConstants.BACK_PREFERENCE, mBackPreferenceListener);
@@ -474,7 +422,6 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
     private void bindViews(){
         mFragmentView = findViewById(R.id.container_fragment);
         mSettingsButton = findViewById(R.id.setting_button);
-        mDownloadButton = findViewById(R.id.download_button);
         mProgressLayout = findViewById(R.id.progress_layout);
         CrazeAnimationUtils.attachTouchFeedbackRecursively(findViewById(android.R.id.content));
     }

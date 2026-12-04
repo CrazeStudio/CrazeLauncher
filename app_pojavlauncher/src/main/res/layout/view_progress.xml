@@ -59,7 +59,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Processing tasks..."
-                android:textColor="#8D9AA8"
+                android:textColor="#989898"
                 android:textSize="10sp"
                 android:ellipsize="end"
                 android:maxLines="1"

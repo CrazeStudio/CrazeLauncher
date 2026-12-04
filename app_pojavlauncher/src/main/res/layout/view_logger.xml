@@ -70,7 +70,7 @@
         android:id="@+id/content_log_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:background="#070A11"
+        android:background="#0A0A0A"
         android:padding="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/top_log_view">
@@ -79,7 +79,7 @@
             android:id="@+id/content_log_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#D1D5DB"
+            android:textColor="#D4D4D4"
             android:textSize="12sp"
             android:lineSpacingExtra="2dp"
             android:textIsSelectable="true"/>

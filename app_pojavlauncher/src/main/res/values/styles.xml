@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark theme, single orange accent. All colours come from colors.xml tokens. -->
+    <!-- Minimal black-and-white theme. All colors come from colors.xml tokens. -->
     <style name="AppTheme" parent="@style/Theme.AppCompat.NoActionBar">
         <item name="windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
@@ -47,7 +47,7 @@
         <item name="android:background">?attr/selectableItemBackground</item>
     </style>
 
-    <!-- Primary dialog action is accent-coloured so it reads as the main choice -->
+    <!-- Primary dialog action uses the white monochrome accent. -->
     <style name="CrazeDialogButton.Positive" parent="CrazeDialogButton">
         <item name="android:textColor">@color/craze_accent</item>
     </style>
@@ -114,8 +114,8 @@
         <item name="android:background">@drawable/bg_craze_nav_item</item>
         <item name="android:orientation">horizontal</item>
         <item name="android:gravity">center_vertical</item>
-        <item name="android:paddingStart">10dp</item>
-        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
     </style>
@@ -134,7 +134,7 @@
 
     <style name="CrazeNavLabel">
         <item name="android:textColor">@color/craze_text_secondary</item>
-        <item name="android:textSize">12sp</item>
+        <item name="android:textSize">13sp</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
     </style>
@@ -191,6 +191,34 @@
         <item name="android:gravity">center</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
+    </style>
+
+    <!-- Compact, evenly spaced portrait navigation. -->
+    <style name="CrazeBottomNavItem">
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="CrazeBottomNavIcon">
+        <item name="android:tint">@color/craze_text_muted</item>
+    </style>
+
+    <style name="CrazeBottomNavIcon.Active">
+        <item name="android:tint">@color/craze_text_primary</item>
+    </style>
+
+    <style name="CrazeBottomNavLabel">
+        <item name="android:textColor">@color/craze_text_muted</item>
+        <item name="android:textSize">9sp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="CrazeBottomNavLabel.Active">
+        <item name="android:textColor">@color/craze_text_primary</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <!-- Top-bar icon buttons -->

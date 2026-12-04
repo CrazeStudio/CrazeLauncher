@@ -364,7 +364,7 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
             mStatusTextView.setVisibility(View.VISIBLE);
             switch (error) {
                 case ERROR_INTERNAL:
-                    mStatusTextView.setTextColor(Color.RED);
+                    mStatusTextView.setTextColor(Color.WHITE);
                     mStatusTextView.setText(R.string.search_modpack_error);
                     break;
                 case ERROR_NO_RESULTS:
