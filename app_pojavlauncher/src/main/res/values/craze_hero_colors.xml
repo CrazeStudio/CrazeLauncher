@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Hero banner sky + text -->
-    <color name="craze_sky_top">#FF7DD3FC</color>
-    <color name="craze_sky_bottom">#FFE0F2FE</color>
-    <color name="craze_hero_overline">#FF1E5A8A</color>
-    <color name="craze_hero_title">#FF0B2A4A</color>
-    <color name="craze_hero_subtitle">#FF1E5A8A</color>
+    <color name="craze_sky_top">#FFBAE6FD</color>
+    <color name="craze_sky_bottom">#FFF0F9FF</color>
+    <color name="craze_hero_overline">#FF4F94C9</color>
+    <color name="craze_hero_title">#FF2F6FA8</color>
+    <color name="craze_hero_subtitle">#FF5B9BD0</color>
 
     <!-- Play button gradient -->
-    <color name="craze_play_start">#FF6366F1</color>
-    <color name="craze_play_end">#FF8B5CF6</color>
+    <color name="craze_play_start">#FF818CF8</color>
+    <color name="craze_play_end">#FFB794F6</color>
 
     <!-- Soft chip fills behind quick-action icons -->
-    <color name="craze_chip_indigo">#1F5B5BD6</color>
-    <color name="craze_chip_teal">#1F14B8A6</color>
-    <color name="craze_chip_amber">#29F59E0B</color>
-    <color name="craze_chip_pink">#29F472B6</color>
+    <color name="craze_chip_indigo">#29818CF8</color>
+    <color name="craze_chip_teal">#292DD4BF</color>
+    <color name="craze_chip_amber">#33FBBF24</color>
+    <color name="craze_chip_pink">#33F9A8D4</color>
 </resources>

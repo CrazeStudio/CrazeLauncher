@@ -1,35 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Original hand-drawn isometric grass block (not a Mojang texture). -->
+<!-- Original hand-drawn isometric grass block (not a Mojang texture), light tones. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp"
     android:height="48dp"
     android:viewportWidth="48"
     android:viewportHeight="48">
-    <!-- dirt faces -->
-    <path android:fillColor="#FF8B5E3C" android:pathData="M4,14 L24,24 L24,46 L4,36 Z" />
-    <path android:fillColor="#FF6F4A2E" android:pathData="M24,24 L44,14 L44,36 L24,46 Z" />
-    <!-- top -->
-    <path android:fillColor="#FF7BCB45" android:pathData="M24,4 L44,14 L24,24 L4,14 Z" />
-    <!-- grass overhang, left and right -->
-    <path android:fillColor="#FF5FA832" android:pathData="M4,14 L24,24 L24,29 L18,26 L18,30 L14,28 L14,25 L8,22 L8,24 L4,22 Z" />
-    <path android:fillColor="#FF4A8A26" android:pathData="M24,24 L44,14 L44,19 L36,23 L36,27 L30,30 L30,26 L24,29 Z" />
-    <!-- top specks -->
-    <path android:fillColor="#FF6BB83A" android:pathData="M20,10 L23,11.5 L20,13 L17,11.5 Z" />
-    <path android:fillColor="#FF8BD757" android:pathData="M30,13 L33,14.5 L30,16 L27,14.5 Z" />
-    <path android:fillColor="#FF6BB83A" android:pathData="M24,18 L27,19.5 L24,21 L21,19.5 Z" />
-    <path android:fillColor="#FF8BD757" android:pathData="M14,14 L17,15.5 L14,17 L11,15.5 Z" />
-    <!-- dirt specks -->
-    <path android:fillColor="#FF6F4A2E" android:pathData="M8,28 L11,29.5 L11,32.5 L8,31 Z" />
-    <path android:fillColor="#FFA0714A" android:pathData="M14,34 L17,35.5 L17,38.5 L14,37 Z" />
-    <path android:fillColor="#FF6F4A2E" android:pathData="M19,31 L22,32.5 L22,35.5 L19,34 Z" />
-    <path android:fillColor="#FF5A3B24" android:pathData="M30,34 L33,32.5 L33,35.5 L30,37 Z" />
-    <path android:fillColor="#FF8B5E3C" android:pathData="M38,29 L41,27.5 L41,30.5 L38,32 Z" />
-    <path android:fillColor="#FF8B5E3C" android:pathData="M27,40 L30,38.5 L30,41.5 L27,43 Z" />
-    <!-- outline -->
+    <path android:fillColor="#FFC79A6E" android:pathData="M4,14 L24,24 L24,46 L4,36 Z" />
+    <path android:fillColor="#FFA97F57" android:pathData="M24,24 L44,14 L44,36 L24,46 Z" />
+    <path android:fillColor="#FF9BE564" android:pathData="M24,4 L44,14 L24,24 L4,14 Z" />
+    <path android:fillColor="#FF7CCB48" android:pathData="M4,14 L24,24 L24,29 L18,26 L18,30 L14,28 L14,25 L8,22 L8,24 L4,22 Z" />
+    <path android:fillColor="#FF68B73A" android:pathData="M24,24 L44,14 L44,19 L36,23 L36,27 L30,30 L30,26 L24,29 Z" />
+    <path android:fillColor="#FF8BD757" android:pathData="M20,10 L23,11.5 L20,13 L17,11.5 Z" />
+    <path android:fillColor="#FFB5F080" android:pathData="M30,13 L33,14.5 L30,16 L27,14.5 Z" />
+    <path android:fillColor="#FF8BD757" android:pathData="M24,18 L27,19.5 L24,21 L21,19.5 Z" />
+    <path android:fillColor="#FFB5F080" android:pathData="M14,14 L17,15.5 L14,17 L11,15.5 Z" />
+    <path android:fillColor="#FFA97F57" android:pathData="M8,28 L11,29.5 L11,32.5 L8,31 Z" />
+    <path android:fillColor="#FFDDB88F" android:pathData="M14,34 L17,35.5 L17,38.5 L14,37 Z" />
+    <path android:fillColor="#FFA97F57" android:pathData="M19,31 L22,32.5 L22,35.5 L19,34 Z" />
+    <path android:fillColor="#FF8F6A47" android:pathData="M30,34 L33,32.5 L33,35.5 L30,37 Z" />
+    <path android:fillColor="#FFC79A6E" android:pathData="M38,29 L41,27.5 L41,30.5 L38,32 Z" />
+    <path android:fillColor="#FFC79A6E" android:pathData="M27,40 L30,38.5 L30,41.5 L27,43 Z" />
     <path
         android:fillColor="#00000000"
         android:pathData="M24,4 L44,14 L44,36 L24,46 L4,36 L4,14 Z M4,14 L24,24 L44,14 M24,24 L24,46"
-        android:strokeColor="#FF2B1B10"
+        android:strokeColor="#FF9C7A5B"
         android:strokeLineJoin="round"
         android:strokeWidth="0.9" />
 </vector>
