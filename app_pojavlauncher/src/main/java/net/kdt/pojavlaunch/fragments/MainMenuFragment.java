@@ -41,6 +41,7 @@ public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
 
     private mcVersionSpinner mVersionSpinner;
+    private CrazeAnimationUtils.Loops mHeroLoops;
 
     private final ActivityResultLauncher<Object> mModInstallerLauncher =
             registerForActivityResult(new OpenDocumentWithExtension("jar"), (data)->{
@@ -168,7 +169,8 @@ public class MainMenuFragment extends Fragment {
         }
 
         CrazeAnimationUtils.attachTouchFeedbackRecursively(view);
-        CrazeAnimationUtils.animateEntrance(view, 0);
+        CrazeAnimationUtils.playLauncherIntro(view);
+        mHeroLoops = CrazeAnimationUtils.startHeroLoops(view);
     }
 
     private void showMoreMenu(View anchor) {
@@ -277,6 +279,22 @@ public class MainMenuFragment extends Fragment {
     public void onResume() {
         super.onResume();
         ExtraCore.setValue(ExtraConstants.REFRESH_ACCOUNT_SPINNER, true);
+        if (mHeroLoops != null) mHeroLoops.resume();
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        if (mHeroLoops != null) mHeroLoops.pause();
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (mHeroLoops != null) {
+            mHeroLoops.cancel();
+            mHeroLoops = null;
+        }
+        super.onDestroyView();
     }
 
     private void runInstallerWithConfirmation() {
