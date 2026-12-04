@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="ch_hero_overline" tools:ignore="MissingTranslation">MINECRAFT LAUNCHER</string>
+    <string name="ch_hero_title" tools:ignore="MissingTranslation">Craft your world</string>
+    <string name="ch_hero_subtitle" tools:ignore="MissingTranslation">Pick a version and jump in.</string>
+</resources>

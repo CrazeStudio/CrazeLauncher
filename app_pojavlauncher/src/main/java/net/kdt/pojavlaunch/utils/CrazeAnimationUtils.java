@@ -1,6 +1,9 @@
 package net.kdt.pojavlaunch.utils;
 
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
+import android.provider.Settings;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
@@ -10,6 +13,11 @@ import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 
 import androidx.annotation.Nullable;
+
+import git.artdeell.mojo.R;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Universal, crash-safe fluid animation & tactile touch feedback engine for CrazeLauncher.
@@ -21,6 +29,54 @@ public final class CrazeAnimationUtils {
     private static final DecelerateInterpolator ENTRANCE_INTERPOLATOR = new DecelerateInterpolator(1.5f);
 
     private CrazeAnimationUtils() {}
+
+    /**
+     * Holds endless ambient animations (floating blocks, drifting clouds) so the owner can
+     * pause them with the screen and cancel them when the view is destroyed.
+     */
+    public static final class Loops {
+        private final List<ObjectAnimator> mAnimators = new ArrayList<>();
+
+        void add(ObjectAnimator animator) {
+            mAnimators.add(animator);
+        }
+
+        public void pause() {
+            for (ObjectAnimator a : mAnimators) {
+                try {
+                    if (a.isRunning() && !a.isPaused()) a.pause();
+                } catch (Throwable ignored) {}
+            }
+        }
+
+        public void resume() {
+            for (ObjectAnimator a : mAnimators) {
+                try {
+                    if (a.isPaused()) a.resume();
+                } catch (Throwable ignored) {}
+            }
+        }
+
+        public void cancel() {
+            for (ObjectAnimator a : mAnimators) {
+                try {
+                    a.cancel();
+                } catch (Throwable ignored) {}
+            }
+            mAnimators.clear();
+        }
+    }
+
+    /** False when the user turned system animations off (accessibility / battery saver). */
+    public static boolean animationsEnabled(@Nullable View view) {
+        if (view == null) return false;
+        try {
+            return Settings.Global.getFloat(view.getContext().getContentResolver(),
+                    Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f;
+        } catch (Throwable t) {
+            return true;
+        }
+    }
 
     /**
      * Attaches an ultra-smooth physical spring touch feedback animation to a view.
@@ -113,6 +169,75 @@ public final class CrazeAnimationUtils {
     }
 
     /**
+     * Home screen intro: the screen fades in, then the hero banner, launch card and quick-action
+     * cards rise in one after another.
+     */
+    public static void playLauncherIntro(@Nullable View root) {
+        if (root == null) return;
+        root.setAlpha(0f);
+        root.animate().alpha(1f).setDuration(180).setInterpolator(ENTRANCE_INTERPOLATOR).start();
+
+        int[] ids = {
+                R.id.hero_card,
+                R.id.current_instance_card,
+                R.id.card_new_instance,
+                R.id.card_mods,
+                R.id.card_modpacks,
+                R.id.custom_control_button
+        };
+        long delay = 0L;
+        for (int id : ids) {
+            animateEntrance(root.findViewById(id), delay);
+            delay += 60L;
+        }
+    }
+
+    /**
+     * Starts the endless hero animations: the grass block and diamond float, the creeper bobs
+     * and the clouds drift. Returns a handle to pause or cancel them.
+     */
+    public static Loops startHeroLoops(@Nullable View root) {
+        Loops loops = new Loops();
+        if (root == null || !animationsEnabled(root)) return loops;
+        float density = root.getResources().getDisplayMetrics().density;
+
+        bob(loops, root.findViewById(R.id.hero_block), 7f * density, 2600L, 0L, 3f);
+        bob(loops, root.findViewById(R.id.hero_diamond), 5f * density, 1900L, 400L, 10f);
+        bob(loops, root.findViewById(R.id.hero_creeper), 2f * density, 1200L, 200L, 0f);
+
+        View clouds = root.findViewById(R.id.hero_clouds);
+        if (clouds != null) {
+            ObjectAnimator drift = ObjectAnimator.ofFloat(clouds, View.TRANSLATION_X,
+                    -14f * density, 14f * density);
+            configureLoop(drift, 9000L, 0L);
+            loops.add(drift);
+        }
+        return loops;
+    }
+
+    private static void bob(Loops loops, @Nullable View view, float amplitudePx,
+                            long durationMs, long startDelayMs, float rotationDeg) {
+        if (view == null) return;
+        ObjectAnimator y = ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, -amplitudePx, amplitudePx);
+        configureLoop(y, durationMs, startDelayMs);
+        loops.add(y);
+        if (rotationDeg != 0f) {
+            ObjectAnimator r = ObjectAnimator.ofFloat(view, View.ROTATION, -rotationDeg, rotationDeg);
+            configureLoop(r, durationMs * 3 / 2, startDelayMs);
+            loops.add(r);
+        }
+    }
+
+    private static void configureLoop(ObjectAnimator animator, long durationMs, long startDelayMs) {
+        animator.setDuration(durationMs);
+        animator.setStartDelay(startDelayMs);
+        animator.setRepeatMode(ValueAnimator.REVERSE);
+        animator.setRepeatCount(ValueAnimator.INFINITE);
+        animator.setInterpolator(new AccelerateDecelerateInterpolator());
+        animator.start();
+    }
+
+    /**
      * Performs a punchy programmatic button click animation.
      */
     public static void animateClickBounce(@Nullable View view) {
@@ -138,4 +263,3 @@ public final class CrazeAnimationUtils {
                 .start();
     }
 }
-
