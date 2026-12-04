@@ -16,4 +16,7 @@
     <color name="craze_chip_teal">#292DD4BF</color>
     <color name="craze_chip_amber">#33FBBF24</color>
     <color name="craze_chip_pink">#33F9A8D4</color>
+
+    <!-- Soft error / destructive tone that stays readable on light surfaces -->
+    <color name="craze_danger">#FFF26B6B</color>
 </resources>

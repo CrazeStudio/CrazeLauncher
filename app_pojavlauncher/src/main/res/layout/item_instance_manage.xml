@@ -32,6 +32,7 @@
                 android:id="@+id/instance_item_name"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
@@ -47,7 +48,7 @@
                 android:paddingHorizontal="7dp"
                 android:paddingVertical="3dp"
                 android:text="ACTIVE"
-                android:textColor="@color/craze_status_ready"
+                android:textColor="@color/accent_green_dark"
                 android:textSize="9sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
@@ -57,6 +58,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:textColor="@color/craze_text_muted"
             android:textSize="12sp"
             tools:text="Minecraft 1.20.1 • Forge" />
@@ -68,6 +71,8 @@
         android:layout_marginStart="8dp"
         android:background="@drawable/bg_craze_card_clickable"
         android:contentDescription="Select active instance"
+        android:padding="10dp"
+        android:scaleType="centerInside"
         android:src="@drawable/ic_craze_play"
         app:tint="@color/craze_accent" />
     <ImageButton
@@ -77,8 +82,10 @@
         android:layout_marginStart="4dp"
         android:background="@drawable/bg_craze_card_clickable"
         android:contentDescription="Edit instance"
+        android:padding="10dp"
+        android:scaleType="centerInside"
         android:src="@drawable/ic_px_edit"
-        app:tint="@color/craze_text_secondary" />
+        app:tint="@color/craze_teal" />
     <ImageButton
         android:id="@+id/instance_item_delete_btn"
         android:layout_width="40dp"
@@ -86,6 +93,8 @@
         android:layout_marginStart="4dp"
         android:background="@drawable/bg_craze_card_clickable"
         android:contentDescription="Delete instance"
+        android:padding="10dp"
+        android:scaleType="centerInside"
         android:src="@drawable/ic_px_trash"
-        app:tint="@color/craze_text_muted" />
+        app:tint="@color/craze_danger" />
 </LinearLayout>

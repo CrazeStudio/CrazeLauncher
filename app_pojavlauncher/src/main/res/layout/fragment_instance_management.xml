@@ -31,7 +31,7 @@
         <LinearLayout
             android:id="@+id/card_create_instance_action"
             android:layout_width="match_parent"
-            android:layout_height="64dp"
+            android:layout_height="68dp"
             android:layout_marginBottom="18dp"
             android:background="@drawable/bg_craze_card_clickable"
             android:clickable="true"
@@ -40,10 +40,12 @@
             android:orientation="horizontal"
             android:paddingHorizontal="14dp">
             <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:layout_marginEnd="12dp"
+                android:background="@drawable/bg_craze_chip_indigo"
                 android:contentDescription="@null"
+                android:padding="8dp"
                 android:src="@drawable/ic_craze_add"
                 app:tint="@color/craze_accent" />
             <LinearLayout
@@ -70,5 +72,38 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical" />
+
+        <!-- Friendly empty state, shown when there are no instances -->
+        <LinearLayout
+            android:id="@+id/instances_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingVertical="28dp"
+            android:visibility="gone">
+            <ImageView
+                android:id="@+id/instances_empty_block"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_mc_grass_block" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/ch_instances_empty_title"
+                android:textColor="@color/craze_text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:gravity="center"
+                android:text="@string/ch_instances_empty_subtitle"
+                android:textColor="@color/craze_text_muted"
+                android:textSize="12sp" />
+        </LinearLayout>
     </LinearLayout>
 </com.kdt.DefocusableScrollView>
