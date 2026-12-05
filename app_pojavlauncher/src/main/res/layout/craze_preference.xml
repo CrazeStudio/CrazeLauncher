@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="2dp"
     android:layout_marginVertical="3dp"
-    android:background="@drawable/bg_craze_card_clickable"
+    android:background="@drawable/bg_settings_preference"
     android:clipToPadding="false"
     android:gravity="center_vertical"
     android:minHeight="56dp"
@@ -37,7 +37,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="2"
-            android:textColor="@color/craze_text_primary"
+            android:textColor="@color/settings_text_primary"
             android:textSize="14sp"
             android:textStyle="bold" />
         <TextView
@@ -47,7 +47,7 @@
             android:layout_below="@android:id/title"
             android:layout_marginTop="2dp"
             android:maxLines="4"
-            android:textColor="@color/craze_text_muted"
+            android:textColor="@color/settings_text_secondary"
             android:textSize="12sp" />
     </RelativeLayout>
 

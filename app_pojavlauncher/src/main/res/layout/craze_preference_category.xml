@@ -9,6 +9,6 @@
     android:paddingTop="18dp"
     android:paddingBottom="6dp"
     android:textAllCaps="true"
-    android:textColor="@color/craze_accent"
+    android:textColor="@color/settings_text_secondary"
     android:textSize="12sp"
     android:textStyle="bold" />

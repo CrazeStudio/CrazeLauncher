@@ -68,4 +68,14 @@
     <color name="craze_text_muted">#FF8B93A8</color>
 
     <color name="craze_status_ready">#FF6EE7B7</color>
+
+    <!-- Settings keeps the platform's familiar light background while the rest of the launcher
+         retains its dark Craze palette. -->
+    <color name="settings_background">#FFFAFAFA</color>
+    <color name="settings_card">#FFFFFFFF</color>
+    <color name="settings_border">#FFE0E0E0</color>
+    <color name="settings_text_primary">#FF212121</color>
+    <color name="settings_text_secondary">#FF616161</color>
+    <color name="settings_category_selected">#FFE8EAFB</color>
+    <color name="settings_category_border">#FF9AA5FF</color>
 </resources>

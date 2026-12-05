@@ -61,6 +61,7 @@ public class MoreFragment extends Fragment {
     private static final int MAX_ARTICLES = 10;
     private static final int MAX_FEED_EVENTS = 50_000;
     private static final int MAX_IMAGE_BYTES = 3_000_000;
+    private static final long NEWS_CACHE_TTL_MS = 5 * 60 * 1000L;
     private static final Pattern IMAGE_TAG_PATTERN = Pattern.compile("(?i)<img[^>]+(?:src|data-src)\\s*=\\s*['\"]([^'\"]+)['\"]");
     private static final Pattern META_TAG_PATTERN = Pattern.compile("(?is)<meta\\b[^>]*>");
     private static final Pattern META_ATTRIBUTE_PATTERN = Pattern.compile("(?is)([\\w:-]+)\\s*=\\s*(['\"])(.*?)\\2");
@@ -70,6 +71,8 @@ public class MoreFragment extends Fragment {
             return bitmap.getByteCount();
         }
     };
+    private static volatile List<NewsItem> sNewsCache;
+    private static volatile long sNewsCacheTimestamp;
 
     private final Handler mMainHandler = new Handler(Looper.getMainLooper());
     private final ActivityResultLauncher<Object> mModInstallerLauncher =
@@ -89,23 +92,17 @@ public class MoreFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        View backButton = view.findViewById(R.id.btn_more_back);
-        if (backButton != null) {
-            CrazeAnimationUtils.attachTouchFeedback(backButton);
-            backButton.setOnClickListener(v -> Tools.backToMainMenu(requireActivity()));
-        }
-
         mNewsList = view.findViewById(R.id.more_news_list);
         mNewsStatus = view.findViewById(R.id.more_news_status);
         View refreshButton = view.findViewById(R.id.more_news_refresh);
         if (refreshButton != null) {
             CrazeAnimationUtils.attachTouchFeedback(refreshButton);
-            refreshButton.setOnClickListener(v -> loadNews());
+            refreshButton.setOnClickListener(v -> loadNews(true));
         }
 
         ViewGroup actions = view.findViewById(R.id.more_actions_container);
         if (actions != null) buildActionCards(actions);
-        loadNews();
+        loadNews(false);
         CrazeAnimationUtils.animateEntrance(view, 0);
     }
 
@@ -117,9 +114,15 @@ public class MoreFragment extends Fragment {
         super.onDestroyView();
     }
 
-    private void loadNews() {
+    private void loadNews(boolean forceRefresh) {
         if (mNewsList == null || mNewsStatus == null) return;
         final int requestId = ++mNewsRequestId;
+        List<NewsItem> cached = sNewsCache;
+        if (!forceRefresh && cached != null && !cached.isEmpty()
+                && System.currentTimeMillis() - sNewsCacheTimestamp < NEWS_CACHE_TTL_MS) {
+            showNews(cached, requestId, "Latest articles from the official Minecraft.net RSS feed");
+            return;
+        }
         mNewsStatus.setText("Loading latest news from Minecraft.net…");
         PojavApplication.sExecutorService.execute(() -> {
             List<NewsItem> articles = null;
@@ -134,33 +137,46 @@ public class MoreFragment extends Fragment {
             final Exception error = failure;
             mMainHandler.post(() -> {
                 if (requestId != mNewsRequestId || !isAdded() || mNewsList == null || mNewsStatus == null) return;
-                mNewsList.removeAllViews();
                 if (error != null || result == null || result.isEmpty()) {
-                    mNewsStatus.setText("Couldn't load Minecraft news. Check your connection and try again.");
+                    List<NewsItem> previous = sNewsCache;
+                    if (previous != null && !previous.isEmpty()) {
+                        showNews(previous, requestId, "Couldn't refresh. Showing previously loaded Minecraft news.");
+                    } else {
+                        mNewsList.removeAllViews();
+                        mNewsStatus.setText("Couldn't load Minecraft news. Check your connection and try again.");
+                    }
                     return;
                 }
 
-                mNewsStatus.setText("Latest articles from the official Minecraft.net RSS feed");
-                LayoutInflater inflater = LayoutInflater.from(requireContext());
-                for (int i = 0; i < result.size(); i++) {
-                    NewsItem article = result.get(i);
-                    View card = inflater.inflate(R.layout.item_minecraft_news, mNewsList, false);
-                    ImageView image = card.findViewById(R.id.minecraft_news_image);
-                    TextView date = card.findViewById(R.id.minecraft_news_date);
-                    TextView title = card.findViewById(R.id.minecraft_news_title);
-                    TextView summary = card.findViewById(R.id.minecraft_news_summary);
-                    title.setText(article.title);
-                    date.setText(article.date);
-                    summary.setText(article.summary);
-                    loadThumbnail(image, article.imageUrl, requestId);
-                    if ((article.imageUrl == null || article.imageUrl.isEmpty()) && i < 3) {
-                        loadArticleThumbnailFallback(article, image, requestId);
-                    }
-                    card.setOnClickListener(v -> openArticle(article.link));
-                    mNewsList.addView(card);
-                }
+                sNewsCache = result;
+                sNewsCacheTimestamp = System.currentTimeMillis();
+                showNews(result, requestId, "Latest articles from the official Minecraft.net RSS feed");
             });
         });
+    }
+
+    private void showNews(List<NewsItem> articles, int requestId, String status) {
+        if (mNewsList == null || mNewsStatus == null) return;
+        mNewsStatus.setText(status);
+        mNewsList.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        for (int i = 0; i < articles.size(); i++) {
+            NewsItem article = articles.get(i);
+            View card = inflater.inflate(R.layout.item_minecraft_news, mNewsList, false);
+            ImageView image = card.findViewById(R.id.minecraft_news_image);
+            TextView date = card.findViewById(R.id.minecraft_news_date);
+            TextView title = card.findViewById(R.id.minecraft_news_title);
+            TextView summary = card.findViewById(R.id.minecraft_news_summary);
+            title.setText(article.title);
+            date.setText(article.date);
+            summary.setText(article.summary);
+            loadThumbnail(image, article.imageUrl, requestId);
+            if ((article.imageUrl == null || article.imageUrl.isEmpty()) && i < 3) {
+                loadArticleThumbnailFallback(article, image, requestId);
+            }
+            card.setOnClickListener(v -> openArticle(article.link));
+            mNewsList.addView(card);
+        }
     }
 
     private List<NewsItem> fetchNews() throws Exception {
@@ -486,6 +502,7 @@ public class MoreFragment extends Fragment {
 
     private void buildActionCards(ViewGroup container) {
         container.removeAllViews();
+        addActionRow(container, "Browse mods", v -> openProjectBrowser("mod"), "Open mods folder", v -> openModsFolder());
         addActionRow(container, "Downloads", v -> showDownloadsMenu(), "Resource packs", v -> openProjectBrowser("resourcepack"));
         addActionRow(container, "Shaders", v -> openProjectBrowser("shader"), "Share logs", v -> shareLog(requireContext()));
         addActionRow(container, "Game files", v -> openGameDirectory(), "Install JAR", v -> runInstallerWithConfirmation());
@@ -589,6 +606,20 @@ public class MoreFragment extends Fragment {
         File gameDirectory = instance.getGameDirectory();
         if (FileUtils.ensureDirectorySilently(gameDirectory)) openPath(requireContext(), gameDirectory, false);
         else Toast.makeText(requireContext(), R.string.gamedir_open_failed, Toast.LENGTH_LONG).show();
+    }
+
+    private void openModsFolder() {
+        Instance instance = Instances.loadSelectedInstance();
+        if (instance == null) {
+            Toast.makeText(requireContext(), R.string.no_instance, Toast.LENGTH_LONG).show();
+            return;
+        }
+        File modsDirectory = new File(instance.getGameDirectory(), "mods");
+        if (FileUtils.ensureDirectorySilently(modsDirectory)) {
+            openPath(requireContext(), modsDirectory, false);
+        } else {
+            Toast.makeText(requireContext(), R.string.gamedir_open_failed, Toast.LENGTH_LONG).show();
+        }
     }
 
     private void runInstallerWithConfirmation() {

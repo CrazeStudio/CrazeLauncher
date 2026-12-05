@@ -130,6 +130,8 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
                             title = "Manage Instances";
                         } else if (f instanceof net.kdt.pojavlaunch.fragments.SearchModFragment) {
                             title = "Browse Content";
+                        } else if (f instanceof net.kdt.pojavlaunch.fragments.MoreFragment) {
+                            title = "More";
                         } else if (f instanceof net.kdt.pojavlaunch.fragments.SelectAuthFragment
                                 || f instanceof net.kdt.pojavlaunch.fragments.LocalLoginFragment
                                 || f instanceof net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment

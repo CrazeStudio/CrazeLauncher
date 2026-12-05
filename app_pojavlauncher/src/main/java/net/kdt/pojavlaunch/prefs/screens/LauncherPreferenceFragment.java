@@ -45,12 +45,6 @@ public class LauncherPreferenceFragment extends Fragment {
             mSelectedCategory = savedInstanceState.getInt("selected_category", 0);
         }
 
-        View backButton = view.findViewById(R.id.btn_settings_back);
-        if (backButton != null) {
-            CrazeAnimationUtils.attachTouchFeedback(backButton);
-            backButton.setOnClickListener(v -> Tools.backToMainMenu(requireActivity()));
-        }
-
         boolean isLandscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         if (isLandscape) {
             setupLandscapeDeck(view);
@@ -152,16 +146,16 @@ public class LauncherPreferenceFragment extends Fragment {
     private void updateCategoryStyles() {
         if (mCategoryContainers == null) return;
 
-        int activeColor = Color.WHITE;
-        int inactiveTextColor = Color.parseColor("#929292");
-        int inactiveIconColor = Color.parseColor("#929292");
+        int activeColor = Color.parseColor("#FF30364F");
+        int inactiveTextColor = Color.parseColor("#FF616161");
+        int inactiveIconColor = Color.parseColor("#FF616161");
 
         for (int i = 0; i < mCategoryContainers.length; i++) {
             boolean isSelected = (i == mSelectedCategory);
 
             if (mCategoryContainers[i] != null) {
                 mCategoryContainers[i].setBackgroundResource(
-                        isSelected ? R.drawable.bg_craze_category_active : R.drawable.bg_craze_category_inactive
+                        isSelected ? R.drawable.bg_settings_category_active : R.drawable.bg_settings_category_inactive
                 );
             }
 
@@ -170,7 +164,7 @@ public class LauncherPreferenceFragment extends Fragment {
             }
 
             if (mCategoryTexts != null && mCategoryTexts[i] != null) {
-                mCategoryTexts[i].setTextColor(isSelected ? Color.WHITE : inactiveTextColor);
+                mCategoryTexts[i].setTextColor(isSelected ? activeColor : inactiveTextColor);
             }
         }
     }

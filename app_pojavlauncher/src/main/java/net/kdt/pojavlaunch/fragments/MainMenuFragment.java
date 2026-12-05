@@ -42,6 +42,7 @@ public class MainMenuFragment extends Fragment {
 
     private mcVersionSpinner mVersionSpinner;
     private CrazeAnimationUtils.Loops mHeroLoops;
+    private boolean mMoreNavigationPending;
 
     private final ActivityResultLauncher<Object> mModInstallerLauncher =
             registerForActivityResult(new OpenDocumentWithExtension("jar"), (data)->{
@@ -93,7 +94,14 @@ public class MainMenuFragment extends Fragment {
 
         if (moreButton != null) {
             CrazeAnimationUtils.attachTouchFeedback(moreButton);
-            moreButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), MoreFragment.class, MoreFragment.TAG, null));
+            moreButton.setOnClickListener(v -> {
+                androidx.fragment.app.FragmentManager manager = getParentFragmentManager();
+                if (mMoreNavigationPending || manager.isStateSaved()
+                        || manager.findFragmentById(R.id.container_fragment) != this) return;
+                mMoreNavigationPending = true;
+                v.setEnabled(false);
+                Tools.swapFragment(requireActivity(), MoreFragment.class, MoreFragment.TAG, null);
+            });
         }
         if (addAccountButton != null) {
             CrazeAnimationUtils.attachTouchFeedback(addAccountButton);
@@ -278,6 +286,9 @@ public class MainMenuFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        mMoreNavigationPending = false;
+        View moreButton = getView() == null ? null : getView().findViewById(R.id.nav_more);
+        if (moreButton != null) moreButton.setEnabled(true);
         ExtraCore.setValue(ExtraConstants.REFRESH_ACCOUNT_SPINNER, true);
         if (mHeroLoops != null) mHeroLoops.resume();
     }

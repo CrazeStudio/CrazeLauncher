@@ -4,7 +4,6 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
-import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.view.View;
@@ -26,18 +25,15 @@ public abstract class LauncherBasePreferenceFragment extends PreferenceFragmentC
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         boolean isLandscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-        if (isLandscape && getParentFragment() != null) {
-            view.setBackgroundColor(Color.TRANSPARENT);
-        } else {
-            view.setBackgroundColor(Color.parseColor("#0A0D14"));
-        }
+        view.setBackgroundColor(getResources().getColor(R.color.settings_background));
         super.onViewCreated(view, savedInstanceState);
 
-        setDivider(new ColorDrawable(Color.parseColor("#18FFFFFF")));
+        setDivider(new ColorDrawable(getResources().getColor(R.color.settings_border)));
         setDividerHeight((int) (1 * getResources().getDisplayMetrics().density));
 
         RecyclerView listView = getListView();
         if (listView != null) {
+            listView.setBackgroundColor(getResources().getColor(R.color.settings_background));
             float density = getResources().getDisplayMetrics().density;
             int screenWidth = getResources().getDisplayMetrics().widthPixels;
             int availableWidth = screenWidth;
