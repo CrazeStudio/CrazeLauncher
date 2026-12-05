@@ -22,6 +22,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         LocaleUtils.setLocale(this);
         Tools.setInsetsMode(this, setFullscreen(), shouldIgnoreNotch());
+        onInsetsApplied();
         Tools.getDisplayMetrics(this);
     }
 
@@ -30,6 +31,11 @@ public abstract class BaseActivity extends AppCompatActivity {
         return true;
     }
 
+    /**
+     * Called right after the default insets/cutout handling has been (re)applied, so subclasses can
+     * refine it (for example to paint the notch area with their own background).
+     */
+    protected void onInsetsApplied() {}
 
     @Override
     public void startActivity(Intent i) {
@@ -46,6 +52,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected void onPostResume() {
         super.onPostResume();
         Tools.setInsetsMode(this, setFullscreen(), shouldIgnoreNotch());
+        onInsetsApplied();
         Tools.getDisplayMetrics(this);
     }
 
@@ -65,6 +72,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         boolean wantsFullscreen = setFullscreen();
         if(wantsFullscreen) {
             Tools.setInsetsMode(this, true, shouldIgnoreNotch());
+            onInsetsApplied();
         }
     }
 

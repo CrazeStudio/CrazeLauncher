@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Marks views that already have press feedback attached (see CrazeAnimationUtils). -->
+    <item name="craze_touch_feedback" type="id" />
+</resources>

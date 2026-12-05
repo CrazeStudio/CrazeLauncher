@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original pixel-art sword (16x16 grid). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="16"
+    android:viewportHeight="16">
+    <!-- blade, light edge -->
+    <path
+        android:fillColor="#FF7CF2E8"
+        android:pathData="M14,1h1v1h-1z M13,2h1v1h-1z M12,3h1v1h-1z M11,4h1v1h-1z M10,5h1v1h-1z M9,6h1v1h-1z M8,7h1v1h-1z M7,8h1v1h-1z" />
+    <!-- blade, dark edge -->
+    <path
+        android:fillColor="#FF1FA8A0"
+        android:pathData="M14,2h1v1h-1z M13,3h1v1h-1z M12,4h1v1h-1z M11,5h1v1h-1z M10,6h1v1h-1z M9,7h1v1h-1z M8,8h1v1h-1z" />
+    <!-- guard -->
+    <path
+        android:fillColor="#FF8A5A2B"
+        android:pathData="M4,7h1v1h-1z M5,8h1v1h-1z M6,9h1v1h-1z M7,10h1v1h-1z M8,11h1v1h-1z" />
+    <!-- handle -->
+    <path
+        android:fillColor="#FF6B4423"
+        android:pathData="M5,10h1v1h-1z M4,11h1v1h-1z M3,12h1v1h-1z M2,13h1v1h-1z" />
+    <!-- pommel -->
+    <path
+        android:fillColor="#FFE9B93C"
+        android:pathData="M1,14h1v1h-1z" />
+</vector>
