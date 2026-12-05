@@ -1,134 +1,182 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/fragment_menu_main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_app"
-    android:orientation="horizontal"
-    android:padding="10dp">
+    android:background="@color/background_app">
+
+    <!-- Ambient pixel particles: only visible in the gaps between cards. -->
+    <com.kdt.mcgui.AmbientParticlesView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
     <LinearLayout
-        android:layout_width="144dp"
+        android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_landscape_panel"
-        android:orientation="vertical"
-        android:padding="8dp">
+        android:orientation="horizontal"
+        android:padding="10dp">
+
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="42dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="5dp">
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:contentDescription="@string/app_short_name"
-                android:src="@drawable/ic_craze_logo" />
-            <TextView
-                android:layout_width="wrap_content"
+            android:layout_width="144dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_landscape_panel"
+            android:orientation="vertical"
+            android:padding="8dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="5dp">
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="@string/app_short_name"
+                    android:src="@drawable/ic_craze_logo" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/ch_app_name_caps"
+                    android:textColor="@color/craze_text_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="5dp"
+                android:layout_marginBottom="8dp"
+                android:background="@color/craze_border" />
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="@string/ch_app_name_caps"
-                android:textColor="@color/craze_text_primary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="5dp"
-            android:layout_marginBottom="8dp"
-            android:background="@color/craze_border" />
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-            <LinearLayout
-                android:id="@+id/nav_home"
-                style="@style/CrazeNavItem.Active"
-                android:layout_width="match_parent"
-                android:layout_height="38dp"
-                android:layout_marginBottom="3dp">
-                <ImageView
-                    style="@style/CrazeNavIcon.Active"
-                    android:layout_width="17dp"
-                    android:layout_height="17dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_px_home" />
-                <TextView
-                    style="@style/CrazeNavLabel.Active"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="9dp"
-                    android:layout_weight="1"
-                    android:text="@string/ch_nav_home"
-                    android:textSize="12sp" />
+                android:orientation="vertical">
+                <LinearLayout
+                    android:id="@+id/nav_home"
+                    style="@style/CrazeNavItem.Active"
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:layout_marginBottom="3dp">
+                    <ImageView
+                        style="@style/CrazeNavIcon.Active"
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_px_home" />
+                    <TextView
+                        style="@style/CrazeNavLabel.Active"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:text="@string/ch_nav_home"
+                        android:textSize="12sp" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/nav_instances"
+                    style="@style/CrazeNavItem"
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:layout_marginBottom="3dp">
+                    <ImageView
+                        style="@style/CrazeNavIcon"
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_craze_layers" />
+                    <TextView
+                        style="@style/CrazeNavLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:text="@string/ch_nav_instances"
+                        android:textSize="12sp" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/nav_mods"
+                    style="@style/CrazeNavItem"
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:layout_marginBottom="3dp">
+                    <ImageView
+                        style="@style/CrazeNavIcon"
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_craze_sparkle" />
+                    <TextView
+                        style="@style/CrazeNavLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:text="@string/ch_nav_mods"
+                        android:textSize="12sp" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/nav_packs"
+                    style="@style/CrazeNavItem"
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:layout_marginBottom="3dp">
+                    <ImageView
+                        style="@style/CrazeNavIcon"
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_craze_cube" />
+                    <TextView
+                        style="@style/CrazeNavLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:text="@string/ch_nav_packs"
+                        android:textSize="12sp" />
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/nav_settings"
+                    style="@style/CrazeNavItem"
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp">
+                    <ImageView
+                        style="@style/CrazeNavIcon"
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_px_sliders" />
+                    <TextView
+                        style="@style/CrazeNavLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:text="@string/ch_nav_settings"
+                        android:textSize="12sp" />
+                </LinearLayout>
             </LinearLayout>
-            <LinearLayout
-                android:id="@+id/nav_instances"
-                style="@style/CrazeNavItem"
+            <View
                 android:layout_width="match_parent"
-                android:layout_height="38dp"
-                android:layout_marginBottom="3dp">
-                <ImageView
-                    style="@style/CrazeNavIcon"
-                    android:layout_width="17dp"
-                    android:layout_height="17dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_craze_layers" />
-                <TextView
-                    style="@style/CrazeNavLabel"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="9dp"
-                    android:layout_weight="1"
-                    android:text="@string/ch_nav_instances"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:id="@+id/nav_mods"
-                style="@style/CrazeNavItem"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+            <ImageView
+                android:id="@+id/side_torch"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="8dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_mc_torch" />
+            <View
                 android:layout_width="match_parent"
-                android:layout_height="38dp"
-                android:layout_marginBottom="3dp">
-                <ImageView
-                    style="@style/CrazeNavIcon"
-                    android:layout_width="17dp"
-                    android:layout_height="17dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_craze_sparkle" />
-                <TextView
-                    style="@style/CrazeNavLabel"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="9dp"
-                    android:layout_weight="1"
-                    android:text="@string/ch_nav_mods"
-                    android:textSize="12sp" />
-            </LinearLayout>
+                android:layout_height="1dp"
+                android:layout_marginBottom="7dp"
+                android:background="@color/craze_border" />
             <LinearLayout
-                android:id="@+id/nav_packs"
-                style="@style/CrazeNavItem"
-                android:layout_width="match_parent"
-                android:layout_height="38dp"
-                android:layout_marginBottom="3dp">
-                <ImageView
-                    style="@style/CrazeNavIcon"
-                    android:layout_width="17dp"
-                    android:layout_height="17dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_craze_cube" />
-                <TextView
-                    style="@style/CrazeNavLabel"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="9dp"
-                    android:layout_weight="1"
-                    android:text="@string/ch_nav_packs"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:id="@+id/nav_settings"
+                android:id="@+id/nav_more"
                 style="@style/CrazeNavItem"
                 android:layout_width="match_parent"
                 android:layout_height="38dp">
@@ -137,410 +185,477 @@
                     android:layout_width="17dp"
                     android:layout_height="17dp"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_px_sliders" />
+                    android:src="@drawable/ic_craze_more" />
                 <TextView
                     style="@style/CrazeNavLabel"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="9dp"
                     android:layout_weight="1"
-                    android:text="@string/ch_nav_settings"
+                    android:text="@string/ch_nav_more"
                     android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginBottom="7dp"
-            android:background="@color/craze_border" />
-        <LinearLayout
-            android:id="@+id/nav_more"
-            style="@style/CrazeNavItem"
-            android:layout_width="match_parent"
-            android:layout_height="38dp">
-            <ImageView
-                style="@style/CrazeNavIcon"
-                android:layout_width="17dp"
-                android:layout_height="17dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_craze_more" />
-            <TextView
-                style="@style/CrazeNavLabel"
-                android:layout_width="0dp"
+
+        <com.kdt.DefocusableScrollView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:fillViewport="true"
+            android:scrollbars="none">
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="9dp"
-                android:layout_weight="1"
-                android:text="@string/ch_nav_more"
-                android:textSize="12sp" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <com.kdt.DefocusableScrollView
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_marginStart="12dp"
-        android:layout_weight="1"
-        android:fillViewport="true"
-        android:scrollbars="none">
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingBottom="4dp">
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/ch_nav_home"
-                    android:textColor="@color/craze_text_primary"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-                <com.kdt.mcgui.AccountSpinner
-                    android:id="@+id/account_spinner"
-                    android:layout_width="0dp"
-                    android:layout_height="40dp"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_craze_card_clickable"
+                android:orientation="vertical"
+                android:paddingBottom="4dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="10dp"
-                    android:spinnerMode="dropdown" />
-                <LinearLayout
-                    android:id="@+id/add_account_button"
-                    android:layout_width="wrap_content"
-                    android:layout_height="40dp"
-                    android:layout_marginStart="7dp"
-                    android:background="@drawable/bg_craze_edit_btn"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:minWidth="108dp"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="9dp">
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_craze_add"
-                        app:tint="@color/craze_text_primary" />
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
-                        android:text="@string/main_add_account"
-                        android:textColor="@color/craze_text_primary"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/current_instance_card"
-                android:layout_width="match_parent"
-                android:layout_height="88dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_craze_card"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="14dp">
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:gravity="center_vertical"
-                    android:orientation="vertical">
-                    <TextView
-                        android:id="@+id/instance_card_title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/ch_launch_label"
-                        android:textColor="@color/craze_text_muted"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-                    <com.kdt.mcgui.mcVersionSpinner
-                        android:id="@+id/mc_version_spinner"
-                        android:layout_width="match_parent"
-                        android:layout_height="36dp"
-                        android:background="@android:color/transparent"
-                        android:drawableEnd="@drawable/ic_craze_chevron_down"
-                        android:paddingStart="0dp"
-                        android:paddingEnd="4dp"
-                        android:textColor="@color/craze_text_primary"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        app:drawableEndPadding="4dp"
-                        app:drawableEndSize="14dp" />
-                </LinearLayout>
-                <ImageButton
-                    android:id="@+id/edit_profile_button"
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_craze_edit_btn"
-                    android:contentDescription="@string/create_instance"
-                    android:padding="11dp"
-                    android:src="@drawable/ic_px_edit"
-                    app:tint="@color/craze_text_primary" />
-                <LinearLayout
-                    android:id="@+id/play_button"
-                    android:layout_width="102dp"
-                    android:layout_height="46dp"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_landscape_play"
-                    android:clickable="true"
-                    android:contentDescription="@string/ch_play"
-                    android:focusable="true"
-                    android:gravity="center"
                     android:orientation="horizontal">
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_craze_play"
-                        app:tint="@color/craze_on_accent" />
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:text="@string/ch_play"
-                        android:textColor="@color/craze_on_accent"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:gravity="top"
-                android:orientation="horizontal">
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="0.6"
-                    android:orientation="vertical">
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="28dp"
-                        android:gravity="center_vertical"
-                        android:text="@string/ch_quick_access"
+                        android:layout_weight="1"
+                        android:text="@string/ch_nav_home"
                         android:textColor="@color/craze_text_primary"
-                        android:textSize="14sp"
+                        android:textSize="20sp"
                         android:textStyle="bold" />
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-                        <LinearLayout
-                            android:id="@+id/card_new_instance"
-                            style="@style/CrazeActionCard"
-                            android:layout_width="0dp"
-                            android:layout_height="54dp"
-                            android:layout_marginEnd="4dp"
-                            android:layout_weight="1"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="8dp">
-                            <ImageView
-                                style="@style/CrazeActionIcon"
-                                android:layout_width="17dp"
-                                android:layout_height="17dp"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_craze_add" />
-                            <TextView
-                                style="@style/CrazeText.CardTitle"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:text="@string/ch_new_instance_title"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-                        <LinearLayout
-                            android:id="@+id/card_mods"
-                            style="@style/CrazeActionCard"
-                            android:layout_width="0dp"
-                            android:layout_height="54dp"
-                            android:layout_marginStart="4dp"
-                            android:layout_weight="1"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="8dp">
-                            <ImageView
-                                style="@style/CrazeActionIcon"
-                                android:layout_width="17dp"
-                                android:layout_height="17dp"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_craze_sparkle" />
-                            <TextView
-                                style="@style/CrazeText.CardTitle"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:text="@string/ch_browse_mods"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-                    </LinearLayout>
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="7dp"
-                        android:orientation="horizontal">
-                        <LinearLayout
-                            android:id="@+id/card_modpacks"
-                            style="@style/CrazeActionCard"
-                            android:layout_width="0dp"
-                            android:layout_height="54dp"
-                            android:layout_marginEnd="4dp"
-                            android:layout_weight="1"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="8dp">
-                            <ImageView
-                                style="@style/CrazeActionIcon"
-                                android:layout_width="17dp"
-                                android:layout_height="17dp"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_craze_cube" />
-                            <TextView
-                                style="@style/CrazeText.CardTitle"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:text="@string/ch_browse_modpacks"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-                        <LinearLayout
-                            android:id="@+id/custom_control_button"
-                            style="@style/CrazeActionCard"
-                            android:layout_width="0dp"
-                            android:layout_height="54dp"
-                            android:layout_marginStart="4dp"
-                            android:layout_weight="1"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="8dp">
-                            <ImageView
-                                style="@style/CrazeActionIcon"
-                                android:layout_width="17dp"
-                                android:layout_height="17dp"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_craze_palette" />
-                            <TextView
-                                style="@style/CrazeText.CardTitle"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:text="@string/ch_controls"
-                                android:textSize="11sp" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/system_settings_card"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:layout_weight="0.4"
-                    android:background="@drawable/bg_craze_card_clickable"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:orientation="vertical"
-                    android:padding="10dp">
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="22dp"
+                    <com.kdt.mcgui.AccountSpinner
+                        android:id="@+id/account_spinner"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_craze_card_clickable"
                         android:gravity="center_vertical"
-                        android:text="@string/ch_system_title"
-                        android:textColor="@color/craze_text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:paddingHorizontal="10dp"
+                        android:spinnerMode="dropdown" />
                     <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:id="@+id/add_account_button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="7dp"
+                        android:background="@drawable/bg_craze_edit_btn"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:minWidth="108dp"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="9dp">
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_craze_add"
+                            app:tint="@color/craze_text_primary" />
                         <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/ch_memory_allocation"
-                            android:textColor="@color/craze_text_muted"
-                            android:textSize="10sp" />
-                        <TextView
-                            android:id="@+id/system_ram_value"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="—"
+                            android:layout_marginStart="5dp"
+                            android:text="@string/main_add_account"
                             android:textColor="@color/craze_text_primary"
                             android:textSize="10sp"
                             android:textStyle="bold" />
                     </LinearLayout>
-                    <ProgressBar
-                        android:id="@+id/system_ram_bar"
-                        style="?android:attr/progressBarStyleHorizontal"
+                </LinearLayout>
+
+                <!-- Minecraft-style hero banner -->
+                <FrameLayout
+                    android:id="@+id/hero_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="92dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_craze_hero"
+                    android:clipToOutline="true">
+                    <ImageView
+                        android:id="@+id/hero_clouds"
                         android:layout_width="match_parent"
-                        android:layout_height="3dp"
-                        android:layout_marginTop="5dp"
-                        android:indeterminate="false"
-                        android:max="100"
-                        android:progress="0"
-                        android:progressBackgroundTint="@color/craze_border"
-                        android:progressTint="@color/craze_accent" />
+                        android:layout_height="30dp"
+                        android:layout_gravity="top"
+                        android:contentDescription="@null"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/ic_mc_clouds" />
+                    <ImageView
+                        android:id="@+id/hero_ground"
+                        android:layout_width="match_parent"
+                        android:layout_height="24dp"
+                        android:layout_gravity="bottom"
+                        android:contentDescription="@null"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/ic_mc_ground" />
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="23dp"
-                        android:layout_marginTop="5dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|start"
+                        android:layout_marginEnd="200dp"
+                        android:orientation="vertical"
+                        android:paddingStart="16dp"
+                        android:paddingTop="12dp">
                         <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/ch_java_runtime"
-                            android:textColor="@color/craze_text_muted"
-                            android:textSize="10sp" />
-                        <TextView
-                            android:id="@+id/system_java_value"
+                            style="@style/CrazeText.Overline"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:text="@string/ch_hero_overline"
+                            android:textColor="@color/craze_hero_overline" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:text="Built-in"
-                            android:textColor="@color/craze_text_primary"
-                            android:textSize="10sp" />
+                            android:text="@string/ch_hero_title"
+                            android:textColor="@color/craze_hero_title"
+                            android:textSize="19sp"
+                            android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/ch_hero_subtitle"
+                            android:textColor="@color/craze_hero_subtitle"
+                            android:textSize="12sp" />
                     </LinearLayout>
+                    <ImageView
+                        android:id="@+id/hero_sword"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginEnd="150dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_mc_sword" />
+                    <ImageView
+                        android:id="@+id/hero_diamond"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="14dp"
+                        android:layout_marginEnd="108dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_mc_diamond" />
+                    <ImageView
+                        android:id="@+id/hero_creeper"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:layout_gravity="bottom|end"
+                        android:layout_marginEnd="100dp"
+                        android:layout_marginBottom="18dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_mc_creeper" />
+                    <ImageView
+                        android:id="@+id/hero_block"
+                        android:layout_width="60dp"
+                        android:layout_height="60dp"
+                        android:layout_gravity="bottom|end"
+                        android:layout_marginEnd="26dp"
+                        android:layout_marginBottom="16dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_mc_grass_block" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:id="@+id/current_instance_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="88dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_craze_card"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp">
                     <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="23dp"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:orientation="vertical">
                         <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/ch_renderer"
-                            android:textColor="@color/craze_text_muted"
-                            android:textSize="10sp" />
-                        <TextView
-                            android:id="@+id/system_renderer_value"
+                            android:id="@+id/instance_card_title"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="Default"
+                            android:text="@string/ch_launch_label"
+                            android:textColor="@color/craze_text_muted"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+                        <com.kdt.mcgui.mcVersionSpinner
+                            android:id="@+id/mc_version_spinner"
+                            android:layout_width="match_parent"
+                            android:layout_height="36dp"
+                            android:background="@android:color/transparent"
+                            android:drawableEnd="@drawable/ic_craze_chevron_down"
+                            android:paddingStart="0dp"
+                            android:paddingEnd="4dp"
                             android:textColor="@color/craze_text_primary"
-                            android:textSize="10sp" />
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            app:drawableEndPadding="4dp"
+                            app:drawableEndSize="14dp" />
+                    </LinearLayout>
+                    <ImageButton
+                        android:id="@+id/edit_profile_button"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_craze_edit_btn"
+                        android:contentDescription="@string/create_instance"
+                        android:padding="11dp"
+                        android:src="@drawable/ic_px_edit"
+                        app:tint="@color/craze_text_primary" />
+                    <LinearLayout
+                        android:id="@+id/play_button"
+                        android:layout_width="102dp"
+                        android:layout_height="46dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_landscape_play"
+                        android:clickable="true"
+                        android:contentDescription="@string/ch_play"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_craze_play"
+                            app:tint="@color/craze_on_accent" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:text="@string/ch_play"
+                            android:textColor="@color/craze_on_accent"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="top"
+                    android:orientation="horizontal">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="0.6"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="28dp"
+                            android:gravity="center_vertical"
+                            android:text="@string/ch_quick_access"
+                            android:textColor="@color/craze_text_primary"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+                            <LinearLayout
+                                android:id="@+id/card_new_instance"
+                                style="@style/CrazeActionCard"
+                                android:layout_width="0dp"
+                                android:layout_height="54dp"
+                                android:layout_marginEnd="4dp"
+                                android:layout_weight="1"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="8dp">
+                                <ImageView
+                                    style="@style/CrazeActionIcon"
+                                    android:layout_width="17dp"
+                                    android:layout_height="17dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_craze_add" />
+                                <TextView
+                                    style="@style/CrazeText.CardTitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:text="@string/ch_new_instance_title"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+                            <LinearLayout
+                                android:id="@+id/card_mods"
+                                style="@style/CrazeActionCard"
+                                android:layout_width="0dp"
+                                android:layout_height="54dp"
+                                android:layout_marginStart="4dp"
+                                android:layout_weight="1"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="8dp">
+                                <ImageView
+                                    style="@style/CrazeActionIcon"
+                                    android:layout_width="17dp"
+                                    android:layout_height="17dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_craze_sparkle" />
+                                <TextView
+                                    style="@style/CrazeText.CardTitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:text="@string/ch_browse_mods"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="7dp"
+                            android:orientation="horizontal">
+                            <LinearLayout
+                                android:id="@+id/card_modpacks"
+                                style="@style/CrazeActionCard"
+                                android:layout_width="0dp"
+                                android:layout_height="54dp"
+                                android:layout_marginEnd="4dp"
+                                android:layout_weight="1"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="8dp">
+                                <ImageView
+                                    style="@style/CrazeActionIcon"
+                                    android:layout_width="17dp"
+                                    android:layout_height="17dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_craze_cube" />
+                                <TextView
+                                    style="@style/CrazeText.CardTitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:text="@string/ch_browse_modpacks"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+                            <LinearLayout
+                                android:id="@+id/custom_control_button"
+                                style="@style/CrazeActionCard"
+                                android:layout_width="0dp"
+                                android:layout_height="54dp"
+                                android:layout_marginStart="4dp"
+                                android:layout_weight="1"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="8dp">
+                                <ImageView
+                                    style="@style/CrazeActionIcon"
+                                    android:layout_width="17dp"
+                                    android:layout_height="17dp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_craze_palette" />
+                                <TextView
+                                    style="@style/CrazeText.CardTitle"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:text="@string/ch_controls"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/system_settings_card"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="0.4"
+                        android:background="@drawable/bg_craze_card_clickable"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:orientation="vertical"
+                        android:padding="10dp">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="22dp"
+                            android:gravity="center_vertical"
+                            android:text="@string/ch_system_title"
+                            android:textColor="@color/craze_text_primary"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/ch_memory_allocation"
+                                android:textColor="@color/craze_text_muted"
+                                android:textSize="10sp" />
+                            <TextView
+                                android:id="@+id/system_ram_value"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="—"
+                                android:textColor="@color/craze_text_primary"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                        <ProgressBar
+                            android:id="@+id/system_ram_bar"
+                            style="?android:attr/progressBarStyleHorizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="3dp"
+                            android:layout_marginTop="5dp"
+                            android:indeterminate="false"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressBackgroundTint="@color/craze_border"
+                            android:progressTint="@color/craze_accent" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="23dp"
+                            android:layout_marginTop="5dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/ch_java_runtime"
+                                android:textColor="@color/craze_text_muted"
+                                android:textSize="10sp" />
+                            <TextView
+                                android:id="@+id/system_java_value"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="Built-in"
+                                android:textColor="@color/craze_text_primary"
+                                android:textSize="10sp" />
+                        </LinearLayout>
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="23dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/ch_renderer"
+                                android:textColor="@color/craze_text_muted"
+                                android:textSize="10sp" />
+                            <TextView
+                                android:id="@+id/system_renderer_value"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="Default"
+                                android:textColor="@color/craze_text_primary"
+                                android:textSize="10sp" />
+                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
-        </LinearLayout>
-    </com.kdt.DefocusableScrollView>
-</LinearLayout>
+        </com.kdt.DefocusableScrollView>
+    </LinearLayout>
+</FrameLayout>
