@@ -42,6 +42,7 @@ import org.xmlpull.v1.XmlPullParser;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.InputStream;
+import java.lang.ref.WeakReference;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.text.ParseException;
@@ -151,7 +152,7 @@ public class MoreFragment extends Fragment {
                     title.setText(article.title);
                     date.setText(article.date);
                     summary.setText(article.summary);
-                    loadThumbnail(image, article.imageUrl);
+                    loadThumbnail(image, article.imageUrl, requestId);
                     if ((article.imageUrl == null || article.imageUrl.isEmpty()) && i < 3) {
                         loadArticleThumbnailFallback(article, image, requestId);
                     }
@@ -315,7 +316,7 @@ public class MoreFragment extends Fragment {
         return null;
     }
 
-    private void loadThumbnail(ImageView imageView, String imageUrl) {
+    private void loadThumbnail(ImageView imageView, String imageUrl, int requestId) {
         imageView.setImageResource(R.drawable.ic_craze_cube);
         imageView.setColorFilter(Color.LTGRAY);
         if (imageUrl == null || imageUrl.isEmpty()) return;
@@ -327,27 +328,39 @@ public class MoreFragment extends Fragment {
             return;
         }
 
+        WeakReference<MoreFragment> fragmentReference = new WeakReference<>(this);
+        WeakReference<ImageView> imageReference = new WeakReference<>(imageView);
+        Handler mainHandler = mMainHandler;
         PojavApplication.sExecutorService.execute(() -> {
             Bitmap bitmap = downloadThumbnail(imageUrl);
             if (bitmap == null) return;
             IMAGE_CACHE.put(imageUrl, bitmap);
-            mMainHandler.post(() -> {
-                if (imageView.getTag() != null && imageUrl.equals(imageView.getTag()) && isAdded()) {
-                    imageView.setColorFilter((android.graphics.ColorFilter) null);
-                    imageView.setImageBitmap(bitmap);
+            mainHandler.post(() -> {
+                MoreFragment fragment = fragmentReference.get();
+                ImageView target = imageReference.get();
+                if (fragment != null && target != null && requestId == fragment.mNewsRequestId
+                        && fragment.mNewsList != null && imageUrl.equals(target.getTag())) {
+                    target.setColorFilter((android.graphics.ColorFilter) null);
+                    target.setImageBitmap(bitmap);
                 }
             });
         });
     }
 
     private void loadArticleThumbnailFallback(NewsItem article, ImageView imageView, int requestId) {
+        WeakReference<MoreFragment> fragmentReference = new WeakReference<>(this);
+        WeakReference<ImageView> imageReference = new WeakReference<>(imageView);
+        Handler mainHandler = mMainHandler;
         PojavApplication.sExecutorService.execute(() -> {
             String imageUrl = fetchArticleImage(article.link);
             if (imageUrl == null) return;
             article.imageUrl = imageUrl;
-            mMainHandler.post(() -> {
-                if (requestId == mNewsRequestId && isAdded() && mNewsList != null) {
-                    loadThumbnail(imageView, imageUrl);
+            mainHandler.post(() -> {
+                MoreFragment fragment = fragmentReference.get();
+                ImageView target = imageReference.get();
+                if (fragment != null && target != null && requestId == fragment.mNewsRequestId
+                        && fragment.mNewsList != null) {
+                    fragment.loadThumbnail(target, imageUrl, requestId);
                 }
             });
         });
