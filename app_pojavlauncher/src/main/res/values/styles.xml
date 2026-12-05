@@ -1,36 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Soft dark theme. All colors come from colors.xml tokens. -->
-    <style name="AppTheme" parent="@style/Theme.AppCompat.NoActionBar">
-        <item name="windowNoTitle">true</item>
-        <item name="windowActionBar">false</item>
-        <item name="android:windowContentOverlay">@null</item>
-        <item name="android:statusBarColor">@color/background_status_bar</item>
-        <item name="android:navigationBarColor">@color/background_app</item>
-        <item name="android:windowBackground">@color/background_app</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
-        <item name="preferenceTheme">@style/CrazePreferenceTheme</item>
-
-        <item name="android:alertDialogTheme">@style/CrazeAlertDialogTheme</item>
-        <item name="alertDialogTheme">@style/CrazeAlertDialogTheme</item>
-        <item name="android:spinnerStyle">@style/CrazeSpinnerStyle</item>
-        <item name="spinnerStyle">@style/CrazeSpinnerStyle</item>
-        <item name="android:spinnerDropDownItemStyle">@style/CrazeSpinnerDropDownItem</item>
-        <item name="spinnerDropDownItemStyle">@style/CrazeSpinnerDropDownItem</item>
-
-        <item name="colorAccent">@color/craze_accent</item>
-        <item name="colorControlActivated">@color/craze_accent</item>
-        <item name="colorControlNormal">@color/craze_text_secondary</item>
-        <item name="colorControlHighlight">@color/craze_highlight</item>
-        <item name="android:textColor">@color/craze_text_primary</item>
-        <item name="android:editTextColor">@color/craze_text_primary</item>
-        <item name="android:textColorPrimary">@color/craze_text_primary</item>
-        <item name="android:textColorSecondary">@color/craze_text_muted</item>
-        <item name="android:textColorHint">@color/craze_text_muted</item>
-
-        <item name="android:textSize">@dimen/_12ssp</item>
-    </style>
+    <!-- Soft dark theme. All items live in Theme.Craze.Base (values/craze_theme_base.xml). -->
+    <style name="AppTheme" parent="@style/Theme.Craze.Base" />
 
     <style name="CrazeAlertDialogTheme" parent="Theme.AppCompat.Dialog.Alert">
         <item name="android:windowBackground">@drawable/bg_landscape_panel</item>
