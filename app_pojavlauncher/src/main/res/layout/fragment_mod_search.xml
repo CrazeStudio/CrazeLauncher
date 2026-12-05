@@ -219,10 +219,13 @@
         android:id="@+id/search_mod_list"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:paddingTop="@dimen/_15sdp"
+        android:paddingTop="4dp"
         android:clipToPadding="false"
+        android:layout_marginTop="8dp"
         app:layout_constraintBottom_toTopOf="@id/mineButton_import_local_modpack"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/search_mod_overlay"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginBottom="@dimen/padding_moderate" />
 
     <TextView

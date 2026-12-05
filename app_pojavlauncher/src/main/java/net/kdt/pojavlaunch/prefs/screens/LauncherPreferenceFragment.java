@@ -155,8 +155,8 @@ public class LauncherPreferenceFragment extends Fragment {
         if (mCategoryContainers == null) return;
 
         int activeColor = Color.WHITE;
-        int inactiveTextColor = Color.parseColor("#8D9AA8");
-        int inactiveIconColor = Color.parseColor("#8D9AA8");
+        int inactiveTextColor = Color.parseColor("#929292");
+        int inactiveIconColor = Color.parseColor("#929292");
 
         for (int i = 0; i < mCategoryContainers.length; i++) {
             boolean isSelected = (i == mSelectedCategory);

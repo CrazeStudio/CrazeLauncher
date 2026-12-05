@@ -93,7 +93,7 @@ public class MainMenuFragment extends Fragment {
 
         if (moreButton != null) {
             CrazeAnimationUtils.attachTouchFeedback(moreButton);
-            moreButton.setOnClickListener(this::showMoreMenu);
+            moreButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), MoreFragment.class, MoreFragment.TAG, null));
         }
         if (addAccountButton != null) {
             CrazeAnimationUtils.attachTouchFeedback(addAccountButton);
