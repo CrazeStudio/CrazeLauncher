@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.system.Os;
@@ -17,6 +18,7 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -45,6 +47,7 @@ import net.kdt.pojavlaunch.lifecycle.ContextExecutor;
 import net.kdt.pojavlaunch.modloaders.modpacks.imagecache.IconCacheJanitor;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.utils.CrazeAnimationUtils;
+import net.kdt.pojavlaunch.utils.CrazeWindowUtils;
 import net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
 import net.kdt.pojavlaunch.progresskeeper.TaskCountListener;
@@ -69,12 +72,24 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
     /* Allows to switch from one button "type" to another */
     private final FragmentManager.FragmentLifecycleCallbacks mFragmentCallbackListener = new FragmentManager.FragmentLifecycleCallbacks() {
         @Override
+        public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f, @NonNull View v, @Nullable Bundle savedInstanceState) {
+            // Sub-screens slide/fade in; the home screen plays its own richer intro.
+            if (!(f instanceof MainMenuFragment) && f.getId() == R.id.container_fragment) {
+                CrazeAnimationUtils.animateScreenEnter(v);
+            }
+        }
+
+        @Override
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
             boolean isMainMenu = f instanceof MainMenuFragment;
             View topBar = findViewById(R.id.top_bar_layout);
             View topDivider = findViewById(R.id.top_accent_divider);
+            boolean topBarWasHidden = topBar != null && topBar.getVisibility() != View.VISIBLE;
             if (topBar != null) topBar.setVisibility(isMainMenu ? View.GONE : View.VISIBLE);
             if (topDivider != null) topDivider.setVisibility(isMainMenu ? View.GONE : View.VISIBLE);
+            if (topBar != null && !isMainMenu && topBarWasHidden) {
+                CrazeAnimationUtils.animateTopBar(topBar);
+            }
             if (mSettingsButton != null) {
                 mSettingsButton.setImageDrawable(ContextCompat.getDrawable(getBaseContext(), isMainMenu
                         ? R.drawable.ic_px_sliders : R.drawable.ic_px_home));
@@ -234,6 +249,12 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
         return getResources().getConfiguration().orientation == ORIENTATION_PORTRAIT;
     }
 
+    /** Paint the notch/cutout area with the launcher background instead of leaving a black strip. */
+    @Override
+    protected void onInsetsApplied() {
+        CrazeWindowUtils.fillCutout(this, ContextCompat.getColor(this, R.color.background_app));
+    }
+
     @Override
     public boolean setFullscreen() {
         return true;
@@ -253,7 +274,8 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
 
         IconCacheJanitor.runJanitor();
 
-        getWindow().setBackgroundDrawable(null);
+        // A solid window background avoids black flashes during screen transitions.
+        getWindow().setBackgroundDrawable(new ColorDrawable(ContextCompat.getColor(this, R.color.background_app)));
         bindViews();
         mRequestPermissionLauncher = this.registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
