@@ -39,16 +39,17 @@ public abstract class LauncherBasePreferenceFragment extends PreferenceFragmentC
         RecyclerView listView = getListView();
         if (listView != null) {
             float density = getResources().getDisplayMetrics().density;
-            int paddingSide;
+            int screenWidth = getResources().getDisplayMetrics().widthPixels;
+            int availableWidth = screenWidth;
+            // The landscape Settings deck reserves a fixed sidebar; center the actual content
+            // in the remaining pane instead of letting preference rows span ultra-wide screens.
             if (isLandscape && getParentFragment() != null) {
-                paddingSide = (int) (16 * density);
-            } else if (isLandscape) {
-                int screenWidth = getResources().getDisplayMetrics().widthPixels;
-                int maxContentWidth = (int) (640 * density);
-                paddingSide = screenWidth > maxContentWidth ? (screenWidth - maxContentWidth) / 2 : (int) (24 * density);
-            } else {
-                paddingSide = (int) (16 * density);
+                availableWidth -= (int) (254 * density);
             }
+            int maxContentWidth = (int) (720 * density);
+            int paddingSide = availableWidth > maxContentWidth
+                    ? Math.max((int) (16 * density), (availableWidth - maxContentWidth) / 2)
+                    : (int) (16 * density);
             int paddingTopBottom = (int) (10 * density);
             listView.setPadding(paddingSide, paddingTopBottom, paddingSide, paddingTopBottom);
             listView.setClipToPadding(false);

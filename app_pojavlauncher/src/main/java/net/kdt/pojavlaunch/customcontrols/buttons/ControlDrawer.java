@@ -54,40 +54,13 @@ public class ControlDrawer extends ControlButton {
         try {
             performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
         } catch (Throwable ignored) {}
-        animate()
-                .scaleX(1.1f)
-                .scaleY(1.1f)
-                .setDuration(70)
-                .withEndAction(() -> animate().scaleX(1.0f).scaleY(1.0f).setDuration(120).setInterpolator(new android.view.animation.OvershootInterpolator(1.4f)).start())
-                .start();
 
-        for(int i = 0; i < buttons.size(); ++i){
-            ControlSubButton sub = buttons.get(i);
+        for (ControlSubButton sub : buttons) {
             View v = sub.getControlView();
-            if(areButtonsVisible) {
-                v.setVisibility(VISIBLE);
-                v.setAlpha(0f);
-                v.setScaleX(0.5f);
-                v.setScaleY(0.5f);
-                v.animate()
-                        .alpha(1f)
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .setDuration(150)
-                        .setStartDelay(i * 30L)
-                        .setInterpolator(new android.view.animation.OvershootInterpolator(1.4f))
-                        .start();
-            } else {
-                final View finalView = v;
-                v.animate()
-                        .alpha(0f)
-                        .scaleX(0.5f)
-                        .scaleY(0.5f)
-                        .setDuration(100)
-                        .setStartDelay((buttons.size() - 1 - i) * 20L)
-                        .withEndAction(() -> finalView.setVisibility(GONE))
-                        .start();
-            }
+            v.setAlpha(1f);
+            v.setScaleX(1f);
+            v.setScaleY(1f);
+            v.setVisibility(areButtonsVisible ? VISIBLE : GONE);
         }
     }
 

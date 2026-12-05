@@ -70,7 +70,6 @@ public class LauncherPreferenceFragment extends Fragment {
     private void setupPortraitContainer() {
         if (getChildFragmentManager().findFragmentById(R.id.settings_content_frame) == null) {
             getChildFragmentManager().beginTransaction()
-                    .setCustomAnimations(R.anim.fragment_fade_slide_enter, R.anim.fragment_fade_slide_exit)
                     .replace(R.id.settings_content_frame, new LauncherPreferenceMainFragment())
                     .commit();
         }
@@ -146,7 +145,6 @@ public class LauncherPreferenceFragment extends Fragment {
         }
 
         getChildFragmentManager().beginTransaction()
-                .setCustomAnimations(R.anim.fragment_fade_enter, R.anim.fragment_fade_exit)
                 .replace(R.id.settings_content_frame, targetFragment)
                 .commit();
     }

@@ -146,11 +146,9 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
                     GameActivity.mImeHeight,
                     0
             );
-            // If the view was force panned (KeyboardPan keycode) apply an animation instead of immediate override
-            // This fixes weird jumps when the user moves the cursor first time after pressing that keycode
             if(GameActivity.mForcedPanningHeight != 0) {
-                mSurface.animate().setDuration(100).translationY(-translationY).start();
-                mCursorView.animate().setDuration(100).translationY(-translationY).start();
+                mSurface.setTranslationY(-translationY);
+                mCursorView.setTranslationY(-translationY);
                 GameActivity.mForcedPanningHeight = 0;
             } else {
                 mSurface.setTranslationY(-translationY);
