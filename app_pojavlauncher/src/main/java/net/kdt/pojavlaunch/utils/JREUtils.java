@@ -351,13 +351,16 @@ public class JREUtils {
                         }
                     }
 
+                    // prepareEgl dlopens its path globally; reuse the existing JNI bridge for plugins.
                     for (String library : plugin.getDlopenLibraries()) {
                         String libraryPath = plugin.resolveLibraryPath(library);
-                        if (!MojoExec.preloadLibrary(libraryPath, bypassNamespace)) {
+                        if (!MojoExec.prepareEgl(libraryPath, bypassNamespace, useGles, glesVersion)
+                                && !MojoExec.prepareEgl(libraryPath, false, useGles, glesVersion)) {
                             Log.w("JREUtils", "Could not preload FCL plugin library: " + libraryPath);
                         }
                     }
-                    if (!MojoExec.preloadLibrary(renderLibrary, bypassNamespace)) {
+                    if (!MojoExec.prepareEgl(renderLibrary, bypassNamespace, useGles, glesVersion)
+                            && !MojoExec.prepareEgl(renderLibrary, false, useGles, glesVersion)) {
                         Log.w("JREUtils", "Could not preload FCL renderer library: " + renderLibrary);
                     }
                     Log.i("JREUtils", "Loaded FCL renderer plugin (" + plugin.getRendererName() + ") native library: " + renderLibrary);
