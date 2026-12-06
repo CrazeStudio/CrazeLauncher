@@ -25,15 +25,15 @@ public abstract class LauncherBasePreferenceFragment extends PreferenceFragmentC
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         boolean isLandscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-        view.setBackgroundColor(getResources().getColor(R.color.settings_background));
+        view.setBackgroundColor(getResources().getColor(R.color.background_app));
         super.onViewCreated(view, savedInstanceState);
 
-        setDivider(new ColorDrawable(getResources().getColor(R.color.settings_border)));
+        setDivider(new ColorDrawable(getResources().getColor(R.color.craze_border)));
         setDividerHeight((int) (1 * getResources().getDisplayMetrics().density));
 
         RecyclerView listView = getListView();
         if (listView != null) {
-            listView.setBackgroundColor(getResources().getColor(R.color.settings_background));
+            listView.setBackgroundColor(getResources().getColor(R.color.background_app));
             float density = getResources().getDisplayMetrics().density;
             int screenWidth = getResources().getDisplayMetrics().widthPixels;
             int availableWidth = screenWidth;

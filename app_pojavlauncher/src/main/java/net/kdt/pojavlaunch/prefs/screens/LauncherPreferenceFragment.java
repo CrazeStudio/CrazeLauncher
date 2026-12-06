@@ -2,7 +2,6 @@ package net.kdt.pojavlaunch.prefs.screens;
 
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -146,9 +145,9 @@ public class LauncherPreferenceFragment extends Fragment {
     private void updateCategoryStyles() {
         if (mCategoryContainers == null) return;
 
-        int activeColor = Color.parseColor("#FF30364F");
-        int inactiveTextColor = Color.parseColor("#FF616161");
-        int inactiveIconColor = Color.parseColor("#FF616161");
+        int activeColor = getResources().getColor(R.color.craze_accent);
+        int inactiveTextColor = getResources().getColor(R.color.craze_text_muted);
+        int inactiveIconColor = getResources().getColor(R.color.craze_text_muted);
 
         for (int i = 0; i < mCategoryContainers.length; i++) {
             boolean isSelected = (i == mSelectedCategory);
