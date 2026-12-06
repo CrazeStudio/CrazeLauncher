@@ -79,6 +79,26 @@ Java_git_artdeell_mojoexec_MojoExec_prepareEgl(JNIEnv *env, jclass clazz, jstrin
     return true;
 }
 
+JNIEXPORT jboolean JNICALL
+Java_git_artdeell_mojoexec_MojoExec_preloadLibrary(JNIEnv *env,
+                                                   __attribute__((unused)) jclass clazz,
+                                                   jstring library_path,
+                                                   jboolean use_bypass) {
+    if(library_path == NULL) return false;
+
+    const char* path = (*env)->GetStringUTFChars(env, library_path, NULL);
+    if(path == NULL) return false;
+
+    void* handle = NULL;
+    if(use_bypass && mojoexec_native_dir != NULL && linker_ns_load(mojoexec_native_dir)) {
+        handle = linker_ns_dlopen(path, RTLD_NOW | RTLD_GLOBAL);
+    }
+    if(!handle) handle = dlopen(path, RTLD_NOW | RTLD_GLOBAL);
+
+    (*env)->ReleaseStringUTFChars(env, library_path, path);
+    return handle != NULL;
+}
+
 JNIEXPORT void JNICALL
 Java_git_artdeell_mojoexec_MojoExec_setNativeLibraryDir(JNIEnv *env, jclass clazz, jstring dir) {
     save_jvm_string(env, (char **) &mojoexec_native_dir, dir);
@@ -93,4 +113,3 @@ Java_git_artdeell_mojoexec_MojoExec_setDisplayParams(JNIEnv *env, jclass clazz, 
     mojoexec_renderspec.disp_height = height;
     mojoexec_renderspec.disp_hz = hz;
 }
-
