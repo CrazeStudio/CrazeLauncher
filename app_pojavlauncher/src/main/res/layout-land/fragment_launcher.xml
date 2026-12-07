@@ -18,37 +18,48 @@
         android:padding="10dp">
 
         <LinearLayout
-            android:layout_width="144dp"
+            android:layout_width="176dp"
             android:layout_height="match_parent"
             android:background="@drawable/bg_landscape_panel"
             android:orientation="vertical"
-            android:padding="8dp">
+            android:padding="6dp">
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="42dp"
+                android:layout_height="36dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="5dp">
+                android:paddingHorizontal="3dp">
                 <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:contentDescription="@string/app_short_name"
                     android:src="@drawable/ic_craze_logo" />
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:singleLine="true"
                     android:text="@string/ch_app_name_caps"
                     android:textColor="@color/craze_text_primary"
-                    android:textSize="12sp"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginTop="5dp"
-                android:layout_marginBottom="8dp"
+                android:layout_marginTop="3dp"
+                android:layout_marginBottom="5dp"
                 android:background="@color/craze_border" />
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:fillViewport="false"
+                android:overScrollMode="ifContentScrolls"
+                android:scrollbars="none">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -158,28 +169,25 @@
                         android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
+            </ScrollView>
             <ImageView
                 android:id="@+id/side_torch"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginBottom="8dp"
+                android:layout_marginBottom="4dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_mc_torch" />
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:layout_marginBottom="7dp"
+                android:layout_marginBottom="4dp"
                 android:background="@color/craze_border" />
             <LinearLayout
                 android:id="@+id/nav_more"
                 style="@style/CrazeNavItem"
                 android:layout_width="match_parent"
-                android:layout_height="38dp">
+                android:layout_height="36dp">
                 <ImageView
                     style="@style/CrazeNavIcon"
                     android:layout_width="17dp"

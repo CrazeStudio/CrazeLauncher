@@ -369,17 +369,22 @@ public interface ControlInterface extends View.OnLongClickListener, PlatformGrab
                         downY = downRawY - view.getY();
                         break;
 
-                    case MotionEvent.ACTION_MOVE:
+                    case MotionEvent.ACTION_MOVE: {
                         if (Math.abs(event.getRawX() - downRawX) > 8 || Math.abs(event.getRawY() - downRawY) > 8)
                             mCanTriggerLongClick = false;
-                        getControlLayoutParent().adaptPanelPosition();
+                        ControlLayout parent = getControlLayoutParent();
+                        parent.adaptPanelPosition();
+                        float maxX = Math.max(0, parent.getWidth() - view.getWidth());
+                        float maxY = Math.max(0, parent.getHeight() - view.getHeight());
                         snapAndAlign(
-                                MathUtils.clamp(event.getRawX() - downX, 0, getControlLayoutParent().getWidth() - view.getWidth()),
-                                MathUtils.clamp(event.getRawY() - downY, 0, getControlLayoutParent().getWidth() - view.getHeight())
+                                MathUtils.clamp(event.getRawX() - downX, 0, maxX),
+                                MathUtils.clamp(event.getRawY() - downY, 0, maxY)
                         );
                         break;
+                    }
                     case MotionEvent.ACTION_UP:
                         if(mCanTriggerLongClick) onLongClick(view);
+                        else getControlLayoutParent().setModified(true);
                         // Internally, setX and setY just set the view translation.
                         // Reset before layout to apply the layout pos correctly.
                         view.setTranslationX(0);

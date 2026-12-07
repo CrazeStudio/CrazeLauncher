@@ -10,9 +10,11 @@ import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 
 import androidx.annotation.Nullable;
+import androidx.core.math.MathUtils;
 import androidx.core.content.res.ResourcesCompat;
 
 import git.artdeell.mojo.R;
+import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface;
 
 public class ControlHandleView extends View {
@@ -72,16 +74,20 @@ public class ControlHandleView extends View {
                 mYOffset = event.getY();
                 break;
             case MotionEvent.ACTION_MOVE:
-                setX(getX() + event.getX() - mXOffset);
-                setY(getY() + event.getY() - mYOffset);
-
-                System.out.println(getX() - mView.getControlView().getX());
-                System.out.println(getY() - mView.getControlView().getY());
-
-
-                mView.getProperties().setWidth(getX() - mView.getControlView().getX());
-                mView.getProperties().setHeight(getY() - mView.getControlView().getY());
+                if (mView == null || !(mView.getControlView().getParent() instanceof ViewGroup)) break;
+                View controlView = mView.getControlView();
+                ViewGroup parent = (ViewGroup) controlView.getParent();
+                float minSize = Tools.dpToPx(24);
+                float maxX = Math.max(controlView.getX() + minSize, parent.getWidth());
+                float maxY = Math.max(controlView.getY() + minSize, parent.getHeight());
+                setX(MathUtils.clamp(getX() + event.getX() - mXOffset,
+                        controlView.getX() + minSize, maxX));
+                setY(MathUtils.clamp(getY() + event.getY() - mYOffset,
+                        controlView.getY() + minSize, maxY));
+                mView.getProperties().setWidth(getX() - controlView.getX());
+                mView.getProperties().setHeight(getY() - controlView.getY());
                 mView.regenerateDynamicCoordinates();
+                mView.getControlLayoutParent().setModified(true);
                 break;
         }
 
