@@ -260,15 +260,6 @@ public class JavaRunner {
     }
 
     /**
-     * Start the Java(tm) Virtual Machine.
-     * @param runtime the Runtime that we're starting.
-     * @param vmArgs the command line parameters for the virtual machine
-     * @param classpathEntries the absolute path for each classpath entry
-     * @param mainClass the application main class
-     * @param applicationArgs the application arguments
-     * @throws VMLoadException if an error occurred during VM loading
-     */
-    /**
      * Sodium checks POJAV_LAUNCHER while its JVM is being initialized.
      * Clear the marker at the last Java-side point before creating that JVM,
      * after launcher environment setup has completed.
@@ -288,6 +279,15 @@ public class JavaRunner {
         }
     }
 
+    /**
+     * Start the Java(tm) Virtual Machine.
+     * @param runtime the Runtime that we're starting.
+     * @param vmArgs the command line parameters for the virtual machine
+     * @param classpathEntries the absolute path for each classpath entry
+     * @param mainClass the application main class
+     * @param applicationArgs the application arguments
+     * @throws VMLoadException if an error occurred during VM loading
+     */
     public static void startJvm(Runtime runtime, List<String> vmArgs, List<String> classpathEntries, String mainClass, List<String> applicationArgs) throws VMLoadException{
         File runtimeHomeDir = MultiRTUtils.getRuntimeHome(runtime.name);
         File vmPath = findVmPath(runtimeHomeDir, runtime.arch);
