@@ -285,7 +285,9 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
             Log.w("MGLSurface", "Attempt to refresh size on null surface");
             return;
         }
-        windowRate = mSurface.getDisplay().getRefreshRate();
+        android.view.Display display = mSurface.getDisplay();
+        // Default to 60Hz update rate if the Display object is temporarily unavailable.
+        windowRate = display != null ? display.getRefreshRate() : 60f;
         MojoExec.setDisplayParams(windowWidth, windowHeight, windowRate);
         mSurfaceProvider.updateSize();
     }

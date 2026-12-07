@@ -46,6 +46,7 @@ public abstract class WebViewCompletionFragment extends Fragment {
     private void setWebViewSettings() {
         WebSettings settings = mWebview.getSettings();
         settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
         mWebview.setWebViewClient(new WebViewTrackClient());
         mBlankClient = false;
     }
