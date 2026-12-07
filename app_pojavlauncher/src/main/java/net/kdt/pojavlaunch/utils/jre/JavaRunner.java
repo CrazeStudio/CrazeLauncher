@@ -268,6 +268,26 @@ public class JavaRunner {
      * @param applicationArgs the application arguments
      * @throws VMLoadException if an error occurred during VM loading
      */
+    /**
+     * Sodium checks POJAV_LAUNCHER while its JVM is being initialized.
+     * Clear the marker at the last Java-side point before creating that JVM,
+     * after launcher environment setup has completed.
+     */
+    private static void clearLauncherDetectionEnv() {
+        try {
+            Os.unsetenv("POJAV_LAUNCHER");
+            String marker = Os.getenv("POJAV_LAUNCHER");
+            if (marker != null) {
+                throw new IllegalStateException(
+                        "Unable to clear POJAV_LAUNCHER before JVM startup; Sodium will reject this launch.");
+            }
+            Log.i("JavaRunner", "Cleared POJAV_LAUNCHER before Minecraft JVM initialization");
+        } catch (ErrnoException e) {
+            throw new IllegalStateException(
+                    "Failed to clear POJAV_LAUNCHER before Minecraft JVM initialization", e);
+        }
+    }
+
     public static void startJvm(Runtime runtime, List<String> vmArgs, List<String> classpathEntries, String mainClass, List<String> applicationArgs) throws VMLoadException{
         File runtimeHomeDir = MultiRTUtils.getRuntimeHome(runtime.name);
         File vmPath = findVmPath(runtimeHomeDir, runtime.arch);
@@ -297,6 +317,9 @@ public class JavaRunner {
         setImmutableEnvVars(runtimeHomeDir);
         relocateLdLibPath(vmPath, null);
 
+        // Do this immediately before JNI_CreateJavaVM: earlier environment cleanup
+        // can be invalidated by later launcher setup or custom environment handling.
+        clearLauncherDetectionEnv();
         nativeLoadJVM(vmPath.getAbsolutePath(), runtimeArgs.toArray(new String[0]), mainClass, applicationArgs.toArray(new String[0]), hasJavaAgent);
     }
 
