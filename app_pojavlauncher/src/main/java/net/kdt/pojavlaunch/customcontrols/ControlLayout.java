@@ -105,9 +105,8 @@ public class ControlLayout extends FrameLayout {
 		if(mLayout != null) {
 			mLayout.mControlDataList = null;
 			mLayout = null;
-		}
+			}
 
-		System.gc();
 		mapTable.clear();
 
 		// Cleanup buttons only when input layout is null
@@ -238,15 +237,12 @@ public class ControlLayout extends FrameLayout {
 	}
 
 
-	private void removeAllButtons() {
-		for(ControlInterface button : getButtonChildren()){
-			removeView(button.getControlView());
-		}
+		private void removeAllButtons() {
+			for(ControlInterface button : getButtonChildren()){
+				removeView(button.getControlView());
+			}
 
-		System.gc();
-		//i wanna be sure that all the removed Views will be removed after a reload
-		//because if frames will slowly go down after many control changes it will be warm and bad
-	}
+		}
 
 	public void saveLayout(String path) throws Exception {
 		mLayout.save(path);

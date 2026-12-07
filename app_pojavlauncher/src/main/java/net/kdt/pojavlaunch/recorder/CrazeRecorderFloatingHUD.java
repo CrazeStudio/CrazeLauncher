@@ -1,7 +1,5 @@
 package net.kdt.pojavlaunch.recorder;
 
-import android.animation.ObjectAnimator;
-import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
@@ -37,7 +35,6 @@ public class CrazeRecorderFloatingHUD implements CrazeRecorderManager.RecordStat
     private ImageButton mBtnSettings;
     private ImageButton mBtnCollapse;
 
-    private ObjectAnimator mPulseAnimator;
     private boolean mIsCollapsed = false;
     private boolean mIsAttached = false;
 
@@ -67,12 +64,6 @@ public class CrazeRecorderFloatingHUD implements CrazeRecorderManager.RecordStat
         mBtnMic = mRootView.findViewById(R.id.crazerecorder_hud_btn_mic);
         mBtnSettings = mRootView.findViewById(R.id.crazerecorder_hud_btn_settings);
         mBtnCollapse = mRootView.findViewById(R.id.crazerecorder_hud_btn_collapse);
-
-        // Setup Pulse Animation for Red Dot
-        mPulseAnimator = ObjectAnimator.ofFloat(mStatusDot, "alpha", 1f, 0.2f);
-        mPulseAnimator.setDuration(700);
-        mPulseAnimator.setRepeatMode(ValueAnimator.REVERSE);
-        mPulseAnimator.setRepeatCount(ValueAnimator.INFINITE);
 
         // Actions
         net.kdt.pojavlaunch.utils.CrazeAnimationUtils.attachTouchFeedbackRecursively(mRootView);
@@ -184,19 +175,15 @@ public class CrazeRecorderFloatingHUD implements CrazeRecorderManager.RecordStat
             mRootView.setVisibility(LauncherPreferences.PREF_RECORDER_SHOW_HUD ? View.VISIBLE : View.GONE);
             mBtnPause.setImageResource(R.drawable.ic_record_pause);
             mStatusDot.setImageResource(R.drawable.ic_record_dot);
-            if (!mPulseAnimator.isStarted()) {
-                mPulseAnimator.start();
-            }
+            mStatusDot.setAlpha(1f);
             updateControlsEyeIcon();
         } else if (state == CrazeRecorderManager.STATE_PAUSED) {
             mRootView.setVisibility(LauncherPreferences.PREF_RECORDER_SHOW_HUD ? View.VISIBLE : View.GONE);
             mBtnPause.setImageResource(R.drawable.ic_record_play);
-            mPulseAnimator.cancel();
             mStatusDot.setAlpha(1f);
             mStatusDot.setImageResource(R.drawable.ic_record_pause);
         } else {
             // STATE_IDLE
-            mPulseAnimator.cancel();
             mRootView.setVisibility(View.GONE);
             mTimerTextView.setText("00:00");
         }
@@ -209,7 +196,6 @@ public class CrazeRecorderFloatingHUD implements CrazeRecorderManager.RecordStat
 
     @Override
     public void onError(String message) {
-        mPulseAnimator.cancel();
         mRootView.setVisibility(View.GONE);
     }
 

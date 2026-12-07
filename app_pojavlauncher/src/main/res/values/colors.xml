@@ -1,9 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-<color name="control_button_color">#33FFFFFF</color><color name="control_button_pressed_color">#66FFFFFF</color>
-<color name="minebutton_color">#FF7900</color><color name="background_app">#090B10</color><color name="divider">#29303A</color><color name="background_overlay">#10141C</color><color name="background_status_bar">#090B10</color><color name="background_bottom_bar">#10141C</color><color name="icon_outline_color">#AAB3C0</color>
-<color name="card_surface">#141922</color><color name="card_surface_elevated">#1B202A</color><color name="card_surface_hover">#252C37</color><color name="card_border">#29313D</color><color name="card_border_highlight">#66FF7900</color>
-<color name="glass_bg_panel">#10141C</color><color name="glass_bg_card">#141922</color><color name="glass_stroke">#29313D</color><color name="glass_stroke_bright">#55FF7900</color><color name="glass_glow">#22FF7900</color>
-<color name="primary_text">#F5F6F8</color><color name="secondary_text">#A7B0BD</color><color name="text_tertiary">#727C8B</color>
-<color name="accent_green">#FF7900</color><color name="accent_green_dark">#E66B00</color><color name="accent_emerald_glow">#FFFF7900</color><color name="accent_cyan">#FF9A3D</color><color name="accent_indigo">#FF8A18</color><color name="accent_purple">#FFB36B</color><color name="badge_bg">#33200F</color><color name="badge_border">#80501F</color>
+    <!-- Soft dark palette: lighter-than-black charcoal background, light text, pastel accents.
+         Legacy names are kept so existing views and code keep working. -->
+    <color name="control_button_color">#26FFFFFF</color>
+    <color name="control_button_pressed_color">#40FFFFFF</color>
+    <color name="minebutton_color">#FFC3C9DA</color>
+    <color name="background_app">#FF1B1D26</color>
+    <color name="divider">#1FFFFFFF</color>
+    <color name="background_overlay">#FF1B1D26</color>
+    <color name="background_status_bar">#FF1B1D26</color>
+    <color name="background_bottom_bar">#FF1F212C</color>
+    <color name="icon_outline_color">#FFC3C9DA</color>
+
+    <color name="card_surface">#FF252836</color>
+    <color name="card_surface_elevated">#FF2B2F3F</color>
+    <color name="card_surface_hover">#FF2F3345</color>
+    <color name="card_border">#24FFFFFF</color>
+    <color name="card_border_highlight">#669AA5FF</color>
+
+    <color name="glass_bg_panel">#FF252836</color>
+    <color name="glass_bg_card">#FF252836</color>
+    <color name="glass_stroke">#24FFFFFF</color>
+    <color name="glass_stroke_bright">#669AA5FF</color>
+    <color name="glass_glow">#1A9AA5FF</color>
+
+    <color name="primary_text">#FFF1F3FA</color>
+    <color name="secondary_text">#FFC3C9DA</color>
+    <color name="text_tertiary">#FF8B93A8</color>
+
+    <!-- Accent palette: light pastel tones that pop on the charcoal background. -->
+    <color name="accent_green">#FF6EE7B7</color>
+    <color name="accent_green_dark">#FF4ADE9F</color>
+    <color name="accent_emerald_glow">#FF86EFC1</color>
+    <color name="accent_cyan">#FF67E8F9</color>
+    <color name="accent_indigo">#FF9AA5FF</color>
+    <color name="accent_purple">#FFD0A9FF</color>
+    <color name="badge_bg">#FF2B2F3F</color>
+    <color name="badge_border">#669AA5FF</color>
+
+    <!-- Extra accents for chips, highlights and gradients. -->
+    <color name="craze_pink">#FFFF9EC7</color>
+    <color name="craze_amber">#FFFFD166</color>
+    <color name="craze_teal">#FF5EEAD4</color>
+    <color name="craze_sky">#FF8BD3FF</color>
+
+    <!-- CrazeLauncher design tokens. -->
+    <color name="craze_accent">#FF9AA5FF</color>
+    <color name="craze_accent_light">#FFC1C8FF</color>
+    <color name="craze_accent_dark">#FF8791F7</color>
+    <color name="craze_accent_soft">#2E9AA5FF</color>
+    <color name="craze_accent_stroke">#669AA5FF</color>
+    <color name="craze_ripple_accent">#339AA5FF</color>
+    <!-- Text/icons that sit ON a pastel accent fill: dark charcoal for contrast. -->
+    <color name="craze_on_accent">#FF1B1D26</color>
+    <color name="craze_on_accent_muted">#CC1B1D26</color>
+
+    <!-- Surfaces for depth on the charcoal background. -->
+    <color name="craze_surface_top">#FF2B2F3F</color>
+    <color name="craze_surface">#FF252836</color>
+    <color name="craze_surface_bottom">#FF20222E</color>
+    <color name="craze_border">#24FFFFFF</color>
+    <color name="craze_highlight">#14FFFFFF</color>
+    <color name="craze_disabled">#14FFFFFF</color>
+
+    <color name="craze_text_primary">#FFF1F3FA</color>
+    <color name="craze_text_secondary">#FFC3C9DA</color>
+    <color name="craze_text_muted">#FF8B93A8</color>
+
+    <color name="craze_status_ready">#FF6EE7B7</color>
+
+    <!-- Settings reuses the launcher's default dark theme tokens. -->
+    <color name="settings_background">@color/background_app</color>
+    <color name="settings_card">@color/card_surface</color>
+    <color name="settings_border">@color/craze_border</color>
+    <color name="settings_text_primary">@color/craze_text_primary</color>
+    <color name="settings_text_secondary">@color/craze_text_secondary</color>
+    <color name="settings_category_selected">@color/card_surface_elevated</color>
+    <color name="settings_category_border">@color/craze_accent_stroke</color>
 </resources>

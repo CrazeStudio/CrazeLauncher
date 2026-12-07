@@ -2428,6 +2428,42 @@
         }
       }
     },
+    "org.lwjgl:lwjgl-opengl:3.4.3-mojang:natives-linux": {
+      "skip": true
+    },
+    "org.lwjgl:lwjgl-openal:3.4.3-mojang:natives-linux": {
+      "skip": true
+    },
+    "org.lwjgl:lwjgl-sdl:3.4.3-mojang:natives-linux": {
+      "skip": true
+    },
+    "org.lwjgl:lwjgl-shaderc:3.4.3-mojang:natives-linux": {
+      "skip": true
+    },
+    "org.lwjgl:lwjgl-jemalloc:3.4.3-mojang:natives-linux": {
+      "skip": true
+    },
+    "org.lwjgl:lwjgl-freetype:3.4.3-mojang-2.15.0:natives-linux": {
+      "skip": true
+    },
+    "org.lwjgl:lwjgl-freetype:3.4.3-mojang-2.15.0.3:natives-linux": {
+      "skip": true
+    },
+    "org.lwjgl:lwjgl-spvc:3.4.3-mojang:natives-linux": {
+      "skip": true
+    },
+    "org.lwjgl:lwjgl-freetype:3.4.1-mojang-2.15.0.3:natives-linux": {
+      "skip": true
+    },
+    "org.lwjgl:lwjgl-vma:3.4.3-mojang:natives-linux": {
+      "skip": true
+    },
+    "org.lwjgl:lwjgl-stb:3.4.3-mojang:natives-linux": {
+      "skip": true
+    },
+    "org.lwjgl:lwjgl:3.4.3-mojang:natives-linux": {
+      "skip": true
+    },
     "org.lwjgl:lwjgl-openal:3.4.1:natives-linux-arm64": {
       "skip": true
     }
@@ -2477,6 +2513,19 @@
     "org.lwjgl:lwjgl-stb:3.2.1": "org.lwjgl:lwjgl-stb:3.2.3",
     "org.lwjgl:lwjgl-stb:3.1.2": "org.lwjgl:lwjgl-stb:3.2.3",
     "org.lwjgl:lwjgl-stb:3.2.2": "org.lwjgl:lwjgl-stb:3.2.3",
+    "org.lwjgl:lwjgl-freetype:3.4.3-mojang-2.15.0.3": "org.lwjgl:lwjgl-freetype:3.4.3",
+    "org.lwjgl:lwjgl-stb:3.4.3-mojang": "org.lwjgl:lwjgl-stb:3.4.3",
+    "org.lwjgl:lwjgl:3.4.3-mojang": "org.lwjgl:lwjgl:3.4.3",
+    "org.lwjgl:lwjgl-openal:3.4.3-mojang": "org.lwjgl:lwjgl-openal:3.4.3",
+    "org.lwjgl:lwjgl-jemalloc:3.4.3-mojang": "org.lwjgl:lwjgl-jemalloc:3.4.3",
+    "org.lwjgl:lwjgl-freetype:3.4.1-mojang-2.15.0.3": "org.lwjgl:lwjgl-freetype:3.4.1",
+    "org.lwjgl:lwjgl-vulkan:3.4.3-mojang": "org.lwjgl:lwjgl-vulkan:3.4.3",
+    "org.lwjgl:lwjgl-spvc:3.4.3-mojang": "org.lwjgl:lwjgl-spvc:3.4.3",
+    "org.lwjgl:lwjgl-vma:3.4.3-mojang": "org.lwjgl:lwjgl-vma:3.4.3",
+    "org.lwjgl:lwjgl-shaderc:3.4.3-mojang": "org.lwjgl:lwjgl-shaderc:3.4.3",
+    "org.lwjgl:lwjgl-freetype:3.4.3-mojang-2.15.0": "org.lwjgl:lwjgl-freetype:3.4.3",
+    "org.lwjgl:lwjgl-sdl:3.4.3-mojang": "org.lwjgl:lwjgl-sdl:3.4.3",
+    "org.lwjgl:lwjgl-opengl:3.4.3-mojang": "org.lwjgl:lwjgl-opengl:3.4.3",
     "org.lwjgl.lwjgl:lwjgl-platform:2.9.1-nightly-20131120": "org.lwjgl.lwjgl:lwjgl-platform:2.9.4-mojo"
   }
 }

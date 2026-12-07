@@ -36,7 +36,7 @@ public class InstanceIconProvider {
      * @param instance the instance
      * @return an icon drawable
      */
-    public static @NonNull Drawable fetchIcon(Resources resources, @NonNull DisplayInstance instance) {
+    public static synchronized @NonNull Drawable fetchIcon(Resources resources, @NonNull DisplayInstance instance) {
         int identityHashCode = System.identityHashCode(instance);
 
         Drawable cachedIcon = sIconCache.get(identityHashCode);
@@ -53,7 +53,7 @@ public class InstanceIconProvider {
      * instance icon file (or re-fetched from the static cache)
      * @param key the instance
      */
-    public static void dropIcon(@NonNull Instance key) {
+    public static synchronized void dropIcon(@NonNull Instance key) {
         sIconCache.remove(System.identityHashCode(key));
     }
 

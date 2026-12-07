@@ -55,7 +55,7 @@ public class RendererCompatUtil {
                 String prefId = "fcl_pkg:" + plugin.getId();
                 if (!rendererIds.contains(prefId)) {
                     rendererIds.add(prefId);
-                    rendererNames.add("FCL Plugin: " + plugin.getAppName());
+                    rendererNames.add(plugin.getRendererName());
                 }
             }
         }

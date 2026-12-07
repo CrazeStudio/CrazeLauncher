@@ -8,36 +8,38 @@
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
         android:scrollbars="none">
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center"
             android:paddingHorizontal="24dp"
             android:paddingVertical="16dp">
 
-            <!-- Authentication Card Container -->
+            <!-- Authentication card: centred, capped at 440dp wide on tablets/landscape -->
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:maxWidth="440dp"
                 android:background="@drawable/background_card"
                 android:orientation="vertical"
                 android:paddingHorizontal="24dp"
-                android:paddingVertical="28dp">
+                android:paddingVertical="28dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_max="440dp">
 
-                <!-- Header Icon -->
+                <!-- Header image -->
                 <ImageView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
                     android:layout_gravity="center_horizontal"
-                    android:src="@drawable/ic_craze_round_c"
+                    android:layout_marginBottom="12dp"
                     android:contentDescription="@null"
-                    android:layout_marginBottom="12dp" />
+                    android:src="@drawable/ic_mc_grass_block" />
 
                 <!-- Title & Subtitle -->
                 <TextView
@@ -53,45 +55,48 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="24dp"
+                    android:gravity="center"
                     android:text="Select an account type to sign in"
                     android:textColor="@color/secondary_text"
-                    android:textSize="13sp"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginBottom="24dp" />
+                    android:textSize="13sp" />
 
                 <!-- Option 1: Microsoft Login -->
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/button_microsoft_authentication"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
+                    android:layout_marginBottom="12dp"
                     android:background="@drawable/bg_craze_card_clickable"
                     android:drawableStart="@drawable/ic_auth_ms"
                     android:drawablePadding="14dp"
                     android:gravity="start|center_vertical"
                     android:paddingHorizontal="16dp"
+                    android:stateListAnimator="@null"
                     android:text="@string/auth_select_microsoft"
+                    android:textAllCaps="false"
                     android:textColor="@color/primary_text"
                     android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:textAllCaps="false"
-                    android:layout_marginBottom="12dp" />
+                    android:textStyle="bold" />
 
                 <!-- Option 2: Ely.by Login -->
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/button_elyby_authentication"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
+                    android:layout_marginBottom="12dp"
                     android:background="@drawable/bg_craze_card_clickable"
                     android:drawableStart="@drawable/ic_auth_elyby"
                     android:drawablePadding="14dp"
                     android:gravity="start|center_vertical"
                     android:paddingHorizontal="16dp"
+                    android:stateListAnimator="@null"
                     android:text="@string/auth_select_elyby"
+                    android:textAllCaps="false"
                     android:textColor="@color/primary_text"
                     android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:textAllCaps="false"
-                    android:layout_marginBottom="12dp" />
+                    android:textStyle="bold" />
 
                 <!-- Option 3: Local / Offline Login -->
                 <androidx.appcompat.widget.AppCompatButton
@@ -103,13 +108,14 @@
                     android:drawablePadding="14dp"
                     android:gravity="start|center_vertical"
                     android:paddingHorizontal="16dp"
+                    android:stateListAnimator="@null"
                     android:text="@string/auth_select_local"
+                    android:textAllCaps="false"
                     android:textColor="@color/primary_text"
                     android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:textAllCaps="false" />
+                    android:textStyle="bold" />
 
             </LinearLayout>
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 </FrameLayout>

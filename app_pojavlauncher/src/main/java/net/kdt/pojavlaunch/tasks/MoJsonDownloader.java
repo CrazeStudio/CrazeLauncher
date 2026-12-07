@@ -190,7 +190,7 @@ public class MoJsonDownloader extends Downloader {
 
             if(name.module.equals("jna") && name.provider.equals("net.java.dev.jna") && !dependentLibrary.replaced) {
                 // Special handling for JNA Android natives
-                scheduleAarDownload(Tools.MAVEN_CENTRAL, dependentLibrary);
+                scheduleAarDownload(Tools.MAVEN_CENTRAL, toVanillaName(dependentLibrary.name));
             }
 
             if(name.module.equals("asm") && name.provider.equals("org.ow2.asm")) {
@@ -321,15 +321,22 @@ public class MoJsonDownloader extends Downloader {
      * Schedule the download of an AAR library containing the required natives, for later extraction
      * and adding to the library path.
      * @param baseRepository the source Maven repository to download from.
-     * @param dependentLibrary the DependentLibrary to get the path from
+     * @param name the library to get the path from
      * @throws IOException in case if download scheduling fails.
      */
-    private void scheduleAarDownload(String baseRepository, DependentLibrary dependentLibrary) throws IOException {
-        String path = dependentLibrary.name.toPath(null, ".aar");
+    private void scheduleAarDownload(String baseRepository, MavenName name) throws IOException {
+        String path = name.toPath(null, ".aar");
         String downloadUrl = baseRepository + path;
         File targetPath = new File(Tools.DIR_HOME_LIBRARY, path);
         mDeclaredNatives.add(new NativeLibraryExtractable(targetPath, null));
         scheduleDownload(targetPath, DownloadMirror.DOWNLOAD_CLASS_LIBRARIES, downloadUrl, null, -1);
+    }
+
+    private static MavenName toVanillaName(MavenName name) {
+        if(name.version == null) return name;
+        int suffix = name.version.indexOf("-mojang");
+        if(suffix < 0) return name;
+        return new MavenName(name.provider, name.module, name.version.substring(0, suffix), name.extra);
     }
 
     private void submitBareLibrary(String path, String baseUrl) throws IOException {
@@ -408,6 +415,7 @@ public class MoJsonDownloader extends Downloader {
         if(assetObjects == null) return;
         Set<String> assetNames = assetObjects.keySet();
         growDownloadList(assetNames.size());
+        Set<String> scheduledHashes = new HashSet<>();
         for(String asset : assetNames) {
             JAssetInfo assetInfo = assetObjects.get(asset);
             if(assetInfo == null) continue;
@@ -419,6 +427,7 @@ public class MoJsonDownloader extends Downloader {
             } else {
                 targetFile = new File(basePath, "objects" + File.separator + hashedPath);
             }
+            if(!assets.virtual && !assets.mapToResources && !scheduledHashes.add(assetInfo.hash)) continue;
             scheduleDownload(targetFile,
                     DownloadMirror.DOWNLOAD_CLASS_ASSETS,
                     MC_RES + hashedPath,

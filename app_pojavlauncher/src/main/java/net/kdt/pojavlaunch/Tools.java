@@ -753,12 +753,6 @@ public final class Tools {
                                     @Nullable String fragmentTag, @Nullable Bundle bundle) {
         // When people tab out, it might happen
         fragmentActivity.getSupportFragmentManager().beginTransaction()
-                .setCustomAnimations(
-                        R.anim.fragment_fade_slide_enter,
-                        R.anim.fragment_fade_slide_exit,
-                        R.anim.fragment_fade_slide_pop_enter,
-                        R.anim.fragment_fade_slide_pop_exit
-                )
                 .setReorderingAllowed(true)
                 .addToBackStack(fragmentClass.getName())
                 .replace(R.id.container_fragment, fragmentClass, bundle, fragmentTag).commit();

@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:paddingTop="6dp"
+    android:paddingTop="8dp"
     android:paddingBottom="2dp">
 
     <TextView
@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/search_modpack_download_error"
-        android:textColor="#E0E0E0"
+        android:textColor="@color/craze_danger"
         android:textSize="11sp"
         android:visibility="gone"
         android:layout_marginBottom="4dp"
@@ -23,7 +23,7 @@
     <androidx.appcompat.widget.AppCompatSpinner
         android:id="@+id/mod_extended_version_spinner"
         android:layout_width="0dp"
-        android:layout_height="36dp"
+        android:layout_height="40dp"
         android:background="@drawable/bg_craze_input"
         android:paddingHorizontal="6dp"
         android:layout_marginEnd="8dp"
@@ -35,15 +35,16 @@
     <Button
         android:id="@+id/mod_extended_select_version_button"
         android:layout_width="wrap_content"
-        android:layout_height="36dp"
-        android:minWidth="84dp"
+        android:layout_height="40dp"
+        android:minWidth="88dp"
         android:enabled="false"
         android:text="@string/generic_install"
-        android:textColor="#17120C"
-        android:textSize="11.5sp"
+        android:textColor="@color/craze_on_accent"
+        android:textSize="12sp"
         android:textStyle="bold"
         android:textAllCaps="false"
-        android:background="@drawable/bg_craze_install_btn"
+        android:stateListAnimator="@null"
+        android:background="@drawable/bg_craze_play_btn"
         android:paddingHorizontal="14dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/mod_extended_version_spinner"

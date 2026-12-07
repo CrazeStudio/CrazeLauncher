@@ -64,7 +64,7 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
 
         @Override
         public boolean onValueSet(String key, @NonNull String value) {
-            mLoginBarPaint.setColor(getResources().getColor(R.color.minebutton_color));
+            mLoginBarPaint.setColor(Color.WHITE);
             BackgroundLogin backgroundLogin = mAuthType.createAuth();
             backgroundLogin.createAccount(AccountSpinner.this, value);
             return false;
@@ -128,7 +128,7 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
         setOnItemSelectedListener(this);
         reload();
 
-        mLoginBarPaint.setColor(getResources().getColor(R.color.minebutton_color));
+        mLoginBarPaint.setColor(Color.WHITE);
         mLoginBarPaint.setStrokeWidth(getResources().getDimensionPixelOffset(R.dimen._2sdp));
         mLoginStepAnimator.addUpdateListener(this);
         mLoginStep = mMaxSteps;
@@ -151,6 +151,8 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
     }
 
     private void refresh(Accounts accounts) {
+        // Updating the adapter must not treat its first row as a user request to add an account.
+        setOnItemSelectedListener(null);
         mAdapter.setNotifyOnChange(false);
         mAdapter.clear();
         mAdapter.add(null);
@@ -160,9 +162,11 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
         if(accounts.accounts.isEmpty()) {
             setSelection(0);
         } else {
-            setSelection(accounts.selectionIndex + 1);
-            refreshAccount(Objects.requireNonNull((Account) getSelectedItem()));
+            int accountIndex = Math.max(0, Math.min(accounts.selectionIndex, accounts.accounts.size() - 1));
+            setSelection(accountIndex + 1);
         }
+        setOnItemSelectedListener(this);
+        if(!accounts.accounts.isEmpty()) refreshAccount(Objects.requireNonNull((Account) getSelectedItem()));
     }
 
     private void refreshAccount(Account account) {
@@ -179,14 +183,7 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
         });
     }
 
-    private void dismissPopup() {
-        onDetachedFromWindow();
-        onAttachedToWindow();
-    }
-
     private void createAccount() {
-        setSelection(0);
-        dismissPopup();
         ExtraCore.setValue(ExtraConstants.SELECT_AUTH_METHOD, true);
     }
 
@@ -211,7 +208,7 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
 
     @Override
     public void onLoginError(Throwable errorMessage) {
-        mLoginBarPaint.setColor(Color.RED);
+        mLoginBarPaint.setColor(Color.WHITE);
         invalidate();
 
         Context context = getContext();
@@ -260,7 +257,6 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
         }
         Accounts.setCurrent(account);
         refreshAccount(account);
-        dismissPopup();
     }
 
     @Override
@@ -314,9 +310,11 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
                 textview.setCompoundDrawables(plusDrawable, null, null, null);
                 textview.setText(R.string.main_add_account);
                 deleteButton.setVisibility(View.GONE);
-                // Only activate the listener behaviour when in drop-down mode
-                // or when there's no accounts
-                if(isDropDown || getCount() == 1) view.setOnClickListener(v-> createAccount());
+                // A direct add-account action in the home screen remains available even if this
+                // spinner row is already selected and Android therefore emits no selection event.
+                if(isDropDown && getSelectedItemPosition() == 0) {
+                    view.setOnClickListener(v -> createAccount());
+                }
                 return;
             }
 

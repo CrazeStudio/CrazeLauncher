@@ -93,4 +93,3 @@ Java_git_artdeell_mojoexec_MojoExec_setDisplayParams(JNIEnv *env, jclass clazz, 
     mojoexec_renderspec.disp_height = height;
     mojoexec_renderspec.disp_hz = hz;
 }
-

@@ -90,31 +90,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="PLAY BEYOND LIMITS"
-                android:textColor="#8D9AA8"
+                android:textColor="@color/craze_text_muted"
                 android:textSize="9sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.10"
                 android:layout_marginTop="-1dp" />
         </LinearLayout>
-
-        <!-- Account selector now lives in the home dashboard. -->
-        <!-- Hidden Add Account Button to preserve view binding reference -->
-        <LinearLayout
-            android:id="@+id/add_account_button"
-            android:layout_width="1dp"
-            android:layout_height="1dp"
-            android:visibility="gone"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <!-- Hidden Download Button to preserve view binding reference -->
-        <ImageButton
-            android:id="@+id/download_button"
-            android:layout_width="1dp"
-            android:layout_height="1dp"
-            android:visibility="gone"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
 
         <!-- Settings Icon Button on Right -->
         <ImageButton

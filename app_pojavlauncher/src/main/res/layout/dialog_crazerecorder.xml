@@ -61,7 +61,7 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:layout_marginTop="12dp"
-            android:backgroundTint="#D32F2F"
+            android:backgroundTint="#606060"
             android:text="@string/crazer_recorder_start"
             android:textColor="#FFFFFF"
             android:textStyle="bold" />
@@ -83,7 +83,7 @@
             android:layout_width="match_parent"
             android:layout_height="42dp"
             android:layout_marginTop="8dp"
-            android:backgroundTint="#2E7D32"
+            android:backgroundTint="#5D5D5D"
             android:text="@string/crazer_recorder_take_screenshot"
             android:textColor="#FFFFFF"
             android:drawableStart="@drawable/ic_craze_screenshot"
@@ -288,7 +288,7 @@
         android:layout_height="48dp"
         android:backgroundTint="#262626"
         android:text="@string/crazer_recorder_view_recordings"
-        android:textColor="#FFD54F"
+        android:textColor="#D2D2D2"
         android:drawableStart="@drawable/ic_craze_video_library"
         android:drawablePadding="8dp" />
 

@@ -22,7 +22,7 @@
   <!-- Dimensional Shadow Base (Isometric Hexagon) -->
   <path
       android:pathData="M24,10 L36,17 L36,31 L24,38 L12,31 L12,17 Z"
-      android:fillColor="#040609" />
+      android:fillColor="#FF000000" />
 
   <!-- Top Isometric Facet (Pure Specular White to Silver) -->
   <path
@@ -34,9 +34,9 @@
           android:endX="24"
           android:endY="24"
           android:type="linear">
-        <item android:offset="0.0" android:color="#FFFFFF" />
-        <item android:offset="0.6" android:color="#E2E8F0" />
-        <item android:offset="1.0" android:color="#CBD5E1" />
+        <item android:offset="0.0" android:color="#FFFFFFFF" />
+        <item android:offset="0.6" android:color="#FFFFFFFF" />
+        <item android:offset="1.0" android:color="#FFFFFFFF" />
       </gradient>
     </aapt:attr>
   </path>
@@ -51,10 +51,10 @@
           android:endX="24"
           android:endY="38"
           android:type="linear">
-        <item android:offset="0.0" android:color="#E2E8F0" />
-        <item android:offset="0.4" android:color="#94A3B8" />
-        <item android:offset="0.8" android:color="#64748B" />
-        <item android:offset="1.0" android:color="#334155" />
+        <item android:offset="0.0" android:color="#FFFFFFFF" />
+        <item android:offset="0.4" android:color="#FFFFFFFF" />
+        <item android:offset="0.8" android:color="#FF000000" />
+        <item android:offset="1.0" android:color="#FF000000" />
       </gradient>
     </aapt:attr>
   </path>
@@ -69,10 +69,10 @@
           android:endX="24"
           android:endY="38"
           android:type="linear">
-        <item android:offset="0.0" android:color="#94A3B8" />
-        <item android:offset="0.4" android:color="#475569" />
-        <item android:offset="0.8" android:color="#1E293B" />
-        <item android:offset="1.0" android:color="#0F172A" />
+        <item android:offset="0.0" android:color="#FFFFFFFF" />
+        <item android:offset="0.4" android:color="#FF000000" />
+        <item android:offset="0.8" android:color="#FF000000" />
+        <item android:offset="1.0" android:color="#FF000000" />
       </gradient>
     </aapt:attr>
   </path>
@@ -80,7 +80,7 @@
   <!-- Negative Space Geometric Cutout -->
   <path
       android:pathData="M24,12.5 L32,17.2 L24,22 L16,17.2 Z"
-      android:fillColor="#040609" />
+      android:fillColor="#FF000000" />
 
   <!-- Central Floating Nexus Diamond (Pure White Core) -->
   <path
@@ -92,8 +92,8 @@
           android:endX="24"
           android:endY="22"
           android:type="linear">
-        <item android:offset="0.0" android:color="#FFFFFF" />
-        <item android:offset="1.0" android:color="#E2E8F0" />
+        <item android:offset="0.0" android:color="#FFFFFFFF" />
+        <item android:offset="1.0" android:color="#FFFFFFFF" />
       </gradient>
     </aapt:attr>
   </path>
@@ -108,8 +108,8 @@
           android:endX="24"
           android:endY="28.5"
           android:type="linear">
-        <item android:offset="0.0" android:color="#CBD5E1" />
-        <item android:offset="1.0" android:color="#64748B" />
+        <item android:offset="0.0" android:color="#FFFFFFFF" />
+        <item android:offset="1.0" android:color="#FF000000" />
       </gradient>
     </aapt:attr>
   </path>
@@ -123,8 +123,8 @@
           android:endX="24"
           android:endY="28.5"
           android:type="linear">
-        <item android:offset="0.0" android:color="#FFFFFF" />
-        <item android:offset="1.0" android:color="#94A3B8" />
+        <item android:offset="0.0" android:color="#FFFFFFFF" />
+        <item android:offset="1.0" android:color="#FFFFFFFF" />
       </gradient>
     </aapt:attr>
   </path>
@@ -133,7 +133,7 @@
   <path
       android:pathData="M24,10 L36,17 L36,31 L24,38 L12,31 L12,17 Z"
       android:strokeWidth="0.8"
-      android:strokeColor="#FFFFFF" />
+      android:strokeColor="#FFFFFFFF" />
 
   <path
       android:pathData="M24,10 L24,24 M24,24 L12,17 M24,24 L36,17 M24,24 L24,38"

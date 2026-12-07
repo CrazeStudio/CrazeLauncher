@@ -301,6 +301,7 @@ public class JREUtils {
         boolean bypassNamespace = false;
         boolean preloadVk = true;
         int glesVersion = 3;
+        String pluginEglLibrary = null;
 
         if (renderer == null || renderer.isEmpty()) {
             renderer = LauncherPreferences.PREF_RENDERER;
@@ -327,14 +328,19 @@ public class JREUtils {
             }
 
             if (plugin != null) {
+                String foundLib = plugin.getRendererLibrary();
+                if (foundLib != null && !new File(plugin.resolveLibraryPath(foundLib)).isFile()) {
+                    foundLib = null;
+                }
                 String[] candidateLibs = {
                     "libmobileglues.so", "libgl4es_mobileglues.so", "libGL_mobileglues.so", "libfcl_render.so", "libkrypton.so", "libgl4es_115.so", "libgl4es_114.so", "libzink.so", "libvirgl.so", "libGL.so", "libEGL_angle.so", "libGLESv2.so"
                 };
-                String foundLib = null;
-                for (String lib : candidateLibs) {
-                    if (new File(plugin.getLibraryPath(), lib).exists()) {
-                        foundLib = lib;
-                        break;
+                if (foundLib == null) {
+                    for (String lib : candidateLibs) {
+                        if (new File(plugin.getLibraryPath(), lib).exists()) {
+                            foundLib = lib;
+                            break;
+                        }
                     }
                 }
                 if (foundLib == null) {
@@ -350,12 +356,33 @@ public class JREUtils {
                     }
                 }
                 if (foundLib != null) {
-                    renderLibrary = plugin.resolveAbsolutePath(foundLib);
+                    renderLibrary = plugin.resolveLibraryPath(foundLib);
                     bypassNamespace = true;
                     useGles = true;
                     glesVersion = 3;
                     setRendererLibraryPath(Tools.NATIVE_LIB_DIR, plugin.getLibraryPath());
-                    Log.i("JREUtils", "Loaded installed FCLRendererPlugin MobileGLues (" + plugin.getAppName() + ") native library: " + renderLibrary);
+
+                    String configuredEgl = plugin.getEglLibrary();
+                    if (configuredEgl != null) {
+                        String eglPath = plugin.resolveLibraryPath(configuredEgl);
+                        if (new File(eglPath).isFile() || !new File(eglPath).isAbsolute()) {
+                            pluginEglLibrary = eglPath;
+                        }
+                    }
+
+                    // prepareEgl dlopens its path globally; reuse the existing JNI bridge for plugins.
+                    for (String library : plugin.getDlopenLibraries()) {
+                        String libraryPath = plugin.resolveLibraryPath(library);
+                        if (!MojoExec.prepareEgl(libraryPath, bypassNamespace, useGles, glesVersion)
+                                && !MojoExec.prepareEgl(libraryPath, false, useGles, glesVersion)) {
+                            Log.w("JREUtils", "Could not preload FCL plugin library: " + libraryPath);
+                        }
+                    }
+                    if (!MojoExec.prepareEgl(renderLibrary, bypassNamespace, useGles, glesVersion)
+                            && !MojoExec.prepareEgl(renderLibrary, false, useGles, glesVersion)) {
+                        Log.w("JREUtils", "Could not preload FCL renderer library: " + renderLibrary);
+                    }
+                    Log.i("JREUtils", "Loaded FCL renderer plugin (" + plugin.getRendererName() + ") native library: " + renderLibrary);
                 }
             } else {
                 renderLibrary = "libgl4es_114.so";
@@ -401,16 +428,28 @@ public class JREUtils {
             }
         }
 
-        if (!MojoExec.prepareEgl(renderLibrary, bypassNamespace, useGles, glesVersion)) {
-            Log.w("RENDER_LIBRARY", "Failed to load renderer with namespace bypass: " + renderLibrary + ", retrying standard dlopen...");
-            if (!MojoExec.prepareEgl(renderLibrary, false, useGles, glesVersion)) {
-                Log.e("RENDER_LIBRARY", "Failed to load renderer " + renderLibrary + ", falling back to libgl4es_114.so");
-                renderLibrary = "libgl4es_114.so";
-                setRendererLibraryPath(Tools.NATIVE_LIB_DIR, null);
-                if (!MojoExec.prepareEgl(renderLibrary, false, true, 3)) {
-                    Log.e("RENDER_LIBRARY", "Fatal fallback failed for " + renderLibrary);
-                    return null;
-                }
+        String primaryEglLibrary = pluginEglLibrary != null ? pluginEglLibrary : renderLibrary;
+        String[] rendererLibraries = primaryEglLibrary.equals(renderLibrary)
+                ? new String[]{primaryEglLibrary} : new String[]{primaryEglLibrary, renderLibrary};
+        boolean rendererLoaded = false;
+        for (String library : rendererLibraries) {
+            if (MojoExec.prepareEgl(library, bypassNamespace, useGles, glesVersion)) {
+                rendererLoaded = true;
+                break;
+            }
+            Log.w("RENDER_LIBRARY", "Failed to load renderer with namespace bypass: " + library + ", retrying standard dlopen...");
+            if (MojoExec.prepareEgl(library, false, useGles, glesVersion)) {
+                rendererLoaded = true;
+                break;
+            }
+        }
+        if (!rendererLoaded) {
+            Log.e("RENDER_LIBRARY", "Failed to load renderer " + primaryEglLibrary + ", falling back to libgl4es_114.so");
+            renderLibrary = "libgl4es_114.so";
+            setRendererLibraryPath(Tools.NATIVE_LIB_DIR, null);
+            if (!MojoExec.prepareEgl(renderLibrary, false, true, 3)) {
+                Log.e("RENDER_LIBRARY", "Fatal fallback failed for " + renderLibrary);
+                return null;
             }
         }
         MesaUtils.destroyZink(); // Not needed anymore

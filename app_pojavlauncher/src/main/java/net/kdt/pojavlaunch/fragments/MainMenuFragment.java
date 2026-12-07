@@ -7,7 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.view.ViewGroup;
+import android.widget.PopupMenu;
 import android.widget.Toast;
 import android.widget.TextView;
 
@@ -28,9 +28,6 @@ import net.kdt.pojavlaunch.extra.ExtraConstants;
 import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.instances.Instance;
 import net.kdt.pojavlaunch.instances.Instances;
-import net.kdt.pojavlaunch.fragments.InstanceManagementFragment;
-import net.kdt.pojavlaunch.fragments.ProfileTypeSelectFragment;
-import net.kdt.pojavlaunch.fragments.SearchModFragment;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
@@ -44,6 +41,8 @@ public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
 
     private mcVersionSpinner mVersionSpinner;
+    private CrazeAnimationUtils.Loops mHeroLoops;
+    private boolean mMoreNavigationPending;
 
     private final ActivityResultLauncher<Object> mModInstallerLauncher =
             registerForActivityResult(new OpenDocumentWithExtension("jar"), (data)->{
@@ -56,12 +55,9 @@ public class MainMenuFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        View mNewsButton = view.findViewById(R.id.news_button);
-        View mDiscordButton = view.findViewById(R.id.social_media_button);
         View mCustomControlButton = view.findViewById(R.id.custom_control_button);
-        View mInstallJarButton = view.findViewById(R.id.install_jar_button);
-        View mShareLogsButton = view.findViewById(R.id.share_logs_button);
-        View mOpenDirectoryButton = view.findViewById(R.id.open_files_button);
+        View addAccountButton = view.findViewById(R.id.add_account_button);
+        View moreButton = view.findViewById(R.id.nav_more);
         View mEditProfileButton = view.findViewById(R.id.edit_profile_button);
         View mPlayButton = view.findViewById(R.id.play_button);
         mVersionSpinner = view.findViewById(R.id.mc_version_spinner);
@@ -72,10 +68,6 @@ public class MainMenuFragment extends Fragment {
         View navMods = view.findViewById(R.id.nav_mods);
         View navPacks = view.findViewById(R.id.nav_packs);
         View navSettings = view.findViewById(R.id.nav_settings);
-        View navResourcePacks = view.findViewById(R.id.nav_resource_packs);
-        View navShaderPacks = view.findViewById(R.id.nav_shader_packs);
-        View navDownloads = view.findViewById(R.id.nav_downloads);
-        View navAbout = view.findViewById(R.id.nav_about);
 
         if (navHome != null) {
             CrazeAnimationUtils.attachTouchFeedback(navHome);
@@ -100,26 +92,20 @@ public class MainMenuFragment extends Fragment {
             navSettings.setOnClickListener(v -> Tools.swapFragment(requireActivity(), LauncherPreferenceFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG, null));
         }
 
-        if (navResourcePacks != null) {
-            CrazeAnimationUtils.attachTouchFeedback(navResourcePacks);
-            navResourcePacks.setOnClickListener(v -> openProjectBrowser("resourcepack"));
+        if (moreButton != null) {
+            CrazeAnimationUtils.attachTouchFeedback(moreButton);
+            moreButton.setOnClickListener(v -> {
+                androidx.fragment.app.FragmentManager manager = getParentFragmentManager();
+                if (mMoreNavigationPending || manager.isStateSaved()
+                        || manager.findFragmentById(R.id.container_fragment) != this) return;
+                mMoreNavigationPending = true;
+                v.setEnabled(false);
+                Tools.swapFragment(requireActivity(), MoreFragment.class, MoreFragment.TAG, null);
+            });
         }
-        if (navShaderPacks != null) {
-            CrazeAnimationUtils.attachTouchFeedback(navShaderPacks);
-            navShaderPacks.setOnClickListener(v -> openProjectBrowser("shader"));
-        }
-        if (navDownloads != null) {
-            CrazeAnimationUtils.attachTouchFeedback(navDownloads);
-            navDownloads.setOnClickListener(v -> showDownloadsMenu());
-        }
-        if (navAbout != null) {
-            CrazeAnimationUtils.attachTouchFeedback(navAbout);
-            navAbout.setOnClickListener(v -> new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                    .setTitle("CrazeLauncher")
-                    .setMessage("A modern Minecraft: Java Edition launcher for Android, powered by PojavLauncher.")
-                    .setPositiveButton("GitHub", (dialog, which) -> Tools.openURL(requireActivity(), "https://github.com/CrazeStudio/CrazeLauncher"))
-                    .setNegativeButton(android.R.string.ok, null)
-                    .show());
+        if (addAccountButton != null) {
+            CrazeAnimationUtils.attachTouchFeedback(addAccountButton);
+            addAccountButton.setOnClickListener(v -> ExtraCore.setValue(ExtraConstants.SELECT_AUTH_METHOD, true));
         }
 
         // Keep the system panel truthful: show configured launcher values, not mock values.
@@ -171,34 +157,13 @@ public class MainMenuFragment extends Fragment {
             mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
         }
 
-        if (mInstallJarButton != null) {
-            CrazeAnimationUtils.attachTouchFeedback(mInstallJarButton);
-            mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation());
-        }
-
-        if (mShareLogsButton != null) {
-            CrazeAnimationUtils.attachTouchFeedback(mShareLogsButton);
-            mShareLogsButton.setOnClickListener(v -> shareLog(requireContext()));
-        }
-
-        if (mOpenDirectoryButton != null) {
-            CrazeAnimationUtils.attachTouchFeedback(mOpenDirectoryButton);
-            mOpenDirectoryButton.setOnClickListener(v -> openGameDirectory(requireContext()));
-        }
-
         View mCardNewInstance = view.findViewById(R.id.card_new_instance);
-        View mCardMods = view.findViewById(R.id.card_mods_modpacks);
         View mCardModsDirect = view.findViewById(R.id.card_mods);
         View mCardModpacksDirect = view.findViewById(R.id.card_modpacks);
 
         if (mCardNewInstance != null) {
             CrazeAnimationUtils.attachTouchFeedback(mCardNewInstance);
             mCardNewInstance.setOnClickListener(v -> Tools.swapFragment(requireActivity(), ProfileTypeSelectFragment.class, ProfileTypeSelectFragment.TAG, null));
-        }
-
-        if (mCardMods != null) {
-            CrazeAnimationUtils.attachTouchFeedback(mCardMods);
-            mCardMods.setOnClickListener(v -> openProjectBrowser("modpack"));
         }
 
         if (mCardModsDirect != null) {
@@ -211,17 +176,65 @@ public class MainMenuFragment extends Fragment {
             mCardModpacksDirect.setOnClickListener(v -> openProjectBrowser("modpack"));
         }
 
-        if (mNewsButton != null) {
-            CrazeAnimationUtils.attachTouchFeedback(mNewsButton);
-            mNewsButton.setOnClickListener(v -> Tools.openURL(requireActivity(), Tools.URL_HOME));
-        }
-        if (mDiscordButton != null) {
-            CrazeAnimationUtils.attachTouchFeedback(mDiscordButton);
-            mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.social_media_invite)));
-        }
-
         CrazeAnimationUtils.attachTouchFeedbackRecursively(view);
-        CrazeAnimationUtils.animateEntrance(view, 0);
+        CrazeAnimationUtils.playLauncherIntro(view);
+        mHeroLoops = CrazeAnimationUtils.startHeroLoops(view);
+    }
+
+    private void showMoreMenu(View anchor) {
+        PopupMenu popup = new PopupMenu(requireContext(), anchor);
+        popup.getMenu().add(0, 1, 0, R.string.ch_more_downloads);
+        popup.getMenu().add(0, 2, 1, R.string.ch_more_resource_packs);
+        popup.getMenu().add(0, 3, 2, R.string.ch_more_shader_packs);
+        popup.getMenu().add(1, 4, 3, R.string.ch_more_logs);
+        popup.getMenu().add(1, 5, 4, R.string.ch_more_files);
+        popup.getMenu().add(1, 6, 5, R.string.ch_more_install_jar);
+        popup.getMenu().add(2, 7, 6, R.string.ch_more_news);
+        popup.getMenu().add(2, 8, 7, R.string.ch_discord);
+        popup.getMenu().add(2, 9, 8, R.string.ch_github);
+        popup.getMenu().add(2, 10, 9, R.string.ch_about_title);
+        popup.setOnMenuItemClickListener(item -> {
+            switch (item.getItemId()) {
+                case 1:
+                    showDownloadsMenu();
+                    return true;
+                case 2:
+                    openProjectBrowser("resourcepack");
+                    return true;
+                case 3:
+                    openProjectBrowser("shader");
+                    return true;
+                case 4:
+                    shareLog(requireContext());
+                    return true;
+                case 5:
+                    openGameDirectory(requireContext());
+                    return true;
+                case 6:
+                    runInstallerWithConfirmation();
+                    return true;
+                case 7:
+                    Tools.openURL(requireActivity(), Tools.URL_HOME);
+                    return true;
+                case 8:
+                    Tools.openURL(requireActivity(), getString(R.string.social_media_invite));
+                    return true;
+                case 9:
+                    Tools.openURL(requireActivity(), "https://github.com/CrazeStudio/CrazeLauncher");
+                    return true;
+                case 10:
+                    new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                            .setTitle(R.string.ch_about_title)
+                            .setMessage(R.string.ch_about_message)
+                            .setPositiveButton(R.string.ch_github, (dialog, which) -> Tools.openURL(requireActivity(), "https://github.com/CrazeStudio/CrazeLauncher"))
+                            .setNegativeButton(android.R.string.ok, null)
+                            .show();
+                    return true;
+                default:
+                    return false;
+            }
+        });
+        popup.show();
     }
 
     private void openProjectBrowser(String projectType) {
@@ -273,7 +286,26 @@ public class MainMenuFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        mMoreNavigationPending = false;
+        View moreButton = getView() == null ? null : getView().findViewById(R.id.nav_more);
+        if (moreButton != null) moreButton.setEnabled(true);
         ExtraCore.setValue(ExtraConstants.REFRESH_ACCOUNT_SPINNER, true);
+        if (mHeroLoops != null) mHeroLoops.resume();
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        if (mHeroLoops != null) mHeroLoops.pause();
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (mHeroLoops != null) {
+            mHeroLoops.cancel();
+            mHeroLoops = null;
+        }
+        super.onDestroyView();
     }
 
     private void runInstallerWithConfirmation() {

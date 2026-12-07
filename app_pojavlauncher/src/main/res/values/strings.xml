@@ -26,6 +26,21 @@
     <string name="error_no_version">No version!</string>
     <string name="error_show_more">Show more</string>
     <string name="error_show_less">Show less</string>
+    <string name="fatal_error_subtitle">The crash report and latest game output are shown below. Copy or share them to help diagnose the issue.</string>
+    <string name="fatal_error_loading">Loading crash details…</string>
+    <string name="fatal_error_crash_section">CRASH REPORT</string>
+    <string name="fatal_error_exception_section">EXCEPTION DETAILS</string>
+    <string name="fatal_error_game_log_section">LATEST GAME LOG</string>
+    <string name="fatal_error_truncated">Earlier content was omitted to keep this report easy to share.</string>
+    <string name="fatal_error_no_report">No saved crash report or game log was found. The exception details may not have been saved.</string>
+    <string name="fatal_error_copy">Copy report</string>
+    <string name="fatal_error_share">Share report</string>
+    <string name="fatal_error_copy_done">Crash report copied</string>
+    <string name="fatal_error_copy_failed">Could not access the clipboard</string>
+    <string name="fatal_error_share_subject">CrazeLauncher crash report</string>
+    <string name="fatal_error_share_failed">No app is available to share this report</string>
+    <string name="fatal_error_restart">Restart launcher</string>
+    <string name="fatal_error_close">Close</string>
 
     <!-- Toast messages -->
     <string name="toast_permission_denied">The read/write to storage permission is required!</string>
@@ -221,6 +236,10 @@
     <string name="preference_force_english_description">Allows you to see original strings, as intended by developers. Requires a restart.</string>
     <string name="preference_edit_controls_title">Edit custom controls</string>
     <string name="preference_edit_controls_summary">Tweak the control scheme to fit your needs.</string>
+    <string name="preference_renderer_plugins_title">Add renderer plugin APK</string>
+    <string name="preference_renderer_plugins_summary">Install any FCL-compatible renderer plugin APK. It will appear in the renderer list after installation.</string>
+    <string name="customctrl_editor_tools">Control layout tools</string>
+    <string name="customctrl_editor_hint">Drag controls to position them. Tap a control to edit it.</string>
 
     <string name="preference_category_gyro_controls">Gyroscope controls</string>
     <string name="preference_category_virtual_mouse">Virtual mouse</string>

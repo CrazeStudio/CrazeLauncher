@@ -155,7 +155,7 @@ public class RTRecyclerViewAdapter extends RecyclerView.Adapter<RTRecyclerViewAd
                 mFullJavaVersionTextView.setText(mContext.getString(R.string.multirt_runtime_incompatiblearch, runtime.arch));
             }
             mJavaVersionTextView.setText(runtime.name);
-            mFullJavaVersionTextView.setTextColor(Color.RED);
+            mFullJavaVersionTextView.setTextColor(Color.WHITE);
             mSetDefaultButton.setVisibility(View.GONE);
         }
 

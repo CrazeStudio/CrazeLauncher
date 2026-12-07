@@ -116,6 +116,7 @@ public class InGUIEventProcessor extends TouchEventProcessor {
 
     @Override
     public void cancelPendingActions() {
+        mTracker.cancelTracking();
         mScroller.resetScrollOvershoot();
         if(mIsMouseDown) disableMouse();
     }

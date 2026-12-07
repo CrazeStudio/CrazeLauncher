@@ -91,7 +91,7 @@ public class LauncherPreferenceVideoFragment extends LauncherBasePreferenceFragm
         Preference addApkPref = findPreference("fcl_add_plugin_apk");
         if (addApkPref != null) {
             addApkPref.setOnPreferenceClickListener(preference -> {
-                mPickApkLauncher.launch("*/*");
+                mPickApkLauncher.launch("application/vnd.android.package-archive");
                 return true;
             });
         }

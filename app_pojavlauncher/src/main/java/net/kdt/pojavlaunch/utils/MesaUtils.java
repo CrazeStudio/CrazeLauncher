@@ -7,6 +7,7 @@ import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.plugins.LibraryPlugin;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
+import java.io.File;
 import java.util.Map;
 
 /**
@@ -26,7 +27,6 @@ public class MesaUtils {
      */
     public static void initEnvironment(Context context, String renderer, Map<String, String> envMap){
         if (renderer != null && (renderer.startsWith("fcl_pkg:") || renderer.startsWith("fcl_dir:") || renderer.startsWith("com.") || renderer.contains("mobileglues") || renderer.equals("fcl_render"))) {
-            envMap.put("POJAV_RENDERER", renderer);
             envMap.put("LIBGL_USEVBO", "1");
             envMap.put("LIBGL_BATCH", "1");
             envMap.put("LIBGL_SHRINK", "0");
@@ -40,15 +40,20 @@ public class MesaUtils {
             envMap.put("allow_higher_compat_version", "true");
             envMap.put("allow_glsl_extension_directive_midshader", "true");
 
-            LibraryPlugin plugin = null;
-            if (renderer.startsWith("fcl_pkg:")) {
-                String pkgId = renderer.substring("fcl_pkg:".length());
-                plugin = LibraryPlugin.discoverPlugin(context, pkgId);
-            } else if (renderer.startsWith("com.")) {
-                plugin = LibraryPlugin.discoverPlugin(context, renderer);
-            }
-            if (plugin != null && plugin.getLibraryPath() != null) {
-                envMap.put("LD_LIBRARY_PATH", plugin.getLibraryPath() + ":" + Tools.NATIVE_LIB_DIR);
+            LibraryPlugin plugin = discoverSelectedPlugin(context, renderer);
+            if (plugin != null) {
+                envMap.putAll(plugin.getEnvironment());
+                if (plugin.getRendererId() != null) {
+                    envMap.put("POJAV_RENDERER", plugin.getRendererId());
+                }
+                if (!envMap.containsKey("POJAV_RENDERER")) {
+                    envMap.put("POJAV_RENDERER", "opengles3");
+                }
+                if (plugin.getLibraryPath() != null) {
+                    envMap.put("LD_LIBRARY_PATH", plugin.getLibraryPath() + ":" + Tools.NATIVE_LIB_DIR);
+                }
+            } else {
+                envMap.put("POJAV_RENDERER", "opengles3");
             }
             return;
         }
@@ -93,6 +98,19 @@ public class MesaUtils {
                 }
                 break;
         }
+    }
+
+    private static LibraryPlugin discoverSelectedPlugin(Context context, String renderer) {
+        if (renderer.startsWith("fcl_pkg:")) {
+            return LibraryPlugin.discoverPlugin(context, renderer.substring("fcl_pkg:".length()));
+        }
+        if (renderer.startsWith("fcl_dir:")) {
+            String dirPath = renderer.substring("fcl_dir:".length());
+            File dir = new File(dirPath);
+            if (dir.isDirectory()) return new LibraryPlugin(renderer, dirPath, "Local FCL plugin");
+        }
+        if (renderer.startsWith("com.")) return LibraryPlugin.discoverPlugin(context, renderer);
+        return context == null ? null : LibraryPlugin.discoverFclPlugin(context);
     }
 
     /**

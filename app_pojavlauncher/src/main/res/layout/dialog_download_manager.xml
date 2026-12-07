@@ -16,10 +16,12 @@
         android:layout_marginBottom="16dp">
 
         <ImageView
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_craze_chip_indigo"
             android:src="@drawable/ic_px_file_dl"
-            app:tint="@color/primary_text"
+            android:padding="8dp"
+            app:tint="@color/craze_accent"
             android:contentDescription="@null"
             android:layout_marginEnd="12dp"/>
 
@@ -53,10 +55,12 @@
         android:layout_marginBottom="10dp">
 
         <ImageView
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_craze_chip_indigo"
             android:src="@drawable/ic_craze_add"
-            app:tint="@color/primary_text"
+            android:padding="8dp"
+            app:tint="@color/craze_accent"
             android:contentDescription="@null"
             android:layout_marginEnd="14dp"/>
 
@@ -86,6 +90,7 @@
         <ImageView
             android:layout_width="18dp"
             android:layout_height="18dp"
+            android:layout_marginStart="8dp"
             android:src="@drawable/spinner_arrow_right"
             app:tint="@color/secondary_text"
             android:contentDescription="@null"/>
@@ -105,9 +110,12 @@
         android:layout_marginBottom="10dp">
 
         <ImageView
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_craze_chip_amber"
             android:src="@drawable/ic_craze_modpack_folder"
+            android:padding="8dp"
+            app:tint="@color/craze_amber"
             android:contentDescription="@null"
             android:layout_marginEnd="14dp"/>
 
@@ -137,6 +145,7 @@
         <ImageView
             android:layout_width="18dp"
             android:layout_height="18dp"
+            android:layout_marginStart="8dp"
             android:src="@drawable/spinner_arrow_right"
             app:tint="@color/secondary_text"
             android:contentDescription="@null"/>
@@ -155,10 +164,12 @@
         android:gravity="center_vertical">
 
         <ImageView
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_craze_chip_teal"
             android:src="@drawable/ic_px_sliders"
-            app:tint="@color/primary_text"
+            android:padding="8dp"
+            app:tint="@color/craze_teal"
             android:contentDescription="@null"
             android:layout_marginEnd="14dp"/>
 
@@ -188,6 +199,7 @@
         <ImageView
             android:layout_width="18dp"
             android:layout_height="18dp"
+            android:layout_marginStart="8dp"
             android:src="@drawable/spinner_arrow_right"
             app:tint="@color/secondary_text"
             android:contentDescription="@null"/>

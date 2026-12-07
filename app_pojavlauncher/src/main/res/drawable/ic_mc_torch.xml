@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original pixel-art torch (16x16 grid). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="16"
+    android:viewportHeight="16">
+    <!-- stick -->
+    <path
+        android:fillColor="#FF8B5A2B"
+        android:pathData="M7,7h2v8h-2z" />
+    <path
+        android:fillColor="#FF6B4423"
+        android:pathData="M8,7h1v8h-1z" />
+    <!-- charred head -->
+    <path
+        android:fillColor="#FF3E2A1A"
+        android:pathData="M7,6h2v1h-2z" />
+    <!-- flame -->
+    <path
+        android:fillColor="#FFFFA726"
+        android:pathData="M6,3h4v3h-4z" />
+    <path
+        android:fillColor="#FFFFE082"
+        android:pathData="M7,4h2v2h-2z" />
+    <path
+        android:fillColor="#FFFF7043"
+        android:pathData="M7,2h2v1h-2z" />
+</vector>

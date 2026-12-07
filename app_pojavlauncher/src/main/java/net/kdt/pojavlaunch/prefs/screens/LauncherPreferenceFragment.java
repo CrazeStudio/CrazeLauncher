@@ -2,7 +2,6 @@ package net.kdt.pojavlaunch.prefs.screens;
 
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -45,12 +44,6 @@ public class LauncherPreferenceFragment extends Fragment {
             mSelectedCategory = savedInstanceState.getInt("selected_category", 0);
         }
 
-        View backButton = view.findViewById(R.id.btn_settings_back);
-        if (backButton != null) {
-            CrazeAnimationUtils.attachTouchFeedback(backButton);
-            backButton.setOnClickListener(v -> Tools.backToMainMenu(requireActivity()));
-        }
-
         boolean isLandscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         if (isLandscape) {
             setupLandscapeDeck(view);
@@ -70,7 +63,6 @@ public class LauncherPreferenceFragment extends Fragment {
     private void setupPortraitContainer() {
         if (getChildFragmentManager().findFragmentById(R.id.settings_content_frame) == null) {
             getChildFragmentManager().beginTransaction()
-                    .setCustomAnimations(R.anim.fragment_fade_slide_enter, R.anim.fragment_fade_slide_exit)
                     .replace(R.id.settings_content_frame, new LauncherPreferenceMainFragment())
                     .commit();
         }
@@ -146,7 +138,6 @@ public class LauncherPreferenceFragment extends Fragment {
         }
 
         getChildFragmentManager().beginTransaction()
-                .setCustomAnimations(R.anim.fragment_fade_enter, R.anim.fragment_fade_exit)
                 .replace(R.id.settings_content_frame, targetFragment)
                 .commit();
     }
@@ -154,16 +145,16 @@ public class LauncherPreferenceFragment extends Fragment {
     private void updateCategoryStyles() {
         if (mCategoryContainers == null) return;
 
-        int activeColor = Color.WHITE;
-        int inactiveTextColor = Color.parseColor("#8D9AA8");
-        int inactiveIconColor = Color.parseColor("#8D9AA8");
+        int activeColor = getResources().getColor(R.color.craze_accent);
+        int inactiveTextColor = getResources().getColor(R.color.craze_text_muted);
+        int inactiveIconColor = getResources().getColor(R.color.craze_text_muted);
 
         for (int i = 0; i < mCategoryContainers.length; i++) {
             boolean isSelected = (i == mSelectedCategory);
 
             if (mCategoryContainers[i] != null) {
                 mCategoryContainers[i].setBackgroundResource(
-                        isSelected ? R.drawable.bg_craze_category_active : R.drawable.bg_craze_category_inactive
+                        isSelected ? R.drawable.bg_settings_category_active : R.drawable.bg_settings_category_inactive
                 );
             }
 
@@ -172,7 +163,7 @@ public class LauncherPreferenceFragment extends Fragment {
             }
 
             if (mCategoryTexts != null && mCategoryTexts[i] != null) {
-                mCategoryTexts[i].setTextColor(isSelected ? Color.WHITE : inactiveTextColor);
+                mCategoryTexts[i].setTextColor(isSelected ? activeColor : inactiveTextColor);
             }
         }
     }

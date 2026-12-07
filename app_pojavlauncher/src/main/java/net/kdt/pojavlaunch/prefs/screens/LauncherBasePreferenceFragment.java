@@ -4,7 +4,6 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
-import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.view.View;
@@ -26,29 +25,27 @@ public abstract class LauncherBasePreferenceFragment extends PreferenceFragmentC
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         boolean isLandscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-        if (isLandscape && getParentFragment() != null) {
-            view.setBackgroundColor(Color.TRANSPARENT);
-        } else {
-            view.setBackgroundColor(Color.parseColor("#0A0D14"));
-        }
+        view.setBackgroundColor(getResources().getColor(R.color.background_app));
         super.onViewCreated(view, savedInstanceState);
 
-        setDivider(new ColorDrawable(Color.parseColor("#18FFFFFF")));
+        setDivider(new ColorDrawable(getResources().getColor(R.color.craze_border)));
         setDividerHeight((int) (1 * getResources().getDisplayMetrics().density));
 
         RecyclerView listView = getListView();
         if (listView != null) {
+            listView.setBackgroundColor(getResources().getColor(R.color.background_app));
             float density = getResources().getDisplayMetrics().density;
-            int paddingSide;
+            int screenWidth = getResources().getDisplayMetrics().widthPixels;
+            int availableWidth = screenWidth;
+            // The landscape Settings deck reserves a fixed sidebar; center the actual content
+            // in the remaining pane instead of letting preference rows span ultra-wide screens.
             if (isLandscape && getParentFragment() != null) {
-                paddingSide = (int) (16 * density);
-            } else if (isLandscape) {
-                int screenWidth = getResources().getDisplayMetrics().widthPixels;
-                int maxContentWidth = (int) (640 * density);
-                paddingSide = screenWidth > maxContentWidth ? (screenWidth - maxContentWidth) / 2 : (int) (24 * density);
-            } else {
-                paddingSide = (int) (16 * density);
+                availableWidth -= (int) (254 * density);
             }
+            int maxContentWidth = (int) (720 * density);
+            int paddingSide = availableWidth > maxContentWidth
+                    ? Math.max((int) (16 * density), (availableWidth - maxContentWidth) / 2)
+                    : (int) (16 * density);
             int paddingTopBottom = (int) (10 * density);
             listView.setPadding(paddingSide, paddingTopBottom, paddingSide, paddingTopBottom);
             listView.setClipToPadding(false);

@@ -129,7 +129,7 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:src="@drawable/ic_px_zap"
-                    app:tint="#F59E0B"
+                    app:tint="#A7A7A7"
                     android:contentDescription="@null"
                     android:layout_marginEnd="12dp"/>
 
@@ -462,7 +462,7 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:src="@drawable/ic_px_volcano"
-                    app:tint="#EF4444"
+                    app:tint="#777777"
                     android:contentDescription="@null"
                     android:layout_marginEnd="12dp"/>
 

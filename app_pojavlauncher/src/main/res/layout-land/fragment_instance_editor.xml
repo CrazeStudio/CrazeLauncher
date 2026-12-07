@@ -295,7 +295,7 @@
                 android:layout_marginEnd="6dp"
                 android:background="@drawable/bg_craze_edit_btn"
                 android:text="@string/global_delete"
-                android:textColor="#EF4444"
+                android:textColor="#777777"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:textAllCaps="false"/>

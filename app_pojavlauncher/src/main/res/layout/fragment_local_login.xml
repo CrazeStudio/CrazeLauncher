@@ -8,37 +8,38 @@
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
         android:scrollbars="none">
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center"
             android:paddingHorizontal="24dp"
             android:paddingVertical="16dp">
 
-            <!-- Card Container -->
+            <!-- Card: centred, capped at 440dp wide on tablets/landscape -->
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:maxWidth="440dp"
                 android:background="@drawable/background_card"
                 android:orientation="vertical"
                 android:paddingHorizontal="24dp"
-                android:paddingVertical="28dp">
+                android:paddingVertical="28dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_max="440dp">
 
-                <!-- Header Icon -->
+                <!-- Header image -->
                 <ImageView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="center_horizontal"
-                    android:src="@drawable/ic_auth_local"
-                    app:tint="@color/primary_text"
+                    android:layout_marginBottom="12dp"
                     android:contentDescription="@null"
-                    android:layout_marginBottom="12dp" />
+                    android:src="@drawable/ic_mc_creeper" />
 
                 <!-- Title & Subtitle -->
                 <TextView
@@ -54,50 +55,52 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="24dp"
+                    android:gravity="center"
                     android:text="@string/login_online_username_hint"
                     android:textColor="@color/secondary_text"
-                    android:textSize="13sp"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginBottom="24dp" />
+                    android:textSize="13sp" />
 
                 <!-- Username Input Field -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
                     android:text="@string/login_online_username_hint"
                     android:textColor="@color/secondary_text"
                     android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="6dp" />
+                    android:textStyle="bold" />
 
                 <EditText
                     android:id="@+id/login_edit_email"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
+                    android:layout_marginBottom="20dp"
                     android:background="@drawable/bg_craze_input"
                     android:hint="PlayerName"
-                    android:textColor="@color/primary_text"
-                    android:textColorHint="@color/text_tertiary"
-                    android:textSize="15sp"
                     android:imeOptions="flagNoExtractUi|actionDone"
                     android:inputType="textPersonName"
-                    android:singleLine="true"
                     android:paddingHorizontal="14dp"
-                    android:layout_marginBottom="20dp" />
+                    android:singleLine="true"
+                    android:textColor="@color/primary_text"
+                    android:textColorHint="@color/text_tertiary"
+                    android:textSize="15sp" />
 
-                <!-- Submit Button -->
+                <!-- Submit Button: pastel gradient with dark text -->
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/login_button"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:background="@drawable/bg_craze_play_btn"
+                    android:stateListAnimator="@null"
                     android:text="@string/login_online_login_label"
-                    android:textColor="#0A0A0A"
+                    android:textAllCaps="false"
+                    android:textColor="@color/craze_on_accent"
                     android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:textAllCaps="false" />
+                    android:textStyle="bold" />
 
             </LinearLayout>
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 </FrameLayout>

@@ -6,7 +6,6 @@ import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -21,7 +20,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.math.MathUtils;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -57,16 +56,6 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
     public static final String TAG = "SearchModFragment";
     public static final String ARG_PROJECT_TYPE = "ARG_PROJECT_TYPE";
     public static final String ARG_IS_MODPACK = "ARG_IS_MODPACK";
-    private View mOverlay;
-    private float mOverlayTopCache; // Padding cache reduce resource lookup
-
-    private final RecyclerView.OnScrollListener mOverlayPositionListener = new RecyclerView.OnScrollListener() {
-        @Override
-        public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-            mOverlay.setY(MathUtils.clamp(mOverlay.getY() - dy, -mOverlay.getHeight(), mOverlayTopCache));
-        }
-    };
-
     private EditText mSearchEditText;
     private ImageButton mFilterButton;
     private RecyclerView mRecyclerview;
@@ -156,9 +145,6 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         // You can only access resources after attaching to current context
         mModItemAdapter = new ModItemAdapter(getResources(), modpackApi, this);
         ProgressKeeper.addTaskCountListener(mModItemAdapter);
-        mOverlayTopCache = getResources().getDimension(R.dimen.fragment_padding_medium);
-
-        mOverlay = view.findViewById(R.id.search_mod_overlay);
         mSearchEditText = view.findViewById(R.id.search_mod_edittext);
         mSearchProgressBar = view.findViewById(R.id.search_mod_progressbar);
         mRecyclerview = view.findViewById(R.id.search_mod_list);
@@ -192,24 +178,16 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         mIsLandscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
         Context ctx = getContext();
         if (ctx != null) {
-            if (mIsLandscape) {
-                mRecyclerview.setLayoutManager(new androidx.recyclerview.widget.GridLayoutManager(ctx, 2));
+            float density = ctx.getResources().getDisplayMetrics().density;
+            int widthDp = Math.round(ctx.getResources().getDisplayMetrics().widthPixels / density);
+            int spanCount = mIsLandscape && widthDp >= 720 ? 2 : 1;
+            if (spanCount > 1) {
+                mRecyclerview.setLayoutManager(new androidx.recyclerview.widget.GridLayoutManager(ctx, spanCount));
             } else {
                 mRecyclerview.setLayoutManager(new LinearLayoutManager(ctx));
             }
         }
         mRecyclerview.setAdapter(mModItemAdapter);
-
-        if (!mIsLandscape) {
-            mRecyclerview.addOnScrollListener(mOverlayPositionListener);
-            mOverlay.post(()->{
-               int overlayHeight = mOverlay.getHeight();
-               mRecyclerview.setPadding(mRecyclerview.getPaddingLeft(),
-                       mRecyclerview.getPaddingTop() + overlayHeight,
-                       mRecyclerview.getPaddingRight(),
-                       mRecyclerview.getPaddingBottom());
-            });
-        }
 
         mSearchEditText.setOnEditorActionListener((v, actionId, event) -> {
             searchMods(mSearchEditText.getText().toString());
@@ -242,8 +220,6 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         updateFilterBadge();
         updateHeaderLabels(mSearchFilters.projectType);
         searchMods(null);
-
-        CrazeAnimationUtils.animateEntrance(view, 0);
     }
 
     private void setupChips() {
@@ -275,14 +251,15 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
 
     private void updateFilterBadge() {
         if (mFilterBadge != null) {
+            Context context = mFilterBadge.getContext();
             String ver = mSearchFilters.mcVersion;
             if (ver != null && !ver.isEmpty()) {
                 mFilterBadge.setText("MC: " + ver);
-                mFilterBadge.setTextColor(Color.parseColor("#FFFFFF"));
+                mFilterBadge.setTextColor(ContextCompat.getColor(context, R.color.craze_accent_dark));
                 if (mFilterClear != null) mFilterClear.setVisibility(View.VISIBLE);
             } else {
                 mFilterBadge.setText("All MC Versions");
-                mFilterBadge.setTextColor(Color.parseColor("#9E9E9E"));
+                mFilterBadge.setTextColor(ContextCompat.getColor(context, R.color.craze_text_muted));
                 if (mFilterClear != null) mFilterClear.setVisibility(View.GONE);
             }
         }
@@ -330,13 +307,14 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
 
     private void setChipStyle(TextView chip, boolean isSelected) {
         if (chip == null) return;
+        Context context = chip.getContext();
         if (isSelected) {
             chip.setBackgroundResource(R.drawable.bg_craze_chip_selected);
-            chip.setTextColor(Color.WHITE);
+            chip.setTextColor(ContextCompat.getColor(context, R.color.craze_on_accent));
             chip.setTypeface(null, android.graphics.Typeface.BOLD);
         } else {
             chip.setBackgroundResource(R.drawable.bg_craze_chip_unselected);
-            chip.setTextColor(Color.parseColor("#9E9E9E"));
+            chip.setTextColor(ContextCompat.getColor(context, R.color.craze_text_secondary));
             chip.setTypeface(null, android.graphics.Typeface.NORMAL);
         }
     }
@@ -345,9 +323,6 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
     public void onDestroyView() {
         super.onDestroyView();
         ProgressKeeper.removeTaskCountListener(mModItemAdapter);
-        if (!mIsLandscape && mRecyclerview != null) {
-            mRecyclerview.removeOnScrollListener(mOverlayPositionListener);
-        }
         if (mTaskCountListener != null) { ProgressKeeper.removeTaskCountListener(mTaskCountListener); }
     }
 
@@ -364,7 +339,7 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
             mStatusTextView.setVisibility(View.VISIBLE);
             switch (error) {
                 case ERROR_INTERNAL:
-                    mStatusTextView.setTextColor(Color.RED);
+                    mStatusTextView.setTextColor(ContextCompat.getColor(mStatusTextView.getContext(), R.color.craze_danger));
                     mStatusTextView.setText(R.string.search_modpack_error);
                     break;
                 case ERROR_NO_RESULTS:

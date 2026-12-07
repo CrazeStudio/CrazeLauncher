@@ -26,7 +26,6 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewPropertyAnimator;
 import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -157,13 +156,9 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         ViewCompat.setOnApplyWindowInsetsListener(getWindow().getDecorView(), (view, insets) -> {
             if(launcherGLView.mSurface == null)
                 return insets;
-            ViewPropertyAnimator animSurface = launcherGLView.mSurface.animate()
-                    .setDuration(100);
-            ViewPropertyAnimator animCursor = launcherGLView.mCursorView.animate()
-                    .setDuration(100);
             if(!insets.isVisible(WindowInsetsCompat.Type.ime())){
-                animSurface.translationY(0).start();
-                animCursor.translationY(0).start();
+                launcherGLView.mSurface.setTranslationY(0f);
+                launcherGLView.mCursorView.setTranslationY(0f);
                 mImeHeight = 0;
                 if(androidCompat) {
                     // AndroidX keeps SystemUI visible for some reason after IME session
@@ -187,8 +182,8 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                 );
             } else
                 translationY = mForcedPanningHeight == -1 ? mImeHeight : Math.max(0, Math.min(mImeHeight, mImeHeight - mForcedPanningHeight));
-            animSurface.translationY(-translationY).start();
-            animCursor.translationY(-translationY).start();
+            launcherGLView.mSurface.setTranslationY(-translationY);
+            launcherGLView.mCursorView.setTranslationY(-translationY);
             return insets;
         });
 
@@ -561,14 +556,11 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     public void hideLoadingScreen(){
         if(mLoadingScreen == null) return;
         ((TextView) mLoadingScreen.findViewById(R.id.main_loading_screen_text)).setText(getString(R.string.loading_screen_booted, PLATFORM.backendName()));
-        mLoadingScreen.animate()
-                .alpha(0f)
-                .setDuration(300)
-                .withEndAction(() -> {
-                    ((ViewGroup) mLoadingScreen.getParent()).removeView(mLoadingScreen);
-                    mLoadingScreen = null;
-                })
-                .start();
+        View loadingScreen = mLoadingScreen;
+        if (loadingScreen.getParent() instanceof ViewGroup) {
+            ((ViewGroup) loadingScreen.getParent()).removeView(loadingScreen);
+        }
+        mLoadingScreen = null;
     }
 
     @Override
@@ -582,7 +574,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         try {
             mControlLayout.loadLayout((CustomControls)null);
             mControlLayout.setModifiable(false);
-            System.gc();
             mControlLayout.loadLayout(instance.getLaunchControls());
             mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);
         } catch (Exception e) {
