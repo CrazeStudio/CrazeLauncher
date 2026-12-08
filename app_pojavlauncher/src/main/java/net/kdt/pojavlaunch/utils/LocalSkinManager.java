@@ -33,6 +33,8 @@ import androidx.fragment.app.FragmentManager;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.fragments.LocalLoginFragment;
 import net.kdt.pojavlaunch.fragments.MainMenuFragment;
+import net.kdt.pojavlaunch.instances.Instance;
+import net.kdt.pojavlaunch.instances.Instances;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -41,6 +43,8 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.WeakHashMap;
 
 import git.artdeell.mojo.R;
@@ -49,8 +53,8 @@ import git.artdeell.mojo.R;
  * Privacy-safe, on-device skin manager for offline/local accounts.
  * Stores the user's chosen 64x64 or 64x32 PNG skin privately on the phone,
  * renders crisp pixel-art head & full-body previews, and generates a local
- * CrazeLocalSkin resource pack so the skin appears in-game without sending
- * any data off the device.
+ * CrazeLocalSkin resource pack in the active instance's game directory
+ * covering all default player skins (1.8 through 26.x).
  */
 public final class LocalSkinManager {
     private static final String TAG = "LocalSkinManager";
@@ -58,6 +62,9 @@ public final class LocalSkinManager {
     private static final String SKIN_DIR = "local_skins";
     private static final String SKIN_FILE = "current_skin.png";
     private static final String PACK_NAME = "CrazeLocalSkin";
+    private static final String[] DEFAULT_SKIN_NAMES = {
+            "steve", "alex", "ari", "efe", "kai", "makena", "noor", "sunny", "zuri"
+    };
 
     private static final WeakHashMap<FragmentActivity, Boolean> sAttached = new WeakHashMap<>();
 
@@ -235,7 +242,7 @@ public final class LocalSkinManager {
         infoBox.addView(infoTitle);
 
         TextView infoDesc = new TextView(activity);
-        infoDesc.setText("Supports 64x64 and 64x32 PNG skins. Saved locally and applied in-game via the CrazeLocalSkin resource pack.");
+        infoDesc.setText("Supports 64x64 and 64x32 PNG skins. Saved locally and applied to your active instance via CrazeLocalSkin.");
         infoDesc.setTextSize(11.5f);
         infoDesc.setTextColor(ContextCompat.getColor(activity, R.color.craze_text_muted));
         LinearLayout.LayoutParams infoDescLp = new LinearLayout.LayoutParams(
@@ -392,18 +399,32 @@ public final class LocalSkinManager {
         }
     }
 
-    private static void writeResourcePack(@NonNull File skinFile) throws Exception {
+    @NonNull
+    private static List<File> collectGameDirectories() {
+        List<File> dirs = new ArrayList<>();
+        try {
+            Instance selected = Instances.loadSelectedInstance();
+            if (selected != null) {
+                File instDir = selected.getGameDirectory();
+                if (instDir != null) dirs.add(instDir);
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "Failed to resolve selected instance game directory", t);
+        }
         String gameHome = Tools.DIR_GAME_HOME;
-        if (gameHome == null || gameHome.isEmpty()) return;
+        if (gameHome != null && !gameHome.isEmpty()) {
+            File rootDir = new File(gameHome);
+            if (!dirs.contains(rootDir)) dirs.add(rootDir);
+            File dotMc = new File(rootDir, ".minecraft");
+            if (dotMc.isDirectory() && !dirs.contains(dotMc)) dirs.add(dotMc);
+        }
+        return dirs;
+    }
 
-        File rootDir = new File(gameHome);
-        writePackAt(new File(rootDir, "resourcepacks/" + PACK_NAME), skinFile);
-        enablePackInOptions(new File(rootDir, "options.txt"));
-
-        File dotMc = new File(rootDir, ".minecraft");
-        if (dotMc.isDirectory()) {
-            writePackAt(new File(dotMc, "resourcepacks/" + PACK_NAME), skinFile);
-            enablePackInOptions(new File(dotMc, "options.txt"));
+    private static void writeResourcePack(@NonNull File skinFile) throws Exception {
+        for (File gameDir : collectGameDirectories()) {
+            writePackAt(new File(gameDir, "resourcepacks/" + PACK_NAME), skinFile);
+            enablePackInOptions(new File(gameDir, "options.txt"));
         }
     }
 
@@ -413,7 +434,9 @@ public final class LocalSkinManager {
         String mcmeta = "{\n"
                 + "  \"pack\": {\n"
                 + "    \"pack_format\": 15,\n"
-                + "    \"supported_formats\": [1, 64],\n"
+                + "    \"supported_formats\": [1, 999],\n"
+                + "    \"min_format\": 1,\n"
+                + "    \"max_format\": 999,\n"
                 + "    \"description\": \"CrazeLauncher Local Offline Skin\"\n"
                 + "  }\n"
                 + "}\n";
@@ -421,40 +444,61 @@ public final class LocalSkinManager {
             fos.write(mcmeta.getBytes(StandardCharsets.UTF_8));
         }
 
-        String[] targets = {
-                "assets/minecraft/textures/entity/steve.png",
-                "assets/minecraft/textures/entity/alex.png",
-                "assets/minecraft/textures/entity/player/wide/steve.png",
-                "assets/minecraft/textures/entity/player/slim/alex.png"
-        };
-        for (String rel : targets) {
-            File out = new File(packDir, rel);
-            File parent = out.getParentFile();
-            if (parent != null && !parent.exists()) parent.mkdirs();
-            copyFile(skinFile, out);
+        // Legacy 1.8 - 1.19.2 paths
+        writeSkinTarget(packDir, "assets/minecraft/textures/entity/steve.png", skinFile);
+        writeSkinTarget(packDir, "assets/minecraft/textures/entity/alex.png", skinFile);
+
+        // Modern 1.19.3 - 26.x wide & slim default skin paths
+        for (String name : DEFAULT_SKIN_NAMES) {
+            writeSkinTarget(packDir, "assets/minecraft/textures/entity/player/wide/" + name + ".png", skinFile);
+            writeSkinTarget(packDir, "assets/minecraft/textures/entity/player/slim/" + name + ".png", skinFile);
         }
     }
 
+    private static void writeSkinTarget(@NonNull File packDir, @NonNull String rel, @NonNull File skinFile) throws Exception {
+        File out = new File(packDir, rel);
+        File parent = out.getParentFile();
+        if (parent != null && !parent.exists()) parent.mkdirs();
+        copyFile(skinFile, out);
+    }
+
     private static void enablePackInOptions(@NonNull File optionsFile) {
-        if (!optionsFile.isFile()) return;
         try {
+            if (!optionsFile.isFile()) {
+                File parent = optionsFile.getParentFile();
+                if (parent != null && !parent.exists()) parent.mkdirs();
+                String initial = "resourcePacks:[\"vanilla\",\"file/" + PACK_NAME + "\"]\n";
+                try (FileOutputStream fos = new FileOutputStream(optionsFile)) {
+                    fos.write(initial.getBytes(StandardCharsets.UTF_8));
+                }
+                return;
+            }
+
             StringBuilder sb = new StringBuilder();
+            boolean hasResourcePacksLine = false;
             boolean updated = false;
             try (BufferedReader br = new BufferedReader(new InputStreamReader(
                     new FileInputStream(optionsFile), StandardCharsets.UTF_8))) {
                 String line;
                 while ((line = br.readLine()) != null) {
-                    if (line.startsWith("resourcePacks:") && !line.contains("file/" + PACK_NAME)) {
-                        int closeIdx = line.lastIndexOf(']');
-                        if (closeIdx > 0) {
-                            String before = line.substring(0, closeIdx).trim();
-                            String sep = before.endsWith("[") ? "" : ",";
-                            line = before + sep + "\"file/" + PACK_NAME + "\"]";
-                            updated = true;
+                    if (line.startsWith("resourcePacks:")) {
+                        hasResourcePacksLine = true;
+                        if (!line.contains("file/" + PACK_NAME)) {
+                            int closeIdx = line.lastIndexOf(']');
+                            if (closeIdx > 0) {
+                                String before = line.substring(0, closeIdx).trim();
+                                String sep = before.endsWith("[") ? "" : ",";
+                                line = before + sep + "\"file/" + PACK_NAME + "\"]";
+                                updated = true;
+                            }
                         }
                     }
                     sb.append(line).append('\n');
                 }
+            }
+            if (!hasResourcePacksLine) {
+                sb.append("resourcePacks:[\"vanilla\",\"file/").append(PACK_NAME).append("\"]\n");
+                updated = true;
             }
             if (updated) {
                 try (FileOutputStream fos = new FileOutputStream(optionsFile)) {
@@ -470,10 +514,8 @@ public final class LocalSkinManager {
         File saved = getSavedSkinFile(context);
         if (saved.exists()) saved.delete();
 
-        String gameHome = Tools.DIR_GAME_HOME;
-        if (gameHome != null && !gameHome.isEmpty()) {
-            deleteDir(new File(gameHome, "resourcepacks/" + PACK_NAME));
-            deleteDir(new File(gameHome, ".minecraft/resourcepacks/" + PACK_NAME));
+        for (File gameDir : collectGameDirectories()) {
+            deleteDir(new File(gameDir, "resourcepacks/" + PACK_NAME));
         }
     }
 
