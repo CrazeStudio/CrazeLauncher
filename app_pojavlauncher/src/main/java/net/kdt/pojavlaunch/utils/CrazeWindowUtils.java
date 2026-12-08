@@ -23,6 +23,9 @@ public final class CrazeWindowUtils {
      * strip is rendered as a black bar next to the UI.
      */
     public static void fillCutout(@NonNull Activity activity, @ColorInt int color) {
+        if ("LauncherActivity".equals(activity.getClass().getSimpleName())) {
+            UpdateChecker.checkForUpdates(activity);
+        }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return;
         if (activity.isInMultiWindowMode()) return; // keep the default window-mode handling
 
