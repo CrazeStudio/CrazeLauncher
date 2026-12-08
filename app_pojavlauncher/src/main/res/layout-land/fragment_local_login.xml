@@ -1,17 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@color/background_app" android:fillViewport="true">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:paddingHorizontal="48dp" android:paddingVertical="8dp">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/auth_select_local"
-            android:textColor="@color/primary_text" android:textSize="17sp" android:textStyle="bold" />
-        <EditText android:id="@+id/login_edit_email" android:layout_width="match_parent" android:layout_height="46dp" android:layout_marginTop="8dp"
-            android:background="@drawable/bg_craze_input" android:hint="@string/login_online_username_hint" android:imeOptions="flagNoExtractUi|actionDone"
-            android:inputType="textPersonName" android:paddingHorizontal="14dp" android:singleLine="true"
-            android:textColor="@color/primary_text" android:textColorHint="@color/text_tertiary" />
-        <androidx.appcompat.widget.AppCompatButton android:id="@+id/login_button" android:layout_width="match_parent" android:layout_height="46dp"
-            android:layout_marginTop="8dp" android:background="@drawable/bg_craze_play_btn" android:text="@string/login_online_login_label"
-            android:textAllCaps="false" android:textColor="@color/craze_on_accent" android:textStyle="bold" />
-    </LinearLayout>
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_app"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="560dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_landscape_panel"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="20dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingEnd="8dp">
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_auth_local"
+                    app:tint="@color/craze_accent" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:text="@string/auth_select_local"
+                    android:textColor="@color/craze_text_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:text="@string/login_online_username_hint"
+                    android:textColor="@color/craze_text_muted"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="16dp"
+                android:background="@color/craze_border" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="3"
+                android:orientation="vertical">
+
+                <EditText
+                    android:id="@+id/login_edit_email"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:background="@drawable/bg_craze_input"
+                    android:hint="@string/login_online_username_hint"
+                    android:imeOptions="flagNoExtractUi|actionDone"
+                    android:inputType="textPersonName"
+                    android:paddingHorizontal="14dp"
+                    android:singleLine="true"
+                    android:textColor="@color/craze_text_primary"
+                    android:textColorHint="@color/craze_text_muted"
+                    android:textSize="14sp" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/login_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_craze_play_btn"
+                    android:text="@string/login_online_login_label"
+                    android:textAllCaps="false"
+                    android:textColor="@color/craze_on_accent"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
 </ScrollView>

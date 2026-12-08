@@ -1,21 +1,128 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.kdt.DefocusableScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@color/background_app" android:fillViewport="true">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:paddingHorizontal="12dp" android:paddingVertical="6dp">
-        <TextView android:id="@+id/card_create_instance_action" android:layout_width="match_parent" android:layout_height="44dp"
-            android:layout_marginBottom="8dp" android:background="@drawable/bg_craze_card_clickable" android:clickable="true" android:focusable="true"
-            android:gravity="center" android:text="@string/ch_create_instance" android:textColor="@color/craze_text_primary" android:textStyle="bold" />
-        <ProgressBar android:id="@+id/instance_list_progress" style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent" android:layout_height="2dp" android:indeterminate="true" android:visibility="gone" />
-        <TextView android:id="@+id/instance_list_status" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:textColor="@color/craze_text_muted" android:textSize="12sp" android:visibility="gone" />
-        <LinearLayout android:id="@+id/instances_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
-        <LinearLayout android:id="@+id/instances_empty" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:gravity="center_horizontal" android:orientation="vertical" android:padding="8dp" android:visibility="gone">
-            <ImageView android:id="@+id/instances_empty_block" android:layout_width="40dp" android:layout_height="40dp" android:contentDescription="@null" android:src="@drawable/ic_mc_grass_block" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ch_instances_empty_title" android:textColor="@color/craze_text_primary" />
-        </LinearLayout>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_app"
+    android:orientation="horizontal"
+    android:padding="10dp">
+
+    <!-- Left fixed sidebar: Instances summary & Create action -->
+    <LinearLayout
+        android:layout_width="224dp"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_landscape_panel"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_mc_grass_block" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/ch_instances_title"
+            android:textColor="@color/craze_text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/ch_instances_subtitle"
+            android:textColor="@color/craze_text_muted"
+            android:textSize="11.5sp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <ProgressBar
+            android:id="@+id/instance_list_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:layout_marginBottom="6dp"
+            android:indeterminate="true"
+            android:progressDrawable="@drawable/bg_craze_progressbar"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/instance_list_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:textColor="@color/craze_text_muted"
+            android:textSize="11.5sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/card_create_instance_action"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_craze_play_btn"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingHorizontal="12dp"
+            android:text="@string/ch_create_instance"
+            android:textColor="@color/craze_on_accent"
+            android:textSize="13sp"
+            android:textStyle="bold" />
     </LinearLayout>
-</com.kdt.DefocusableScrollView>
+
+    <!-- Right pane: Scrollable instance list -->
+    <com.kdt.DefocusableScrollView
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_landscape_panel"
+        android:fillViewport="true"
+        android:padding="10dp">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:id="@+id/instances_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <LinearLayout
+                android:id="@+id/instances_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/instances_empty_block"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_mc_grass_block" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:text="@string/ch_instances_empty_title"
+                    android:textColor="@color/craze_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </FrameLayout>
+    </com.kdt.DefocusableScrollView>
+</LinearLayout>
