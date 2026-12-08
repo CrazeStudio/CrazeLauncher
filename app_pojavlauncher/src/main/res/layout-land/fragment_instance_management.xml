@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.kdt.DefocusableScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/background_app" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingHorizontal="12dp" android:paddingVertical="6dp">
+        <TextView android:id="@+id/card_create_instance_action" android:layout_width="match_parent" android:layout_height="44dp"
+            android:layout_marginBottom="8dp" android:background="@drawable/bg_craze_card_clickable" android:clickable="true" android:focusable="true"
+            android:gravity="center" android:text="@string/ch_create_instance" android:textColor="@color/craze_text_primary" android:textStyle="bold" />
+        <ProgressBar android:id="@+id/instance_list_progress" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="2dp" android:indeterminate="true" android:visibility="gone" />
+        <TextView android:id="@+id/instance_list_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/craze_text_muted" android:textSize="12sp" android:visibility="gone" />
+        <LinearLayout android:id="@+id/instances_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        <LinearLayout android:id="@+id/instances_empty" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_horizontal" android:orientation="vertical" android:padding="8dp" android:visibility="gone">
+            <ImageView android:id="@+id/instances_empty_block" android:layout_width="40dp" android:layout_height="40dp" android:contentDescription="@null" android:src="@drawable/ic_mc_grass_block" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ch_instances_empty_title" android:textColor="@color/craze_text_primary" />
+        </LinearLayout>
+    </LinearLayout>
+</com.kdt.DefocusableScrollView>
