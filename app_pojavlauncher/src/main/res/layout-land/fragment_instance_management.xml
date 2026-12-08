@@ -24,7 +24,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="@string/ch_instances_title"
+            android:text="Instances"
             android:textColor="@color/craze_text_primary"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -33,7 +33,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="@string/ch_instances_subtitle"
+            android:text="Manage and switch your Minecraft profiles"
             android:textColor="@color/craze_text_muted"
             android:textSize="11.5sp" />
 
