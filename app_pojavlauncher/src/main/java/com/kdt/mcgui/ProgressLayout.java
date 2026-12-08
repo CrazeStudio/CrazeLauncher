@@ -5,11 +5,11 @@ import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -21,17 +21,21 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentActivity;
+import androidx.fragment.app.FragmentManager;
 
 import git.artdeell.mojo.R;
 
 import net.kdt.pojavlaunch.downloader.DownloadFileTask;
+import net.kdt.pojavlaunch.fragments.MainMenuFragment;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
 import net.kdt.pojavlaunch.progresskeeper.ProgressListener;
 import net.kdt.pojavlaunch.progresskeeper.TaskCountListener;
 
 import java.util.ArrayList;
 
-/** Download icon pinned beside the header, with a panel that lists every task. */
+/** Downloads panel, opened by an icon that lives inside the home screen header. */
 public class ProgressLayout extends FrameLayout implements TaskCountListener {
     public static final String UNPACK_RUNTIME = "unpack_runtime";
     public static final String DOWNLOAD_GAME = "download_minecraft";
@@ -46,7 +50,6 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
     private static final int ACCENT = 0xFF22C55E;
 
     private final ArrayList<Row> mRows = new ArrayList<>();
-    private final ViewTreeObserver.OnPreDrawListener mPositioner = () -> { positionButton(); return true; };
     private View mScrim;
     private ScrollView mPanel;
     private LinearLayout mList;
@@ -114,7 +117,7 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
         mPanel.addView(content);
         int width = Math.min(dp(320), getResources().getDisplayMetrics().widthPixels - dp(24));
         LayoutParams panelParams = new LayoutParams(width, -2, Gravity.TOP | Gravity.END);
-        panelParams.setMargins(dp(12), dp(56), dp(12), dp(12));
+        panelParams.setMargins(dp(12), dp(52), dp(12), dp(12));
         addView(mPanel, panelParams);
 
         mButton = text("", 11, primary());
@@ -128,52 +131,38 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
         mButton.setCompoundDrawables(icon, null, null, null);
         mButton.setContentDescription("Downloads");
         mButton.setOnClickListener(v -> setOpen(mPanel.getVisibility() != VISIBLE));
-        addView(mButton, new LayoutParams(-2, dp(40), Gravity.TOP | Gravity.START));
+
+        if (getContext() instanceof FragmentActivity) {
+            ((FragmentActivity) getContext()).getSupportFragmentManager().registerFragmentLifecycleCallbacks(
+                    new FragmentManager.FragmentLifecycleCallbacks() {
+                        @Override
+                        public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f,
+                                                          @NonNull View v, @Nullable Bundle state) {
+                            if (f instanceof MainMenuFragment) attachToHome((ViewGroup) v);
+                            setOpen(false);
+                        }
+                    }, false);
+        }
 
         setOpen(false);
     }
 
-    /** Finds a header title by its text, ignoring the small navigation labels. */
-    private TextView findTitle(View view, String wanted, int minSp) {
-        if (view instanceof TextView) {
-            TextView t = (TextView) view;
-            float min = minSp * getResources().getDisplayMetrics().scaledDensity - 1;
-            if (t.isShown() && t.getTextSize() >= min && wanted.contentEquals(t.getText())) return t;
-        } else if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                TextView found = findTitle(group.getChildAt(i), wanted, minSp);
-                if (found != null) return found;
-            }
+    /** Adds the icon as a real child of the header row, so it cannot overlap anything. */
+    private void attachToHome(ViewGroup home) {
+        View spinner = home.findViewById(R.id.account_spinner);
+        if (spinner == null) return;
+        if (mButton.getParent() != null) ((ViewGroup) mButton.getParent()).removeView(mButton);
+        ViewGroup row = (ViewGroup) spinner.getParent();
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, dp(40));
+        if (row.getChildAt(0) instanceof TextView) {
+            // Landscape: between the "Home" heading and the account picker.
+            row.addView(mButton, row.indexOfChild(spinner), params);
+        } else {
+            // Portrait: at the right end of the app name row.
+            ViewGroup header = (ViewGroup) home.getChildAt(0);
+            header.addView(new View(getContext()), new LinearLayout.LayoutParams(0, 1, 1));
+            header.addView(mButton, params);
         }
-        return null;
-    }
-
-    private void positionButton() {
-        View root = getRootView();
-        View settings = root.findViewById(R.id.setting_button);
-        View container = root.findViewById(R.id.container_fragment);
-        int[] own = new int[2];
-        int[] at = new int[2];
-        getLocationInWindow(own);
-        float x = getWidth() - mButton.getWidth() - dp(12);
-        float y = dp(8);
-        if (settings != null && settings.isShown()) {
-            settings.getLocationInWindow(at);
-            x = at[0] - own[0] - mButton.getWidth() - dp(4);
-            y = at[1] - own[1] + (settings.getHeight() - mButton.getHeight()) / 2f;
-        } else if (container != null) {
-            TextView title = findTitle(container, getContext().getString(R.string.ch_nav_home), 18);
-            if (title == null) title = findTitle(container, getContext().getString(R.string.ch_app_name_caps), 14);
-            if (title != null) {
-                title.getLocationInWindow(at);
-                x = at[0] - own[0] + title.getPaint().measureText(title.getText().toString()) + dp(4);
-                y = at[1] - own[1] + (title.getHeight() - mButton.getHeight()) / 2f;
-            }
-        }
-        y = Math.max(0, y);
-        if (mButton.getX() != x) mButton.setX(x);
-        if (mButton.getY() != y) mButton.setY(y);
     }
 
     private void setOpen(boolean open) {
@@ -199,13 +188,6 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
             }
         }
         setVisibility(VISIBLE);
-        getViewTreeObserver().addOnPreDrawListener(mPositioner);
-    }
-
-    @Override
-    protected void onDetachedFromWindow() {
-        getViewTreeObserver().removeOnPreDrawListener(mPositioner);
-        super.onDetachedFromWindow();
     }
 
     private void clearFinished() {
