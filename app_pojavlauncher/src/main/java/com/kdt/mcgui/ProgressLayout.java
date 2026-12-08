@@ -3,14 +3,14 @@ package com.kdt.mcgui;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.util.AttributeSet;
 import android.view.Gravity;
-import android.view.MotionEvent;
 import android.view.View;
-import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
@@ -36,7 +36,7 @@ import net.kdt.pojavlaunch.progresskeeper.TaskCountListener;
 
 import java.util.ArrayList;
 
-/** Floating download button with a panel that lists every task. */
+/** Download icon pinned beside the header, with a panel that lists every task. */
 public class ProgressLayout extends FrameLayout implements TaskCountListener {
     public static final String UNPACK_RUNTIME = "unpack_runtime";
     public static final String DOWNLOAD_GAME = "download_minecraft";
@@ -51,6 +51,7 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
     private static final int ACCENT = 0xFF22C55E;
 
     private final ArrayList<Row> mRows = new ArrayList<>();
+    private final ViewTreeObserver.OnPreDrawListener mPositioner = () -> { positionButton(); return true; };
     private View mScrim;
     private ScrollView mPanel;
     private LinearLayout mList;
@@ -81,7 +82,7 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
 
     private void init() {
         int surface = ContextCompat.getColor(getContext(), R.color.background_app);
-        int primary = ContextCompat.getColor(getContext(), R.color.primary_text);
+        int primary = ContextCompat.getColor(getContext(), R.color.craze_text_primary);
 
         mScrim = new View(getContext());
         mScrim.setBackgroundColor(0x66000000);
@@ -132,26 +133,73 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
         mPanel.setElevation(dp(12));
         mPanel.addView(content);
         int width = Math.min(dp(340), getResources().getDisplayMetrics().widthPixels - dp(24));
-        LayoutParams panelParams = new LayoutParams(width, -2, Gravity.BOTTOM | Gravity.END);
-        panelParams.setMargins(dp(12), dp(12), dp(12), dp(72));
+        LayoutParams panelParams = new LayoutParams(width, -2, Gravity.TOP | Gravity.END);
+        panelParams.setMargins(dp(12), dp(56), dp(12), dp(12));
         addView(mPanel, panelParams);
 
-        mButton = text("↓", 20, 0xFFFFFFFF);
+        mButton = text("", 11, primary);
         mButton.setTypeface(Typeface.DEFAULT_BOLD);
         mButton.setGravity(Gravity.CENTER);
-        mButton.setBackground(shape(ACCENT, 26));
-        mButton.setElevation(dp(14));
+        mButton.setPadding(dp(8), 0, dp(8), 0);
+        mButton.setMinWidth(dp(40));
+        Drawable icon = ContextCompat.getDrawable(getContext(), R.drawable.ic_craze_download).mutate();
+        icon.setTint(primary);
+        icon.setBounds(0, 0, dp(22), dp(22));
+        mButton.setCompoundDrawables(icon, null, null, null);
         mButton.setContentDescription("Downloads");
         mButton.setOnClickListener(v -> setOpen(mPanel.getVisibility() != VISIBLE));
-        LayoutParams buttonParams = new LayoutParams(dp(52), dp(52), Gravity.BOTTOM | Gravity.END);
-        buttonParams.setMargins(0, 0, dp(12), dp(12));
-        addView(mButton, buttonParams);
+        addView(mButton, new LayoutParams(-2, dp(40), Gravity.TOP | Gravity.START));
 
         setOpen(false);
     }
 
+    /** Finds a header title by its text, ignoring the small navigation labels. */
+    private TextView findTitle(View view, String wanted, int minSp) {
+        if (view instanceof TextView) {
+            TextView t = (TextView) view;
+            float min = minSp * getResources().getDisplayMetrics().scaledDensity - 1;
+            if (t.isShown() && t.getTextSize() >= min && wanted.contentEquals(t.getText())) return t;
+        } else if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                TextView found = findTitle(group.getChildAt(i), wanted, minSp);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private void positionButton() {
+        View root = getRootView();
+        View settings = root.findViewById(R.id.setting_button);
+        View container = root.findViewById(R.id.container_fragment);
+        int[] own = new int[2];
+        int[] at = new int[2];
+        getLocationInWindow(own);
+        float x = getWidth() - mButton.getWidth() - dp(12);
+        float y = dp(8);
+        if (settings != null && settings.isShown()) {
+            // Sub-screens: sit in the top bar, left of the home button.
+            settings.getLocationInWindow(at);
+            x = at[0] - own[0] - mButton.getWidth() - dp(4);
+            y = at[1] - own[1] + (settings.getHeight() - mButton.getHeight()) / 2f;
+        } else if (container != null) {
+            // Home: beside the "Home" heading (landscape) or the app name (portrait).
+            TextView title = findTitle(container, getContext().getString(R.string.ch_nav_home), 18);
+            if (title == null) title = findTitle(container, getContext().getString(R.string.ch_app_name_caps), 14);
+            if (title != null) {
+                title.getLocationInWindow(at);
+                x = at[0] - own[0] + title.getPaint().measureText(title.getText().toString()) + dp(4);
+                y = at[1] - own[1] + (title.getHeight() - mButton.getHeight()) / 2f;
+            }
+        }
+        y = Math.max(0, y);
+        if (mButton.getX() != x) mButton.setX(x);
+        if (mButton.getY() != y) mButton.setY(y);
+    }
+
     private void addChip(LinearLayout parent, String label, String type) {
-        TextView chip = text(label, 12, ContextCompat.getColor(getContext(), R.color.primary_text));
+        TextView chip = text(label, 12, ContextCompat.getColor(getContext(), R.color.craze_text_primary));
         chip.setBackground(shape(0x2222C55E, 14));
         chip.setPadding(dp(12), dp(8), dp(12), dp(8));
         chip.setOnClickListener(v -> open(type));
@@ -178,11 +226,6 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
     private void setOpen(boolean open) {
         mScrim.setVisibility(open ? VISIBLE : GONE);
         mPanel.setVisibility(open ? VISIBLE : GONE);
-        if (open) {
-            mPanel.setAlpha(0f);
-            mPanel.setTranslationY(dp(24));
-            mPanel.animate().alpha(1f).translationY(0).setDuration(180).start();
-        }
     }
 
     @Override
@@ -203,25 +246,13 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
             }
         }
         setVisibility(VISIBLE);
+        getViewTreeObserver().addOnPreDrawListener(mPositioner);
+    }
 
-        // The button can be dragged up or down so it never hides content.
-        final float[] start = new float[2];
-        final boolean[] dragged = new boolean[1];
-        final int slop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
-        mButton.setOnTouchListener((v, e) -> {
-            if (e.getAction() == MotionEvent.ACTION_DOWN) {
-                start[0] = e.getRawY();
-                start[1] = v.getTranslationY();
-                dragged[0] = false;
-            } else if (e.getAction() == MotionEvent.ACTION_MOVE) {
-                float dy = e.getRawY() - start[0];
-                if (Math.abs(dy) > slop) dragged[0] = true;
-                if (dragged[0]) v.setTranslationY(Math.max(-v.getTop(), Math.min(0, start[1] + dy)));
-            } else if (e.getAction() == MotionEvent.ACTION_UP && !dragged[0]) {
-                v.performClick();
-            }
-            return true;
-        });
+    @Override
+    protected void onDetachedFromWindow() {
+        getViewTreeObserver().removeOnPreDrawListener(mPositioner);
+        super.onDetachedFromWindow();
     }
 
     private void clearFinished() {
@@ -257,7 +288,7 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
 
     @Override
     public boolean onUpdateTaskCount(int count) {
-        post(() -> { if (count == 0) mButton.setText("↓"); });
+        post(() -> { if (count == 0) mButton.setText(""); });
         return false;
     }
 
@@ -283,7 +314,7 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
 
         Row(String key) {
             this.key = key;
-            int primary = ContextCompat.getColor(getContext(), R.color.primary_text);
+            int primary = ContextCompat.getColor(getContext(), R.color.craze_text_primary);
             view = new LinearLayout(getContext());
             view.setOrientation(LinearLayout.VERTICAL);
             view.setBackground(shape(0x1822C55E, 12));
@@ -326,7 +357,6 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
                     bar.setProgress(progress);
                     title.setText(nameOf(key) + "  •  " + progress + "%");
                     mButton.setText(progress + "%");
-                    mButton.setTextSize(13);
                 }
                 detail.setText(message);
             });
@@ -336,8 +366,7 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
         public void onProgressEnded() {
             post(() -> {
                 active = false;
-                mButton.setText("↓");
-                mButton.setTextSize(20);
+                mButton.setText("");
                 if (key.equals(AUTHENTICATE) || key.equals(DOWNLOAD_VERSION_LIST)) {
                     mList.removeView(view);
                 } else {
