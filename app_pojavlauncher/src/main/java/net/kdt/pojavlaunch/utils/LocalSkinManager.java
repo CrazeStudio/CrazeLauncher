@@ -4,7 +4,9 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.Rect;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
@@ -14,6 +16,7 @@ import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -45,8 +48,9 @@ import git.artdeell.mojo.R;
 /**
  * Privacy-safe, on-device skin manager for offline/local accounts.
  * Stores the user's chosen 64x64 or 64x32 PNG skin privately on the phone,
- * renders a crisp head preview, and generates a local CrazeLocalSkin resource
- * pack so the skin appears in-game without sending any data off the device.
+ * renders crisp pixel-art head & full-body previews, and generates a local
+ * CrazeLocalSkin resource pack so the skin appears in-game without sending
+ * any data off the device.
  */
 public final class LocalSkinManager {
     private static final String TAG = "LocalSkinManager";
@@ -93,12 +97,9 @@ public final class LocalSkinManager {
         ImageButton btn = new ImageButton(activity);
         btn.setId(R.id.local_skin_button);
         btn.setBackgroundResource(R.drawable.bg_craze_edit_btn);
-        btn.setImageResource(R.drawable.ic_craze_palette);
-        btn.setColorFilter(ContextCompat.getColor(activity, R.color.craze_accent));
         btn.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        int pad = dp(activity, 8);
-        btn.setPadding(pad, pad, pad, pad);
         btn.setContentDescription("Local Skin");
+        updateHomeButtonIcon(activity, btn);
         btn.setOnClickListener(v -> showSkinDialog(activity));
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
@@ -106,68 +107,230 @@ public final class LocalSkinManager {
         row.addView(btn, lp);
     }
 
+    private static void updateHomeButtonIcon(@NonNull Context context, @NonNull ImageButton btn) {
+        File skin = getSavedSkinFile(context);
+        if (skin.isFile()) {
+            Bitmap head = renderHeadPreview(skin, dp(context, 22));
+            if (head != null) {
+                btn.clearColorFilter();
+                int pad = dp(context, 7);
+                btn.setPadding(pad, pad, pad, pad);
+                btn.setImageBitmap(head);
+                return;
+            }
+        }
+        int pad = dp(context, 8);
+        btn.setPadding(pad, pad, pad, pad);
+        btn.setImageResource(R.drawable.ic_craze_palette);
+        btn.setColorFilter(ContextCompat.getColor(context, R.color.craze_accent));
+    }
+
     public static void showSkinDialog(@NonNull FragmentActivity activity) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
 
+        ScrollView scroll = new ScrollView(activity);
+        scroll.setFillViewport(true);
+
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setGravity(Gravity.CENTER_HORIZONTAL);
-        int pad = dp(activity, 18);
-        root.setPadding(pad, dp(activity, 12), pad, dp(activity, 8));
+        root.setBackgroundResource(R.drawable.bg_landscape_panel);
+        int outerPad = dp(activity, 16);
+        root.setPadding(outerPad, dp(activity, 14), outerPad, outerPad);
+        scroll.addView(root);
 
-        ImageView preview = new ImageView(activity);
-        int previewSize = dp(activity, 72);
-        LinearLayout.LayoutParams previewLp = new LinearLayout.LayoutParams(previewSize, previewSize);
-        preview.setLayoutParams(previewLp);
-        preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        root.addView(preview);
+        // Header row: Head badge + Title/Status + Close button
+        LinearLayout header = new LinearLayout(activity);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        root.addView(header);
 
-        TextView status = new TextView(activity);
-        status.setGravity(Gravity.CENTER);
-        status.setTextSize(13f);
-        status.setTextColor(ContextCompat.getColor(activity, R.color.craze_text_secondary));
-        LinearLayout.LayoutParams statusLp = new LinearLayout.LayoutParams(
+        ImageView headBadge = new ImageView(activity);
+        headBadge.setBackgroundResource(R.drawable.bg_craze_card_dark);
+        int badgePad = dp(activity, 6);
+        headBadge.setPadding(badgePad, badgePad, badgePad, badgePad);
+        headBadge.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        header.addView(headBadge, new LinearLayout.LayoutParams(dp(activity, 40), dp(activity, 40)));
+
+        LinearLayout titleCol = new LinearLayout(activity);
+        titleCol.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams titleColLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        titleColLp.setMarginStart(dp(activity, 10));
+        header.addView(titleCol, titleColLp);
+
+        TextView titleView = new TextView(activity);
+        titleView.setText("Offline / Local Skin");
+        titleView.setTextSize(16f);
+        titleView.setTypeface(null, Typeface.BOLD);
+        titleView.setTextColor(ContextCompat.getColor(activity, R.color.craze_text_primary));
+        titleCol.addView(titleView);
+
+        TextView statusBadge = new TextView(activity);
+        statusBadge.setTextSize(11.5f);
+        statusBadge.setTypeface(null, Typeface.BOLD);
+        titleCol.addView(statusBadge);
+
+        TextView closeBtn = new TextView(activity);
+        closeBtn.setText("Close");
+        closeBtn.setTextSize(12f);
+        closeBtn.setTypeface(null, Typeface.BOLD);
+        closeBtn.setTextColor(ContextCompat.getColor(activity, R.color.craze_text_secondary));
+        closeBtn.setBackgroundResource(R.drawable.bg_craze_chip_unselected);
+        closeBtn.setPadding(dp(activity, 10), dp(activity, 6), dp(activity, 10), dp(activity, 6));
+        header.addView(closeBtn);
+
+        View divider = new View(activity);
+        divider.setBackgroundColor(ContextCompat.getColor(activity, R.color.craze_border));
+        LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 1));
+        divLp.topMargin = dp(activity, 12);
+        divLp.bottomMargin = dp(activity, 12);
+        root.addView(divider, divLp);
+
+        // Two-column landscape-friendly body
+        LinearLayout body = new LinearLayout(activity);
+        body.setOrientation(LinearLayout.HORIZONTAL);
+        body.setGravity(Gravity.CENTER_VERTICAL);
+        root.addView(body);
+
+        // Left: Full 2D character preview card
+        LinearLayout previewCard = new LinearLayout(activity);
+        previewCard.setOrientation(LinearLayout.VERTICAL);
+        previewCard.setGravity(Gravity.CENTER);
+        previewCard.setBackgroundResource(R.drawable.bg_craze_card_dark);
+        previewCard.setPadding(dp(activity, 14), dp(activity, 12), dp(activity, 14), dp(activity, 10));
+        body.addView(previewCard, new LinearLayout.LayoutParams(dp(activity, 132), ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        ImageView bodyPreview = new ImageView(activity);
+        bodyPreview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        int previewW = dp(activity, 64);
+        int previewH = dp(activity, 128);
+        previewCard.addView(bodyPreview, new LinearLayout.LayoutParams(previewW, previewH));
+
+        TextView dimLabel = new TextView(activity);
+        dimLabel.setTextSize(10.5f);
+        dimLabel.setGravity(Gravity.CENTER);
+        dimLabel.setTextColor(ContextCompat.getColor(activity, R.color.craze_text_muted));
+        LinearLayout.LayoutParams dimLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        dimLp.topMargin = dp(activity, 8);
+        previewCard.addView(dimLabel, dimLp);
+
+        // Right: Info & actions
+        LinearLayout rightCol = new LinearLayout(activity);
+        rightCol.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams rightLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        rightLp.setMarginStart(dp(activity, 14));
+        body.addView(rightCol, rightLp);
+
+        LinearLayout infoBox = new LinearLayout(activity);
+        infoBox.setOrientation(LinearLayout.VERTICAL);
+        infoBox.setBackgroundResource(R.drawable.bg_craze_card);
+        infoBox.setPadding(dp(activity, 12), dp(activity, 10), dp(activity, 12), dp(activity, 10));
+        rightCol.addView(infoBox);
+
+        TextView infoTitle = new TextView(activity);
+        infoTitle.setText("Private & On-Device");
+        infoTitle.setTextSize(13f);
+        infoTitle.setTypeface(null, Typeface.BOLD);
+        infoTitle.setTextColor(ContextCompat.getColor(activity, R.color.craze_text_primary));
+        infoBox.addView(infoTitle);
+
+        TextView infoDesc = new TextView(activity);
+        infoDesc.setText("Supports 64x64 and 64x32 PNG skins. Saved locally and applied in-game via the CrazeLocalSkin resource pack.");
+        infoDesc.setTextSize(11.5f);
+        infoDesc.setTextColor(ContextCompat.getColor(activity, R.color.craze_text_muted));
+        LinearLayout.LayoutParams infoDescLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        statusLp.topMargin = dp(activity, 12);
-        root.addView(status, statusLp);
+        infoDescLp.topMargin = dp(activity, 4);
+        infoBox.addView(infoDesc, infoDescLp);
 
-        TextView note = new TextView(activity);
-        note.setGravity(Gravity.CENTER);
-        note.setTextSize(11.5f);
-        note.setTextColor(ContextCompat.getColor(activity, R.color.craze_text_muted));
-        note.setText("Stored privately on your phone. Applied locally in-game via the CrazeLocalSkin resource pack.");
-        LinearLayout.LayoutParams noteLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        noteLp.topMargin = dp(activity, 6);
-        root.addView(note, noteLp);
+        TextView chooseBtn = new TextView(activity);
+        chooseBtn.setGravity(Gravity.CENTER);
+        chooseBtn.setTextSize(13f);
+        chooseBtn.setTypeface(null, Typeface.BOLD);
+        chooseBtn.setTextColor(ContextCompat.getColor(activity, R.color.craze_on_accent));
+        chooseBtn.setBackgroundResource(R.drawable.bg_craze_play_btn);
+        chooseBtn.setClickable(true);
+        chooseBtn.setFocusable(true);
+        LinearLayout.LayoutParams chooseLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 42));
+        chooseLp.topMargin = dp(activity, 10);
+        rightCol.addView(chooseBtn, chooseLp);
+
+        TextView clearBtn = new TextView(activity);
+        clearBtn.setText("Clear Custom Skin");
+        clearBtn.setGravity(Gravity.CENTER);
+        clearBtn.setTextSize(12.5f);
+        clearBtn.setTypeface(null, Typeface.BOLD);
+        clearBtn.setBackgroundResource(R.drawable.bg_craze_edit_btn);
+        clearBtn.setClickable(true);
+        clearBtn.setFocusable(true);
+        LinearLayout.LayoutParams clearLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 38));
+        clearLp.topMargin = dp(activity, 8);
+        rightCol.addView(clearBtn, clearLp);
 
         Runnable refreshUi = () -> {
             File skin = getSavedSkinFile(activity);
             if (skin.isFile()) {
-                Bitmap head = renderHeadPreview(skin, previewSize);
+                Bitmap head = renderHeadPreview(skin, dp(activity, 28));
                 if (head != null) {
-                    preview.setImageBitmap(head);
+                    headBadge.setImageBitmap(head);
                 } else {
-                    preview.setImageResource(R.drawable.ic_auth_local);
+                    headBadge.setImageResource(R.drawable.ic_auth_local);
                 }
-                status.setText("Custom local skin active");
+
+                BitmapFactory.Options opts = new BitmapFactory.Options();
+                opts.inJustDecodeBounds = true;
+                BitmapFactory.decodeFile(skin.getAbsolutePath(), opts);
+                dimLabel.setText(opts.outWidth + " x " + opts.outHeight + " px");
+
+                Bitmap bodyBmp = renderBodyPreview(skin, previewW, previewH);
+                if (bodyBmp != null) {
+                    bodyPreview.setImageBitmap(bodyBmp);
+                } else {
+                    bodyPreview.setImageResource(R.drawable.ic_auth_local);
+                }
+
+                statusBadge.setText("Custom skin active");
+                statusBadge.setTextColor(ContextCompat.getColor(activity, R.color.accent_green));
+                chooseBtn.setText("Change Skin (.png)");
+                clearBtn.setEnabled(true);
+                clearBtn.setAlpha(1f);
+                clearBtn.setTextColor(ContextCompat.getColor(activity, R.color.craze_danger));
             } else {
-                preview.setImageResource(R.drawable.ic_auth_local);
-                status.setText("No custom skin set (using default Steve/Alex)");
+                headBadge.setImageResource(R.drawable.ic_auth_local);
+                bodyPreview.setImageResource(R.drawable.ic_auth_local);
+                dimLabel.setText("Default Skin");
+                statusBadge.setText("Default Steve / Alex");
+                statusBadge.setTextColor(ContextCompat.getColor(activity, R.color.craze_text_muted));
+                chooseBtn.setText("Choose Skin (.png)");
+                clearBtn.setEnabled(false);
+                clearBtn.setAlpha(0.45f);
+                clearBtn.setTextColor(ContextCompat.getColor(activity, R.color.craze_text_muted));
+            }
+
+            View homeBtn = activity.findViewById(R.id.local_skin_button);
+            if (homeBtn instanceof ImageButton) {
+                updateHomeButtonIcon(activity, (ImageButton) homeBtn);
             }
         };
         refreshUi.run();
 
         AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle("Offline / Local Skin")
-                .setView(root)
-                .setPositiveButton("Choose PNG", (d, w) -> launchSkinPicker(activity, refreshUi))
-                .setNegativeButton("Clear Skin", (d, w) -> {
-                    clearLocalSkin(activity);
-                    Toast.makeText(activity, "Local skin cleared", Toast.LENGTH_SHORT).show();
-                })
-                .setNeutralButton("Close", null)
+                .setView(scroll)
                 .create();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        closeBtn.setOnClickListener(v -> dialog.dismiss());
+        chooseBtn.setOnClickListener(v -> launchSkinPicker(activity, refreshUi));
+        clearBtn.setOnClickListener(v -> {
+            clearLocalSkin(activity);
+            refreshUi.run();
+            Toast.makeText(activity, "Local skin cleared", Toast.LENGTH_SHORT).show();
+        });
+
         dialog.show();
     }
 
@@ -321,12 +484,57 @@ public final class LocalSkinManager {
         try {
             Bitmap out = Bitmap.createBitmap(targetPx, targetPx, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(out);
+            Paint paint = new Paint();
+            paint.setFilterBitmap(false);
+            paint.setAntiAlias(false);
             Rect dst = new Rect(0, 0, targetPx, targetPx);
-            canvas.drawBitmap(raw, new Rect(8, 8, 16, 16), dst, null);
+            canvas.drawBitmap(raw, new Rect(8, 8, 16, 16), dst, paint);
             if (raw.getWidth() >= 48 && raw.getHeight() >= 16) {
-                canvas.drawBitmap(raw, new Rect(40, 8, 48, 16), dst, null);
+                canvas.drawBitmap(raw, new Rect(40, 8, 48, 16), dst, paint);
             }
             return out;
+        } finally {
+            raw.recycle();
+        }
+    }
+
+    @Nullable
+    private static Bitmap renderBodyPreview(@NonNull File skinFile, int targetW, int targetH) {
+        Bitmap raw = BitmapFactory.decodeFile(skinFile.getAbsolutePath());
+        if (raw == null) return null;
+        try {
+            Bitmap small = Bitmap.createBitmap(16, 32, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(small);
+            Paint p = new Paint();
+            p.setFilterBitmap(false);
+            p.setAntiAlias(false);
+
+            // Base layers: Head, Torso, Right Arm, Right Leg
+            c.drawBitmap(raw, new Rect(8, 8, 16, 16), new Rect(4, 0, 12, 8), p);
+            c.drawBitmap(raw, new Rect(20, 20, 28, 32), new Rect(4, 8, 12, 20), p);
+            c.drawBitmap(raw, new Rect(44, 20, 48, 32), new Rect(0, 8, 4, 20), p);
+            c.drawBitmap(raw, new Rect(4, 20, 8, 32), new Rect(4, 20, 8, 32), p);
+
+            if (raw.getHeight() >= 64) {
+                // Modern 64x64 left limbs + overlays
+                c.drawBitmap(raw, new Rect(36, 52, 40, 64), new Rect(12, 8, 16, 20), p);
+                c.drawBitmap(raw, new Rect(20, 52, 24, 64), new Rect(8, 20, 12, 32), p);
+                c.drawBitmap(raw, new Rect(40, 8, 48, 16), new Rect(4, 0, 12, 8), p);
+                c.drawBitmap(raw, new Rect(20, 36, 28, 48), new Rect(4, 8, 12, 20), p);
+                c.drawBitmap(raw, new Rect(44, 36, 48, 48), new Rect(0, 8, 4, 20), p);
+                c.drawBitmap(raw, new Rect(52, 52, 56, 64), new Rect(12, 8, 16, 20), p);
+                c.drawBitmap(raw, new Rect(4, 36, 8, 48), new Rect(4, 20, 8, 32), p);
+                c.drawBitmap(raw, new Rect(4, 52, 8, 64), new Rect(8, 20, 12, 32), p);
+            } else {
+                // Legacy 64x32: mirror right limbs & draw hat
+                c.drawBitmap(raw, new Rect(44, 20, 48, 32), new Rect(12, 8, 16, 20), p);
+                c.drawBitmap(raw, new Rect(4, 20, 8, 32), new Rect(8, 20, 12, 32), p);
+                c.drawBitmap(raw, new Rect(40, 8, 48, 16), new Rect(4, 0, 12, 8), p);
+            }
+
+            Bitmap scaled = Bitmap.createScaledBitmap(small, targetW, targetH, false);
+            small.recycle();
+            return scaled;
         } finally {
             raw.recycle();
         }
