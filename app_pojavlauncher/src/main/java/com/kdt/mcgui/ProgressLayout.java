@@ -5,14 +5,12 @@ import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Bundle;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
-import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -23,13 +21,10 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
-import androidx.fragment.app.FragmentActivity;
 
 import git.artdeell.mojo.R;
 
-import net.kdt.pojavlaunch.Tools;
-import net.kdt.pojavlaunch.fragments.ProfileTypeSelectFragment;
-import net.kdt.pojavlaunch.fragments.SearchModFragment;
+import net.kdt.pojavlaunch.downloader.DownloadFileTask;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
 import net.kdt.pojavlaunch.progresskeeper.ProgressListener;
 import net.kdt.pojavlaunch.progresskeeper.TaskCountListener;
@@ -65,11 +60,8 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
-    private GradientDrawable shape(int color, int radius) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
-        d.setCornerRadius(dp(radius));
-        return d;
+    private int primary() {
+        return ContextCompat.getColor(getContext(), R.color.craze_text_primary);
     }
 
     private TextView text(String value, int size, int color) {
@@ -81,9 +73,6 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
     }
 
     private void init() {
-        int surface = ContextCompat.getColor(getContext(), R.color.background_app);
-        int primary = ContextCompat.getColor(getContext(), R.color.craze_text_primary);
-
         mScrim = new View(getContext());
         mScrim.setBackgroundColor(0x66000000);
         mScrim.setOnClickListener(v -> setOpen(false));
@@ -91,14 +80,15 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
 
         LinearLayout content = new LinearLayout(getContext());
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(16), dp(16), dp(16), dp(16));
+        content.setPadding(dp(20), dp(12), dp(20), dp(16));
 
         LinearLayout header = new LinearLayout(getContext());
-        TextView title = text("Downloads", 18, primary);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = text("Downloads", 17, primary());
         title.setTypeface(Typeface.DEFAULT_BOLD);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView clear = text("Clear finished", 12, ACCENT);
-        clear.setPadding(dp(8), dp(6), 0, dp(6));
+        TextView clear = text("Clear", 13, ACCENT);
+        clear.setPadding(dp(12), dp(8), 0, dp(8));
         clear.setOnClickListener(v -> clearFinished());
         header.addView(clear);
         content.addView(header);
@@ -107,43 +97,33 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
         mList.setOrientation(LinearLayout.VERTICAL);
         content.addView(mList);
 
-        mEmpty = text("Nothing downloading right now", 13, primary);
-        mEmpty.setAlpha(0.6f);
+        mEmpty = text("No downloads", 13, primary());
+        mEmpty.setAlpha(0.5f);
         mEmpty.setGravity(Gravity.CENTER);
-        mEmpty.setPadding(0, dp(20), 0, dp(20));
+        mEmpty.setPadding(0, dp(24), 0, dp(20));
         content.addView(mEmpty);
 
-        LinearLayout chips = new LinearLayout(getContext());
-        addChip(chips, "+ Version", null);
-        addChip(chips, "Mods", "mod");
-        addChip(chips, "Modpacks", "modpack");
-        addChip(chips, "Resource packs", "resourcepack");
-        addChip(chips, "Shaders", "shader");
-        HorizontalScrollView chipScroll = new HorizontalScrollView(getContext());
-        chipScroll.setHorizontalScrollBarEnabled(false);
-        chipScroll.setPadding(0, dp(12), 0, 0);
-        chipScroll.addView(chips);
-        content.addView(chipScroll);
-
         mPanel = new ScrollView(getContext());
-        GradientDrawable card = shape(surface, 20);
-        card.setStroke(dp(1), 0x5522C55E);
+        GradientDrawable card = new GradientDrawable();
+        card.setColor(ContextCompat.getColor(getContext(), R.color.background_app));
+        card.setCornerRadius(dp(18));
+        card.setStroke(dp(1), ContextCompat.getColor(getContext(), R.color.craze_border));
         mPanel.setBackground(card);
         mPanel.setClickable(true);
-        mPanel.setElevation(dp(12));
+        mPanel.setElevation(dp(10));
         mPanel.addView(content);
-        int width = Math.min(dp(340), getResources().getDisplayMetrics().widthPixels - dp(24));
+        int width = Math.min(dp(320), getResources().getDisplayMetrics().widthPixels - dp(24));
         LayoutParams panelParams = new LayoutParams(width, -2, Gravity.TOP | Gravity.END);
         panelParams.setMargins(dp(12), dp(56), dp(12), dp(12));
         addView(mPanel, panelParams);
 
-        mButton = text("", 11, primary);
+        mButton = text("", 11, primary());
         mButton.setTypeface(Typeface.DEFAULT_BOLD);
         mButton.setGravity(Gravity.CENTER);
         mButton.setPadding(dp(8), 0, dp(8), 0);
         mButton.setMinWidth(dp(40));
         Drawable icon = ContextCompat.getDrawable(getContext(), R.drawable.ic_craze_download).mutate();
-        icon.setTint(primary);
+        icon.setTint(primary());
         icon.setBounds(0, 0, dp(22), dp(22));
         mButton.setCompoundDrawables(icon, null, null, null);
         mButton.setContentDescription("Downloads");
@@ -179,12 +159,10 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
         float x = getWidth() - mButton.getWidth() - dp(12);
         float y = dp(8);
         if (settings != null && settings.isShown()) {
-            // Sub-screens: sit in the top bar, left of the home button.
             settings.getLocationInWindow(at);
             x = at[0] - own[0] - mButton.getWidth() - dp(4);
             y = at[1] - own[1] + (settings.getHeight() - mButton.getHeight()) / 2f;
         } else if (container != null) {
-            // Home: beside the "Home" heading (landscape) or the app name (portrait).
             TextView title = findTitle(container, getContext().getString(R.string.ch_nav_home), 18);
             if (title == null) title = findTitle(container, getContext().getString(R.string.ch_app_name_caps), 14);
             if (title != null) {
@@ -196,31 +174,6 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
         y = Math.max(0, y);
         if (mButton.getX() != x) mButton.setX(x);
         if (mButton.getY() != y) mButton.setY(y);
-    }
-
-    private void addChip(LinearLayout parent, String label, String type) {
-        TextView chip = text(label, 12, ContextCompat.getColor(getContext(), R.color.craze_text_primary));
-        chip.setBackground(shape(0x2222C55E, 14));
-        chip.setPadding(dp(12), dp(8), dp(12), dp(8));
-        chip.setOnClickListener(v -> open(type));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
-        p.setMarginEnd(dp(8));
-        parent.addView(chip, p);
-    }
-
-    private void open(String type) {
-        if (!(getContext() instanceof FragmentActivity)) return;
-        FragmentActivity activity = (FragmentActivity) getContext();
-        if (activity.getSupportFragmentManager().isStateSaved()) return;
-        setOpen(false);
-        if (type == null) {
-            Tools.swapFragment(activity, ProfileTypeSelectFragment.class, ProfileTypeSelectFragment.TAG, null);
-            return;
-        }
-        Bundle args = new Bundle();
-        args.putString(SearchModFragment.ARG_PROJECT_TYPE, type);
-        args.putBoolean(SearchModFragment.ARG_IS_MODPACK, "modpack".equals(type));
-        Tools.swapFragment(activity, SearchModFragment.class, SearchModFragment.TAG, args);
     }
 
     private void setOpen(boolean open) {
@@ -288,7 +241,12 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
 
     @Override
     public boolean onUpdateTaskCount(int count) {
-        post(() -> { if (count == 0) mButton.setText(""); });
+        post(() -> {
+            if (count == 0) {
+                mButton.setText("");
+                DownloadFileTask.sPaused = false;
+            }
+        });
         return false;
     }
 
@@ -308,27 +266,39 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
     private class Row implements ProgressListener {
         final String key;
         final LinearLayout view;
-        final TextView title, detail;
+        final TextView title, detail, pause;
         final ProgressBar bar;
         boolean active;
 
         Row(String key) {
             this.key = key;
-            int primary = ContextCompat.getColor(getContext(), R.color.craze_text_primary);
             view = new LinearLayout(getContext());
             view.setOrientation(LinearLayout.VERTICAL);
-            view.setBackground(shape(0x1822C55E, 12));
-            view.setPadding(dp(12), dp(10), dp(12), dp(10));
-            title = text(nameOf(key), 14, primary);
+            view.setPadding(0, dp(10), 0, dp(6));
+
+            LinearLayout top = new LinearLayout(getContext());
+            top.setGravity(Gravity.CENTER_VERTICAL);
+            title = text(nameOf(key), 14, primary());
             title.setTypeface(Typeface.DEFAULT_BOLD);
-            detail = text("", 12, primary);
-            detail.setAlpha(0.7f);
+            top.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+            pause = text("Pause", 13, ACCENT);
+            pause.setPadding(dp(16), dp(8), 0, dp(8));
+            pause.setVisibility(GONE);
+            pause.setOnClickListener(v -> {
+                DownloadFileTask.sPaused = !DownloadFileTask.sPaused;
+                pause.setText(DownloadFileTask.sPaused ? "Resume" : "Pause");
+            });
+            top.addView(pause);
+
             bar = new ProgressBar(getContext(), null, android.R.attr.progressBarStyleHorizontal);
             bar.setProgressTintList(ColorStateList.valueOf(ACCENT));
             bar.setIndeterminateTintList(ColorStateList.valueOf(ACCENT));
-            view.addView(title);
+            detail = text("", 11, primary());
+            detail.setAlpha(0.6f);
+
+            view.addView(top);
+            view.addView(bar, new LinearLayout.LayoutParams(-1, dp(8)));
             view.addView(detail);
-            view.addView(bar, new LinearLayout.LayoutParams(-1, -2));
         }
 
         @Override
@@ -337,11 +307,7 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
                 active = true;
                 title.setText(nameOf(key));
                 bar.setVisibility(VISIBLE);
-                if (view.getParent() == null) {
-                    LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-                    p.topMargin = dp(10);
-                    mList.addView(view, p);
-                }
+                if (view.getParent() == null) mList.addView(view);
                 mEmpty.setVisibility(GONE);
             });
         }
@@ -352,13 +318,19 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
                 String message = "";
                 if (resid != -1) message = getContext().getString(resid, va);
                 else if (va.length > 0 && va[0] != null) message = (String) va[0];
+                // Only the file downloader supports pausing.
+                boolean pausable = resid == R.string.newerdl_downloading_files_size
+                        || resid == R.string.newerdl_downloading_files_count;
+                boolean paused = pausable && DownloadFileTask.sPaused;
+                pause.setVisibility(pausable ? VISIBLE : GONE);
+                pause.setText(paused ? "Resume" : "Pause");
                 bar.setIndeterminate(progress < 0);
                 if (progress >= 0) {
                     bar.setProgress(progress);
-                    title.setText(nameOf(key) + "  •  " + progress + "%");
+                    title.setText(nameOf(key) + "  " + progress + "%");
                     mButton.setText(progress + "%");
                 }
-                detail.setText(message);
+                detail.setText(paused ? "Paused" : message);
             });
         }
 
@@ -367,6 +339,8 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
             post(() -> {
                 active = false;
                 mButton.setText("");
+                pause.setVisibility(GONE);
+                if (pause.getText().equals("Resume")) DownloadFileTask.sPaused = false;
                 if (key.equals(AUTHENTICATE) || key.equals(DOWNLOAD_VERSION_LIST)) {
                     mList.removeView(view);
                 } else {

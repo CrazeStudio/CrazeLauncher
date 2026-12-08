@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class DownloadFileTask extends DownloaderTask implements BytesCopiedListener {
+    /** While true, file download threads hold after their current chunk. */
+    public static volatile boolean sPaused;
     private final AtomicLong mBytesDownloaded = new AtomicLong();
     DownloadFileTask(TaskMetadata mMetadata, Downloader mHostDownloader) {
         super(mMetadata, mHostDownloader);
@@ -42,5 +44,10 @@ public class DownloadFileTask extends DownloaderTask implements BytesCopiedListe
     public void onBytesCopied(int nbytes) {
         mBytesDownloaded.getAndAdd(nbytes);
         mDownloader.addSize(nbytes);
+        try {
+            while (sPaused) Thread.sleep(200);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }
