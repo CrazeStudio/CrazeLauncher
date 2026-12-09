@@ -12,6 +12,7 @@ import com.kdt.mcgui.ProgressLayout;
 
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
+import net.kdt.pojavlaunch.utils.LocalSkinManager;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
@@ -145,6 +146,10 @@ public class AsyncAssetManager {
         Tools.write(new File(componentTarget, "version"), builtinVersion);
     }
 
+    /**
+     * Called on the game thread right before options.txt is read, so it is also where the local
+     * skin gets applied to whichever instance is about to start (no races with game startup).
+     */
     public static void extractDefaultSettings(Context context, File gamedir)  {
         try {
             String gameDirPath = gamedir.getAbsolutePath();
@@ -152,5 +157,6 @@ public class AsyncAssetManager {
         }catch (IOException e) {
             Tools.showError(context, e);
         }
+        LocalSkinManager.applyToGameDir(context, gamedir);
     }
 }
