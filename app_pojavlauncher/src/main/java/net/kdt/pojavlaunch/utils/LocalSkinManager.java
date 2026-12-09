@@ -24,14 +24,8 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
-import androidx.lifecycle.Lifecycle;
-import androidx.lifecycle.LifecycleEventObserver;
 
-import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.Tools;
-import net.kdt.pojavlaunch.extra.ExtraConstants;
-import net.kdt.pojavlaunch.extra.ExtraCore;
-import net.kdt.pojavlaunch.extra.ExtraListener;
 import net.kdt.pojavlaunch.fragments.LocalLoginFragment;
 import net.kdt.pojavlaunch.fragments.MainMenuFragment;
 import net.kdt.pojavlaunch.instances.Instance;
@@ -80,27 +74,6 @@ public final class LocalSkinManager {
     public static void attachToLauncher(@NonNull FragmentActivity activity) {
         if (Boolean.TRUE.equals(sAttached.get(activity))) return;
         sAttached.put(activity, Boolean.TRUE);
-
-        // Re-apply the skin to the selected instance on every launch.
-        Context appContext = activity.getApplicationContext();
-        ExtraListener<Boolean> launchListener = (key, value) -> {
-            if (Boolean.TRUE.equals(value) && getSavedSkinFile(appContext).isFile()) {
-                PojavApplication.sExecutorService.execute(() -> {
-                    try {
-                        writeResourcePack(appContext, getSavedSkinFile(appContext));
-                    } catch (Exception e) {
-                        Log.w(TAG, "Failed to apply local skin at launch", e);
-                    }
-                });
-            }
-            return false;
-        };
-        ExtraCore.addExtraListener(ExtraConstants.LAUNCH_GAME, launchListener);
-        activity.getLifecycle().addObserver((LifecycleEventObserver) (source, event) -> {
-            if (event == Lifecycle.Event.ON_DESTROY) {
-                ExtraCore.removeExtraListenerFromValue(ExtraConstants.LAUNCH_GAME, launchListener);
-            }
-        });
 
         activity.getSupportFragmentManager().registerFragmentLifecycleCallbacks(
                 new FragmentManager.FragmentLifecycleCallbacks() {
@@ -260,22 +233,22 @@ public final class LocalSkinManager {
     }
 
     private static void writeResourcePack(@NonNull Context context, @NonNull File skinFile) throws Exception {
-        File instDir = selectedInstanceDir();
+        Instance selected = Instances.loadSelectedInstance();
+        File instDir = selected != null ? selected.getGameDirectory() : null;
+        String mcVersion = selected != null ? selected.getMinecraftVersion() : null;
         if (instDir != null && !new File(instDir, "options.txt").isFile()) {
             // Create the real default options first; a bare options.txt would block them.
             AsyncAssetManager.extractDefaultSettings(context, instDir);
         }
         for (File gameDir : collectGameDirectories()) {
-            writePackAt(new File(gameDir, "resourcepacks/" + PACK_NAME), skinFile);
-            enablePackInOptions(new File(gameDir, "options.txt"));
+            writePackAt(new File(gameDir, "resourcepacks/" + PACK_NAME), skinFile, mcVersion);
+            enablePackInOptions(new File(gameDir, "options.txt"), mcVersion);
         }
     }
 
-    private static void writePackAt(@NonNull File packDir, @NonNull File skinFile) throws Exception {
+    private static void writePackAt(@NonNull File packDir, @NonNull File skinFile, @Nullable String mcVersion) throws Exception {
         if (!packDir.exists()) packDir.mkdirs();
-        String mcmeta = "{\n  \"pack\": {\n    \"pack_format\": 15,\n    \"supported_formats\": [1, 999],\n"
-                + "    \"min_format\": 1,\n    \"max_format\": 999,\n"
-                + "    \"description\": \"CrazeLauncher Local Offline Skin\"\n  }\n}\n";
+        String mcmeta = buildPackMcMeta(mcVersion);
         try (FileOutputStream fos = new FileOutputStream(new File(packDir, "pack.mcmeta"))) {
             fos.write(mcmeta.getBytes(StandardCharsets.UTF_8));
         }
@@ -289,6 +262,38 @@ public final class LocalSkinManager {
         }
     }
 
+    /** Build a pack.mcmeta appropriate for the target Minecraft version. */
+    private static String buildPackMcMeta(@Nullable String mcVersion) {
+        int[] v = parseVersion(mcVersion);
+        boolean modern = v[0] > 1 || (v[0] == 1 && v[1] >= 20 && v[2] >= 2);   // 1.20.2+
+        boolean veryModern = v[0] > 1 || (v[0] == 1 && v[1] >= 21 && v[2] >= 9); // 1.21.9+
+
+        StringBuilder sb = new StringBuilder("{\n  \"pack\": {");
+        if (veryModern) {
+            // 1.21.9+: supported_formats removed; min_format/max_format required
+            sb.append("\"min_format\": 1,\n    \"max_format\": 999");
+        } else if (modern) {
+            // 1.20.2 - 1.21.8: pack_format + supported_formats
+            sb.append("\"pack_format\": 15,\n    \"supported_formats\": [1, 999]");
+        } else {
+            // Pre-1.20.2: pack_format only; use 1 for widest compatibility
+            sb.append("\"pack_format\": 1");
+        }
+        sb.append(",\n    \"description\": \"CrazeLauncher Local Offline Skin\"\n  }\n}\n");
+        return sb.toString();
+    }
+
+    /** Parse "1.20.1" into [major, minor, patch]; missing parts default to 0. */
+    private static int[] parseVersion(@Nullable String v) {
+        int[] out = {1, 0, 0};
+        if (v == null) return out;
+        String[] parts = v.split("\\.");
+        for (int i = 0; i < Math.min(parts.length, 3); i++) {
+            try { out[i] = Integer.parseInt(parts[i]); } catch (NumberFormatException ignored) {}
+        }
+        return out;
+    }
+
     private static void writeSkinTarget(@NonNull File packDir, @NonNull String rel, @NonNull File skinFile) throws Exception {
         File out = new File(packDir, rel);
         File parent = out.getParentFile();
@@ -297,14 +302,17 @@ public final class LocalSkinManager {
     }
 
     /**
-     * Adds the pack to options.txt under both names: Minecraft 1.13+ lists folder packs as
-     * "file/Name", while 1.8 - 1.12 list them as plain "Name". Never creates the file.
+     * Adds the pack to options.txt using the correct name form for the target version:
+     * 1.13+ lists folder packs as "file/Name", 1.8-1.12 list them as plain "Name".
+     * Never creates the file. Writes only one form, never both at once.
      */
-    private static void enablePackInOptions(@NonNull File optionsFile) {
+    private static void enablePackInOptions(@NonNull File optionsFile, @Nullable String mcVersion) {
         try {
             if (!optionsFile.isFile()) return;
-            String modern = "\"file/" + PACK_NAME + "\"";
-            String legacy = "\"" + PACK_NAME + "\"";
+            int[] v = parseVersion(mcVersion);
+            boolean modern = v[0] > 1 || (v[0] == 1 && v[1] >= 13);
+            String entry = modern ? ("\"file/" + PACK_NAME + "\"") : ("\"" + PACK_NAME + "\"");
+            String other = modern ? ("\"" + PACK_NAME + "\"") : ("\"file/" + PACK_NAME + "\"");
             StringBuilder sb = new StringBuilder();
             boolean hasLine = false;
             boolean updated = false;
@@ -315,10 +323,17 @@ public final class LocalSkinManager {
                     if (line.startsWith("resourcePacks:")) {
                         hasLine = true;
                         int close = line.lastIndexOf(']');
-                        if (close > 0 && !(line.contains(modern) && line.contains(legacy))) {
-                            String base = removeEntries(line.substring(0, close), modern, legacy).trim();
+                        if (close > 0) {
+                            // Remove both forms first, then add only the correct one.
+                            String base = removeEntries(line.substring(0, close), entry, other).trim();
                             String sep = base.endsWith("[") ? "" : ",";
-                            line = base + sep + modern + "," + legacy + "]";
+                            line = base + sep + entry + "]";
+                            updated = true;
+                        }
+                    } else {
+                        // Strip the wrong-form entry if it lingers elsewhere.
+                        if (line.contains(other)) {
+                            line = removeEntries(line, other);
                             updated = true;
                         }
                     }
@@ -326,7 +341,7 @@ public final class LocalSkinManager {
                 }
             }
             if (!hasLine) {
-                sb.append("resourcePacks:[\"vanilla\",").append(modern).append(',').append(legacy).append("]\n");
+                sb.append("resourcePacks:[\"vanilla\",").append(entry).append("]\n");
                 updated = true;
             }
             if (updated) {

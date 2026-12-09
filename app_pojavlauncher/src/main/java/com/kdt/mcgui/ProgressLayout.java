@@ -46,6 +46,7 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
     public static final String EXTRACT_SINGLE_FILES = "extract_single_files";
     public static final String INSTANCE_INSTALL = "instance_install";
     public static final String DATA_MIGRATION = "data_migration";
+    public static final String DRIVER_INSTALL = "driver_install";
 
     private static final int ACCENT = 0xFF22C55E;
 
@@ -221,6 +222,22 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
 
     public static void clearProgress(String key) { setProgress(key, -1, -1); }
 
+    public static boolean ensureNoOngoingTasks(Context context) {
+        if(ProgressKeeper.hasOngoingTasks()) {
+            android.widget.Toast.makeText(context, R.string.tasks_ongoing, android.widget.Toast.LENGTH_LONG).show();
+            return false;
+        }
+        return true;
+    }
+
+    public static boolean ensureNoOngoingTasks(Context context, String key) {
+        if(ProgressKeeper.hasProgressKey(key)) {
+            android.widget.Toast.makeText(context, R.string.tasks_ongoing, android.widget.Toast.LENGTH_LONG).show();
+            return false;
+        }
+        return true;
+    }
+
     @Override
     public boolean onUpdateTaskCount(int count) {
         post(() -> {
@@ -239,6 +256,7 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
             case INSTALL_MODPACK: return "Modpack";
             case INSTANCE_INSTALL: return "Instance install";
             case DATA_MIGRATION: return "Data migration";
+            case DRIVER_INSTALL: return "Driver install";
             case AUTHENTICATE: return "Signing in";
             case DOWNLOAD_VERSION_LIST: return "Version list";
             default: return "Task";

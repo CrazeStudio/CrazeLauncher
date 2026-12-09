@@ -10,6 +10,8 @@ import static android.view.MotionEvent.AXIS_X;
 import static android.view.MotionEvent.AXIS_Y;
 import static android.view.MotionEvent.AXIS_Z;
 
+import android.content.Context;
+import android.hardware.input.InputManager;
 import android.view.Choreographer;
 import android.view.InputDevice;
 import android.view.KeyEvent;
@@ -73,11 +75,29 @@ public class Gamepad implements PlatformGrabListener, GamepadHandler {
     private final GamepadDataProvider mMapProvider;
 
     private final View mTouchpadView;
+    private final int mInputDeviceId;
+    private final InputManager mInputManager;
 
     private boolean mRemoved = false;
 
+    private final InputManager.InputDeviceListener mInputDeviceListener = new InputManager.InputDeviceListener() {
+        @Override
+        public void onInputDeviceAdded(int deviceId) {}
+
+        @Override
+        public void onInputDeviceRemoved(int deviceId) {
+            // Without this, a disconnect while the stick is off-centre leaves the last
+            // joystick values in place and the camera keeps moving forever.
+            if(deviceId == mInputDeviceId) resetJoystickState();
+        }
+
+        @Override
+        public void onInputDeviceChanged(int deviceId) {}
+    };
+
     public Gamepad(InputDevice inputDevice, GamepadDataProvider mapProvider, View touchpadView){
         Settings.setDeadzoneScale(PREF_DEADZONE_SCALE);
+        GamepadJoystick.setDeadzoneScale(PREF_DEADZONE_SCALE);
 
         mScreenChoreographer = Choreographer.getInstance();
         Choreographer.FrameCallback frameCallback = new Choreographer.FrameCallback() {
@@ -92,9 +112,16 @@ public class Gamepad implements PlatformGrabListener, GamepadHandler {
 
         mLeftJoystick = new GamepadJoystick(AXIS_X, AXIS_Y, inputDevice);
         mRightJoystick = new GamepadJoystick(AXIS_Z, AXIS_RZ, inputDevice);
+        mInputDeviceId = inputDevice != null ? inputDevice.getId() : -1;
 
         mMapProvider = mapProvider;
         mTouchpadView = touchpadView;
+
+        Context context = touchpadView != null ? touchpadView.getContext() : null;
+        mInputManager = context != null
+                ? (InputManager) context.getSystemService(Context.INPUT_SERVICE)
+                : null;
+        if(mInputManager != null) mInputManager.registerInputDeviceListener(mInputDeviceListener, null);
 
         Platform.resetCursorPosition();
         Platform.sendCursorPosition();
@@ -128,6 +155,18 @@ public class Gamepad implements PlatformGrabListener, GamepadHandler {
     private void enableTouchpadIfNecessary() {
         if(mTouchpadView == null) return;
         if(mTouchpadView.getVisibility() != View.VISIBLE) mTouchpadView.setVisibility(View.VISIBLE);
+    }
+
+    /** Forget any held joystick state so tick() stops moving the cursor immediately. */
+    private void resetJoystickState() {
+        mLeftJoystick.setXAxisValue(0f);
+        mLeftJoystick.setYAxisValue(0f);
+        mRightJoystick.setXAxisValue(0f);
+        mRightJoystick.setYAxisValue(0f);
+        mLastHorizontalValue = 0f;
+        mLastVerticalValue = 0f;
+        mMouseMagnitude = 0;
+        mCurrentJoystickDirection = DIRECTION_NONE;
     }
 
     public static void sendInput(int[] keycodes, boolean isDown){
@@ -283,6 +322,11 @@ public class Gamepad implements PlatformGrabListener, GamepadHandler {
 
         // Switch grabbing state then
         mCurrentMap.resetPressedState();
+        // The joystick used for the cursor changes with the grab state. Drop the old
+        // values so tick() can't keep integrating motion from the previous joystick.
+        mLastHorizontalValue = 0f;
+        mLastVerticalValue = 0f;
+        mMouseMagnitude = 0;
         if(isGrabbing){
             mCurrentMap = mGameMap;
             mMouseSensitivity = 18;
@@ -417,5 +461,7 @@ public class Gamepad implements PlatformGrabListener, GamepadHandler {
      */
     public void removeSelf() {
         mRemoved = true;
+        resetJoystickState();
+        if(mInputManager != null) mInputManager.unregisterInputDeviceListener(mInputDeviceListener);
     }
 }

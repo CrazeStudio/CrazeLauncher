@@ -639,6 +639,8 @@ static SDL_JoystickID ANDROID_JoystickGetDeviceInstanceID(int device_index)
 
 static bool ANDROID_JoystickOpen(SDL_Joystick *joystick, int device_index)
 {
+    Android_JNI_JoystickOpen();
+
     SDL_joylist_item *item = GetJoystickByDevIndex(device_index);
 
     if (!item) {

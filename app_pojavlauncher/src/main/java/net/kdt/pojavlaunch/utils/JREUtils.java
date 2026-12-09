@@ -19,6 +19,8 @@ import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.multirt.Runtime;
 import net.kdt.pojavlaunch.plugins.LibraryPlugin;
 import net.kdt.pojavlaunch.prefs.*;
+import net.kdt.pojavlaunch.vulkan.DriverManager;
+import net.kdt.pojavlaunch.vulkan.driver.Driver;
 
 import git.artdeell.mojoexec.MojoExec;
 
@@ -182,10 +184,15 @@ public class JREUtils {
         setRendererLibraryPath(Tools.NATIVE_LIB_DIR, MesaUtils.getCustomZinkLibraryPath());
 
         if(LauncherPreferences.PREF_BIG_CORE_AFFINITY) envMap.put("POJAV_BIG_CORE_AFFINITY", "1");
+        MojoExec.setUseBigCoreAffinity(LauncherPreferences.PREF_BIG_CORE_AFFINITY);
         if(LauncherPreferences.PREF_ALSOFT_FORCE_OPENSL) envMap.put("ALSOFT_DRIVERS", "opensl");
 
         if(GLInfoUtils.getGlInfo().isAdreno() && !PREF_ZINK_PREFER_SYSTEM_DRIVER) {
-            MojoExec.setUseTurnip(true);
+            Driver driver = DriverManager.getPreferredDriver();
+            File root = DriverManager.getDriverRoot(driver);
+            File config = new File(Tools.DIR_GAME_HOME, "qgl_config.txt");
+            if(config.exists() && config.isFile()) MojoExec.setQglConfigPath(config.getAbsolutePath());
+            MojoExec.configureCustomVulkanDriver(driver.getMainLibrary(), root == null ? null : root.getAbsolutePath());
         }
 
         if(LauncherPreferences.PREF_FREEDRENO_SYSMEM) {
@@ -471,6 +478,8 @@ public class JREUtils {
     public static native int chdir(String path);
 
     public static native void setLdLibraryPath(String ldLibraryPath);
+    // See the redirect hook on the JNI side
+    public static native void setLibraryOverrides(String basePath, String overridelibs);
     static {
         System.loadLibrary("pojavexec");
         System.loadLibrary("pojavexec_awt");

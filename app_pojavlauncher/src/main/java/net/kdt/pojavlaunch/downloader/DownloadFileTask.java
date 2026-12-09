@@ -1,6 +1,7 @@
 package net.kdt.pojavlaunch.downloader;
 
 import java.io.IOException;
+import java.io.InterruptedIOException;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class DownloadFileTask extends DownloaderTask implements BytesCopiedListener {
@@ -34,6 +35,8 @@ public class DownloadFileTask extends DownloaderTask implements BytesCopiedListe
                 rangeAllowed = mDownloader.tryContinueDownload(mMetadata.path, mMetadata.size, mMetadata.url, this);
                 if(!rangeAllowed) performRetry(attempt, false);
             }
+        }catch (InterruptedIOException e) {
+            throw e;
         }catch (IOException e) {
             if(attempt == 5) throw e;
             performRetry(attempt, rangeAllowed);

@@ -142,6 +142,7 @@ static jclass mControllerManagerClass;
 static jmethodID midDetectDevices;
 static jmethodID midJoystickSetLED;
 static jmethodID midJoystickSetSensorsEnabled;
+static jmethodID midJoystickOpen;
 #endif // SDL_ANDROID_NEED_CONTROLLER_MANAGER
 
 #ifndef SDL_HAPTIC_DISABLED
@@ -856,6 +857,7 @@ JNIEXPORT void JNICALL SDL_JAVA_CONTROLLER_INTERFACE(nativeSetupJNI)(JNIEnv *env
                                               "joystickSetLED", "(IIII)V");
     midJoystickSetSensorsEnabled = (*env)->GetStaticMethodID(env, mControllerManagerClass,
                                               "joystickSetSensorsEnabled", "(IZ)V");
+    midJoystickOpen = (*env)->GetStaticMethodID(env, mControllerManagerClass, "joystickOpen", "()V");
 #ifndef SDL_HAPTIC_DISABLED
     midDetectHapticDevices = (*env)->GetStaticMethodID(env, mControllerManagerClass,
                                                      "detectHapticDevices", "()V");
@@ -867,7 +869,7 @@ JNIEXPORT void JNICALL SDL_JAVA_CONTROLLER_INTERFACE(nativeSetupJNI)(JNIEnv *env
                                               "hapticStop", "(I)V");
 #endif // !SDL_HAPTIC_DISABLED
 
-    if (!midDetectDevices || !midJoystickSetLED || !midJoystickSetSensorsEnabled
+    if (!midDetectDevices || !midJoystickSetLED || !midJoystickSetSensorsEnabled || !midJoystickOpen
 #ifndef SDL_HAPTIC_DISABLED
         || !midDetectHapticDevices || !midHapticRun || !midHapticRumble || !midHapticStop
 #endif
@@ -3408,6 +3410,12 @@ void Android_JNI_JoystickSetSensorsEnabled(int device_id, bool enabled)
 {
     JNIEnv *env = Android_JNI_GetEnv();
     (*env)->CallStaticVoidMethod(env, mControllerManagerClass, midJoystickSetSensorsEnabled, device_id, (enabled == 1));
+}
+
+void Android_JNI_JoystickOpen()
+{
+    JNIEnv *env = Android_JNI_GetEnv();
+    (*env)->CallStaticVoidMethod(env, mControllerManagerClass, midJoystickOpen);
 }
 #endif // !SDL_JOYSTICK_DISABLED
 

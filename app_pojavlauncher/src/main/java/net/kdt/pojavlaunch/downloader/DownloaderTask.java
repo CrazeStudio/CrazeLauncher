@@ -1,6 +1,7 @@
 package net.kdt.pojavlaunch.downloader;
 
 import java.io.IOException;
+import java.io.InterruptedIOException;
 
 public abstract class DownloaderTask implements Runnable {
     protected final TaskMetadata mMetadata;
@@ -15,6 +16,7 @@ public abstract class DownloaderTask implements Runnable {
     public final void run() {
         try {
             performTask();
+        }catch (InterruptedIOException ignored) {
         }catch (IOException e) {
             mDownloader.taskException(e);
         }

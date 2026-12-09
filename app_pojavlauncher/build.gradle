@@ -6,8 +6,6 @@ plugins {
 
 evaluationDependsOn(':forge_installer')
 
-apply from: rootProject.file('gradle/prefab_bypass.gradle')
-
 import de.undercouch.gradle.tasks.download.Download
 
 static def getDate() { return new Date().format('yyyyMMdd') }
@@ -83,11 +81,6 @@ android {
         multiDexEnabled false //important
         resValue 'string', 'curseforge_api_key', getCFApiKey()
         resValue 'string', 'group_id', 'git.artdeell'
-        externalNativeBuild {
-            cmake {
-                targets "pojavexec", "pojavexec_awt", "awt_headless", "awt_xawt", "shaderc", "glfw", "mojoexec", "linkerhook", "SDL3-shared", "udev", "flite"
-            }
-        }
     }
 
     flavorDimensions  = ["runtime"]
@@ -347,7 +340,6 @@ dependencies {
     // Our version of exp4j can be built from source at
     // https://github.com/PojavLauncherTeam/exp4j
     implementation 'net.sourceforge.htmlcleaner:htmlcleaner:2.29'
-    implementation 'com.bytedance:bytehook:1.1.1'
 
     implementation 'com.github.MojoLauncher:alsoft-android-aar:f369161d5f'
 
