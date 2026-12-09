@@ -113,6 +113,21 @@ public class JREUtils {
         if(ffmpeg == null) return;
         envMap.put("POJAV_FFMPEG_PATH", ffmpeg.resolveAbsolutePath("libffmpeg.so"));
     }
+
+    /**
+     * Environment variables that make Sodium (0.5.13+ / 0.6.13+) refuse to start. Sodium's launcher check looks at
+     * System.getenv("POJAV_RENDERER") (its warning text mentions POJAV_LAUNCHER, but the variable it really tests is
+     * POJAV_RENDERER), so neither of these may be visible to the game process.
+     */
+    private static final String[] HIDDEN_FROM_GAME = {"POJAV_LAUNCHER", "POJAV_RENDERER"};
+
+    private static boolean isHiddenFromGame(String key) {
+        for (String hidden : HIDDEN_FROM_GAME) {
+            if (hidden.equalsIgnoreCase(key)) return true;
+        }
+        return false;
+    }
+
     public static void setEnviroimentForGame(Context context, String renderer) throws Throwable {
         Map<String, String> envMap = new ArrayMap<>();
         envMap.put("LIBGL_MIPMAP", "0");
@@ -185,16 +200,20 @@ public class JREUtils {
         // Hide MobileGlues launcher env level signature from Sodium
         envMap.put("hideMGEnvLevel", "1");
         envMap.put("HIDE_MG_ENV_LEVEL", "1");
-        envMap.remove("POJAV_LAUNCHER");
 
-        try {
-            Os.unsetenv("POJAV_LAUNCHER");
-        } catch (Throwable t) {
-            Log.w("JREUtils", "Failed to unset POJAV_LAUNCHER env var", t);
+        // Sodium crashes the game when it finds these in the environment (MesaUtils sets POJAV_RENDERER for plugin
+        // renderers), so remove them from the map and from the process environment before the JVM starts.
+        for (String hidden : HIDDEN_FROM_GAME) {
+            envMap.remove(hidden);
+            try {
+                Os.unsetenv(hidden);
+            } catch (Throwable t) {
+                Log.w("JREUtils", "Failed to unset " + hidden + " env var", t);
+            }
         }
 
         for (Map.Entry<String, String> env : envMap.entrySet()) {
-            if ("POJAV_LAUNCHER".equalsIgnoreCase(env.getKey())) continue;
+            if (isHiddenFromGame(env.getKey())) continue;
             Logger.appendToLog("Added custom env: " + env.getKey() + "=" + env.getValue());
             try {
                 Os.setenv(env.getKey(), env.getValue(), true);
