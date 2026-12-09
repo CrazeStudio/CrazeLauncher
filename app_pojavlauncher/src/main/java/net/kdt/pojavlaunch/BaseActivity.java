@@ -24,6 +24,8 @@ public abstract class BaseActivity extends AppCompatActivity {
         Tools.setInsetsMode(this, setFullscreen(), shouldIgnoreNotch());
         onInsetsApplied();
         Tools.getDisplayMetrics(this);
+        // The local skin button and launch hook were never being attached.
+        if (this instanceof LauncherActivity) LocalSkinManager.attachToLauncher(this);
     }
 
     /** @return Whether the activity should be set as a fullscreen one */
