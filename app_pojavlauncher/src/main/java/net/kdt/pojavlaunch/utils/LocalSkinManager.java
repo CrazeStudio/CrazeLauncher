@@ -48,6 +48,7 @@ import git.artdeell.mojo.R;
 /**
  * Privacy-safe, on-device skin manager for offline/local accounts. Stores the chosen skin on the
  * phone and generates a CrazeLocalSkin resource pack that replaces the default player skins.
+ * The pack is (re)written into the instance that is about to start, see {@link #applyToGameDir}.
  * The screen itself lives in {@link LocalSkinDialog}.
  */
 public final class LocalSkinManager {
@@ -56,6 +57,10 @@ public final class LocalSkinManager {
     private static final String SKIN_DIR = "local_skins";
     private static final String SKIN_FILE = "current_skin.png";
     private static final String PACK_NAME = "CrazeLocalSkin";
+    // Version-independent: old versions ignore the new keys and new versions ignore what they replaced.
+    private static final String PACK_MCMETA = "{\n  \"pack\": {\n    \"pack_format\": 15,\n"
+            + "    \"supported_formats\": [1, 999],\n    \"min_format\": 1,\n    \"max_format\": 999,\n"
+            + "    \"description\": \"CrazeLauncher Local Offline Skin\"\n  }\n}\n";
     private static final String[] DEFAULT_SKIN_NAMES = {
             "steve", "alex", "ari", "efe", "kai", "makena", "noor", "sunny", "zuri"
     };
@@ -88,6 +93,21 @@ public final class LocalSkinManager {
                         }
                     }
                 }, false);
+    }
+
+    /**
+     * Applies the saved skin to the instance that is about to start. Runs synchronously before
+     * the game reads options.txt, so it works for every instance and cannot race with startup.
+     */
+    public static void applyToGameDir(@NonNull Context context, @Nullable File gameDir) {
+        File skin = getSavedSkinFile(context);
+        if (gameDir == null || !skin.isFile()) return;
+        try {
+            writePackAt(new File(gameDir, "resourcepacks/" + PACK_NAME), skin);
+            enablePackInOptions(new File(gameDir, "options.txt"));
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to apply local skin to " + gameDir, e);
+        }
     }
 
     private static void attachHomeSkinButton(@NonNull FragmentActivity activity, @NonNull View homeRoot) {
@@ -181,7 +201,10 @@ public final class LocalSkinManager {
             try (FileOutputStream fos = new FileOutputStream(saved)) {
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos);
             }
-            writeResourcePack(context, saved);
+            // Apply it now to the selected instance too (this also creates its default options.txt
+            // first, because a bare options.txt would block the real defaults).
+            File instDir = selectedInstanceDir();
+            if (instDir != null) AsyncAssetManager.extractDefaultSettings(context, instDir);
             return true;
         } catch (Exception e) {
             Log.w(TAG, "Failed to save local skin", e);
@@ -232,25 +255,10 @@ public final class LocalSkinManager {
         return dirs;
     }
 
-    private static void writeResourcePack(@NonNull Context context, @NonNull File skinFile) throws Exception {
-        Instance selected = Instances.loadSelectedInstance();
-        File instDir = selected != null ? selected.getGameDirectory() : null;
-        String mcVersion = selected != null ? selected.getMinecraftVersion() : null;
-        if (instDir != null && !new File(instDir, "options.txt").isFile()) {
-            // Create the real default options first; a bare options.txt would block them.
-            AsyncAssetManager.extractDefaultSettings(context, instDir);
-        }
-        for (File gameDir : collectGameDirectories()) {
-            writePackAt(new File(gameDir, "resourcepacks/" + PACK_NAME), skinFile, mcVersion);
-            enablePackInOptions(new File(gameDir, "options.txt"), mcVersion);
-        }
-    }
-
-    private static void writePackAt(@NonNull File packDir, @NonNull File skinFile, @Nullable String mcVersion) throws Exception {
+    private static void writePackAt(@NonNull File packDir, @NonNull File skinFile) throws Exception {
         if (!packDir.exists()) packDir.mkdirs();
-        String mcmeta = buildPackMcMeta(mcVersion);
         try (FileOutputStream fos = new FileOutputStream(new File(packDir, "pack.mcmeta"))) {
-            fos.write(mcmeta.getBytes(StandardCharsets.UTF_8));
+            fos.write(PACK_MCMETA.getBytes(StandardCharsets.UTF_8));
         }
         // Legacy 1.8 - 1.19.2 paths
         writeSkinTarget(packDir, "assets/minecraft/textures/entity/steve.png", skinFile);
@@ -262,38 +270,6 @@ public final class LocalSkinManager {
         }
     }
 
-    /** Build a pack.mcmeta appropriate for the target Minecraft version. */
-    private static String buildPackMcMeta(@Nullable String mcVersion) {
-        int[] v = parseVersion(mcVersion);
-        boolean modern = v[0] > 1 || (v[0] == 1 && v[1] >= 20 && v[2] >= 2);   // 1.20.2+
-        boolean veryModern = v[0] > 1 || (v[0] == 1 && v[1] >= 21 && v[2] >= 9); // 1.21.9+
-
-        StringBuilder sb = new StringBuilder("{\n  \"pack\": {");
-        if (veryModern) {
-            // 1.21.9+: supported_formats removed; min_format/max_format required
-            sb.append("\"min_format\": 1,\n    \"max_format\": 999");
-        } else if (modern) {
-            // 1.20.2 - 1.21.8: pack_format + supported_formats
-            sb.append("\"pack_format\": 15,\n    \"supported_formats\": [1, 999]");
-        } else {
-            // Pre-1.20.2: pack_format only; use 1 for widest compatibility
-            sb.append("\"pack_format\": 1");
-        }
-        sb.append(",\n    \"description\": \"CrazeLauncher Local Offline Skin\"\n  }\n}\n");
-        return sb.toString();
-    }
-
-    /** Parse "1.20.1" into [major, minor, patch]; missing parts default to 0. */
-    private static int[] parseVersion(@Nullable String v) {
-        int[] out = {1, 0, 0};
-        if (v == null) return out;
-        String[] parts = v.split("\\.");
-        for (int i = 0; i < Math.min(parts.length, 3); i++) {
-            try { out[i] = Integer.parseInt(parts[i]); } catch (NumberFormatException ignored) {}
-        }
-        return out;
-    }
-
     private static void writeSkinTarget(@NonNull File packDir, @NonNull String rel, @NonNull File skinFile) throws Exception {
         File out = new File(packDir, rel);
         File parent = out.getParentFile();
@@ -302,17 +278,16 @@ public final class LocalSkinManager {
     }
 
     /**
-     * Adds the pack to options.txt using the correct name form for the target version:
-     * 1.13+ lists folder packs as "file/Name", 1.8-1.12 list them as plain "Name".
-     * Never creates the file. Writes only one form, never both at once.
+     * Adds the pack to options.txt under both names: 1.13+ lists folder packs as "file/Name" and
+     * 1.8 - 1.12 as plain "Name". Listing both means no version detection is needed (a version id
+     * can't be parsed reliably, and a wrong guess silently disables the skin). The version that
+     * doesn't know an entry just drops it. Never creates the file.
      */
-    private static void enablePackInOptions(@NonNull File optionsFile, @Nullable String mcVersion) {
+    private static void enablePackInOptions(@NonNull File optionsFile) {
         try {
             if (!optionsFile.isFile()) return;
-            int[] v = parseVersion(mcVersion);
-            boolean modern = v[0] > 1 || (v[0] == 1 && v[1] >= 13);
-            String entry = modern ? ("\"file/" + PACK_NAME + "\"") : ("\"" + PACK_NAME + "\"");
-            String other = modern ? ("\"" + PACK_NAME + "\"") : ("\"file/" + PACK_NAME + "\"");
+            String modern = "\"file/" + PACK_NAME + "\"";
+            String legacy = "\"" + PACK_NAME + "\"";
             StringBuilder sb = new StringBuilder();
             boolean hasLine = false;
             boolean updated = false;
@@ -323,17 +298,11 @@ public final class LocalSkinManager {
                     if (line.startsWith("resourcePacks:")) {
                         hasLine = true;
                         int close = line.lastIndexOf(']');
-                        if (close > 0) {
-                            // Remove both forms first, then add only the correct one.
-                            String base = removeEntries(line.substring(0, close), entry, other).trim();
+                        if (close > 0 && !(line.contains(modern) && line.contains(legacy))) {
+                            // Re-add at the end so the skin pack has the highest priority.
+                            String base = removeEntries(line.substring(0, close), modern, legacy).trim();
                             String sep = base.endsWith("[") ? "" : ",";
-                            line = base + sep + entry + "]";
-                            updated = true;
-                        }
-                    } else {
-                        // Strip the wrong-form entry if it lingers elsewhere.
-                        if (line.contains(other)) {
-                            line = removeEntries(line, other);
+                            line = base + sep + modern + "," + legacy + "]";
                             updated = true;
                         }
                     }
@@ -341,7 +310,7 @@ public final class LocalSkinManager {
                 }
             }
             if (!hasLine) {
-                sb.append("resourcePacks:[\"vanilla\",").append(entry).append("]\n");
+                sb.append("resourcePacks:[\"vanilla\",").append(modern).append(',').append(legacy).append("]\n");
                 updated = true;
             }
             if (updated) {
