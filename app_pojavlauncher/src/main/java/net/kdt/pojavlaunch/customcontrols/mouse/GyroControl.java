@@ -22,6 +22,11 @@ public class GyroControl implements SensorEventListener, PlatformGrabListener {
     /* How much distance has to be moved before taking into account the gyro */
     private static final float SINGLE_AXIS_LOW_PASS_THRESHOLD = 0.00113F;
     private static final float MULTI_AXIS_LOW_PASS_THRESHOLD = 0.0013F;
+    /*
+     * Radians per sensor sample. A stationary phone still reports tiny rotation changes;
+     * if those are allowed through they slowly add up and make the camera drift on its own.
+     */
+    private static final float STATIONARY_NOISE_FLOOR = 0.0006F;
     // Warmup period of 2 since the first read from the sensor seems to produce a bogus value,
     // which creates a far too large of a difference on the Y axis once actual sensor data comes in
     private static final int ROTATION_VECTOR_WARMUP_PERIOD = 2;
@@ -91,46 +96,53 @@ public class GyroControl implements SensorEventListener, PlatformGrabListener {
         System.arraycopy(mCurrentRotation, 0, mPreviousRotation, 0, 16);
         SensorManager.getRotationMatrixFromVector(mCurrentRotation, sensorEvent.values);
 
-
         if(mWarmup > 0){  // Setup initial position
             mWarmup--;
             return;
         }
         SensorManager.getAngleChange(mAngleDifference, mCurrentRotation, mPreviousRotation);
+        // Filter stationary sensor noise so it doesn't accumulate into camera drift.
+        filterStationaryNoise(mAngleDifference);
         damperValue(mAngleDifference);
-        mStoredX += xAverage * LauncherPreferences.PREF_GYRO_SENSITIVITY;
-        mStoredY += yAverage * LauncherPreferences.PREF_GYRO_SENSITIVITY;
+        float dx = xAverage * LauncherPreferences.PREF_GYRO_SENSITIVITY;
+        float dy = yAverage * LauncherPreferences.PREF_GYRO_SENSITIVITY;
+        if (dx == 0f && dy == 0f) {
+            // Decay any residual sub-threshold remainder instead of letting it creep.
+            mStoredX *= 0.5f;
+            mStoredY *= 0.5f;
+            if (Math.abs(mStoredX) < 1e-5f) mStoredX = 0;
+            if (Math.abs(mStoredY) < 1e-5f) mStoredY = 0;
+            return;
+        }
+        mStoredX += dx;
+        mStoredY += dy;
 
-        boolean updatePosition = false;
         float absX = Math.abs(mStoredX);
         float absY = Math.abs(mStoredY);
 
+        // Only move once the accumulated movement is big enough to be intentional.
+        // Sending both axes together keeps the swap logic consistent and prevents a
+        // consumed axis from being sent a second time (the old single-axis branch did).
+        if(absX + absY <= MULTI_AXIS_LOW_PASS_THRESHOLD
+                && absX <= SINGLE_AXIS_LOW_PASS_THRESHOLD
+                && absY <= SINGLE_AXIS_LOW_PASS_THRESHOLD) return;
+
         int width = GameView.getWindowWidth();
         int height = GameView.getWindowHeight();
+        Platform.cursorX -= ((mSwapXY ? mStoredY : mStoredX) * xFactor) * width;
+        Platform.cursorY += ((mSwapXY ? mStoredX : mStoredY) * yFactor) * height;
+        mStoredX = 0;
+        mStoredY = 0;
+        Platform.sendCursorPosition();
+    }
 
-        if(absX + absY > MULTI_AXIS_LOW_PASS_THRESHOLD) {
-            Platform.cursorX -= ((mSwapXY ? mStoredY : mStoredX) * xFactor) * width;
-            Platform.cursorY += ((mSwapXY ? mStoredX : mStoredY) * yFactor) * height;
-            mStoredX = 0;
-            mStoredY = 0;
-            updatePosition = true;
-        } else {
-            if(Math.abs(mStoredX) > SINGLE_AXIS_LOW_PASS_THRESHOLD){
-                Platform.cursorX -= ((mSwapXY ? mStoredY : mStoredX) * xFactor) * width;
-                mStoredX = 0;
-                updatePosition = true;
-            }
-
-            if(Math.abs(mStoredY) > SINGLE_AXIS_LOW_PASS_THRESHOLD) {
-                Platform.cursorY += ((mSwapXY ? mStoredX : mStoredY) * yFactor) * height;
-                mStoredY = 0;
-                updatePosition = true;
-            }
-        }
-
-        if(updatePosition){
-            Platform.sendCursorPosition();
-        }
+    /**
+     * Zero out sensor values that are smaller than the expected stationary noise.
+     * Values above the floor are kept untouched so deliberate slow tilts still work.
+     */
+    private static void filterStationaryNoise(float[] angleDifference) {
+        if (Math.abs(angleDifference[1]) < STATIONARY_NOISE_FLOOR) angleDifference[1] = 0f;
+        if (Math.abs(angleDifference[2]) < STATIONARY_NOISE_FLOOR) angleDifference[2] = 0f;
     }
 
     /** Update the axis mapping in accordance to activity rotation, used for initial rotation */
@@ -171,6 +183,9 @@ public class GyroControl implements SensorEventListener, PlatformGrabListener {
     public void onGrabState(boolean isGrabbing) {
         mWarmup = ROTATION_VECTOR_WARMUP_PERIOD;
         mShouldHandleEvents = isGrabbing;
+        // Don't carry a sub-threshold remainder (or an old average) across grab changes.
+        mStoredX = mStoredY = 0;
+        resetDamper();
     }
 
 

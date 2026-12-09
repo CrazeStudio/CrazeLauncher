@@ -23,6 +23,13 @@ public class GamepadJoystick {
     public static final int DIRECTION_SOUTH = 6;
     public static final int DIRECTION_SOUTH_EAST = 7;
 
+    /** Base deadzone (0-1) applied to stick values; below it the stick is treated as centered. */
+    private static float DEADZONE = 0.15f;
+
+    public static void setDeadzoneScale(float scale) {
+        DEADZONE = 0.15f * scale;
+    }
+
     private final InputDevice mInputDevice;
 
     private final int mHorizontalAxis;
@@ -38,7 +45,6 @@ public class GamepadJoystick {
 
     public double getAngleRadian(){
         //From -PI to PI
-        // TODO misuse of the deadzone here !
         return -Math.atan2(getVerticalAxis(), getHorizontalAxis());
     }
 
@@ -52,18 +58,25 @@ public class GamepadJoystick {
     }
 
     public double getMagnitude(){
-        float x = Math.abs(mHorizontalAxisValue);
-        float y = Math.abs(mVerticalAxisValue);
+        float x = Math.abs(getHorizontalAxis());
+        float y = Math.abs(getVerticalAxis());
 
         return MathUtils.dist(0,0, x, y);
     }
 
     public float getVerticalAxis(){
-        return mVerticalAxisValue;
+        return applyDeadzone(mVerticalAxisValue);
     }
 
     public float getHorizontalAxis(){
-        return mHorizontalAxisValue;
+        return applyDeadzone(mHorizontalAxisValue);
+    }
+
+    /** If the combined stick magnitude (from raw values) is below the deadzone, report 0 so drift doesn't move the cursor. */
+    private float applyDeadzone(float value) {
+        double mag = MathUtils.dist(0, 0, Math.abs(mHorizontalAxisValue), Math.abs(mVerticalAxisValue));
+        if (mag < DEADZONE) return 0f;
+        return value;
     }
 
     public static boolean isJoystickEvent(MotionEvent event){

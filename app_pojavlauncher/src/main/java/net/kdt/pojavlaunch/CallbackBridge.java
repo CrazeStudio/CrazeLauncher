@@ -34,8 +34,13 @@ public class CallbackBridge {
 
 
     public static void sendKeyPress(int keyCode) {
-        PLATFORM.sendKeyEvent(keyCode, true, getCurrentMods());
-        PLATFORM.sendKeyEvent(keyCode, false, getCurrentMods());
+        sendKeyPress(keyCode, getCurrentMods(), (char) 0);
+    }
+
+    /** Send a complete key press with an explicit modifier set and text codepoint. */
+    public static void sendKeyPress(int keyCode, int modifiers, char codepoint) {
+        PLATFORM.sendKeyEvent(keyCode, 1, modifiers, codepoint);
+        PLATFORM.sendKeyEvent(keyCode, 0, modifiers, codepoint);
     }
 
     public static void sendMouseButton(int button, boolean status) {
@@ -77,14 +82,17 @@ public class CallbackBridge {
     public static void setModifiers(int keyCode, boolean isDown){
         switch (keyCode){
             case KeyEvent.KEYCODE_SHIFT_LEFT:
+            case KeyEvent.KEYCODE_SHIFT_RIGHT:
                 CallbackBridge.holdingShift = isDown;
                 return;
 
             case KeyEvent.KEYCODE_CTRL_LEFT:
+            case KeyEvent.KEYCODE_CTRL_RIGHT:
                 CallbackBridge.holdingCtrl = isDown;
                 return;
 
             case KeyEvent.KEYCODE_ALT_LEFT:
+            case KeyEvent.KEYCODE_ALT_RIGHT:
                 CallbackBridge.holdingAlt = isDown;
                 return;
 
