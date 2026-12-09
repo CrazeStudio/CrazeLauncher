@@ -29,12 +29,19 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
+import androidx.lifecycle.Lifecycle;
+import androidx.lifecycle.LifecycleEventObserver;
 
+import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.extra.ExtraConstants;
+import net.kdt.pojavlaunch.extra.ExtraCore;
+import net.kdt.pojavlaunch.extra.ExtraListener;
 import net.kdt.pojavlaunch.fragments.LocalLoginFragment;
 import net.kdt.pojavlaunch.fragments.MainMenuFragment;
 import net.kdt.pojavlaunch.instances.Instance;
 import net.kdt.pojavlaunch.instances.Instances;
+import net.kdt.pojavlaunch.tasks.AsyncAssetManager;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -65,6 +72,13 @@ public final class LocalSkinManager {
     private static final String[] DEFAULT_SKIN_NAMES = {
             "steve", "alex", "ari", "efe", "kai", "makena", "noor", "sunny", "zuri"
     };
+    // Legacy 64x32 -> 64x64 limb copies: {x, y, xOffset, yOffset, width, height}, each mirrored on X.
+    private static final int[][] LEGACY_COPIES = {
+            {4, 16, 16, 32, 4, 4}, {8, 16, 16, 32, 4, 4}, {0, 20, 24, 32, 4, 12},
+            {4, 20, 16, 32, 4, 12}, {8, 20, 8, 32, 4, 12}, {12, 20, 16, 32, 4, 12},
+            {44, 16, -8, 32, 4, 4}, {48, 16, -8, 32, 4, 4}, {40, 20, 0, 32, 4, 12},
+            {44, 20, -8, 32, 4, 12}, {48, 20, -16, 32, 4, 12}, {52, 20, -8, 32, 4, 12}
+    };
 
     private static final WeakHashMap<FragmentActivity, Boolean> sAttached = new WeakHashMap<>();
 
@@ -73,6 +87,28 @@ public final class LocalSkinManager {
     public static void attachToLauncher(@NonNull FragmentActivity activity) {
         if (Boolean.TRUE.equals(sAttached.get(activity))) return;
         sAttached.put(activity, Boolean.TRUE);
+
+        // Re-apply the skin to the selected instance every time the game is launched, so it also
+        // works for instances chosen after the skin was picked.
+        Context appContext = activity.getApplicationContext();
+        ExtraListener<Boolean> launchListener = (key, value) -> {
+            if (Boolean.TRUE.equals(value) && getSavedSkinFile(appContext).isFile()) {
+                PojavApplication.sExecutorService.execute(() -> {
+                    try {
+                        writeResourcePack(appContext, getSavedSkinFile(appContext));
+                    } catch (Exception e) {
+                        Log.w(TAG, "Failed to apply local skin at launch", e);
+                    }
+                });
+            }
+            return false;
+        };
+        ExtraCore.addExtraListener(ExtraConstants.LAUNCH_GAME, launchListener);
+        activity.getLifecycle().addObserver((LifecycleEventObserver) (source, event) -> {
+            if (event == Lifecycle.Event.ON_DESTROY) {
+                ExtraCore.removeExtraListenerFromValue(ExtraConstants.LAUNCH_GAME, launchListener);
+            }
+        });
 
         activity.getSupportFragmentManager().registerFragmentLifecycleCallbacks(
                 new FragmentManager.FragmentLifecycleCallbacks() {
@@ -381,6 +417,13 @@ public final class LocalSkinManager {
         }
 
         try {
+            // Modern versions expect 64x64 default skins, so a legacy 64x32 skin loses its left
+            // arm and leg unless it is upgraded first.
+            if (h == 32) {
+                Bitmap upgraded = upgradeLegacySkin(bitmap);
+                bitmap.recycle();
+                bitmap = upgraded;
+            }
             File saved = getSavedSkinFile(context);
             File parent = saved.getParentFile();
             if (parent != null && !parent.exists()) parent.mkdirs();
@@ -388,7 +431,7 @@ public final class LocalSkinManager {
             try (FileOutputStream fos = new FileOutputStream(saved)) {
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos);
             }
-            writeResourcePack(saved);
+            writeResourcePack(context, saved);
             return true;
         } catch (Exception e) {
             Log.w(TAG, "Failed to save local skin", e);
@@ -400,17 +443,35 @@ public final class LocalSkinManager {
     }
 
     @NonNull
-    private static List<File> collectGameDirectories() {
-        List<File> dirs = new ArrayList<>();
+    private static Bitmap upgradeLegacySkin(@NonNull Bitmap src) {
+        Bitmap out = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+        new Canvas(out).drawBitmap(src, 0, 0, null);
+        for (int[] c : LEGACY_COPIES) {
+            for (int i = 0; i < c[4]; i++) {
+                for (int j = 0; j < c[5]; j++) {
+                    out.setPixel(c[0] + c[2] + (c[4] - 1 - i), c[1] + c[3] + j, src.getPixel(c[0] + i, c[1] + j));
+                }
+            }
+        }
+        return out;
+    }
+
+    @Nullable
+    private static File selectedInstanceDir() {
         try {
             Instance selected = Instances.loadSelectedInstance();
-            if (selected != null) {
-                File instDir = selected.getGameDirectory();
-                if (instDir != null) dirs.add(instDir);
-            }
+            if (selected != null) return selected.getGameDirectory();
         } catch (Throwable t) {
             Log.w(TAG, "Failed to resolve selected instance game directory", t);
         }
+        return null;
+    }
+
+    @NonNull
+    private static List<File> collectGameDirectories() {
+        List<File> dirs = new ArrayList<>();
+        File instDir = selectedInstanceDir();
+        if (instDir != null) dirs.add(instDir);
         String gameHome = Tools.DIR_GAME_HOME;
         if (gameHome != null && !gameHome.isEmpty()) {
             File rootDir = new File(gameHome);
@@ -421,7 +482,12 @@ public final class LocalSkinManager {
         return dirs;
     }
 
-    private static void writeResourcePack(@NonNull File skinFile) throws Exception {
+    private static void writeResourcePack(@NonNull Context context, @NonNull File skinFile) throws Exception {
+        File instDir = selectedInstanceDir();
+        if (instDir != null && !new File(instDir, "options.txt").isFile()) {
+            // Create the real default options first; a bare options.txt would block them.
+            AsyncAssetManager.extractDefaultSettings(context, instDir);
+        }
         for (File gameDir : collectGameDirectories()) {
             writePackAt(new File(gameDir, "resourcepacks/" + PACK_NAME), skinFile);
             enablePackInOptions(new File(gameDir, "options.txt"));
@@ -462,17 +528,10 @@ public final class LocalSkinManager {
         copyFile(skinFile, out);
     }
 
+    /** Adds the pack to options.txt. Never creates the file: that would block the default options. */
     private static void enablePackInOptions(@NonNull File optionsFile) {
         try {
-            if (!optionsFile.isFile()) {
-                File parent = optionsFile.getParentFile();
-                if (parent != null && !parent.exists()) parent.mkdirs();
-                String initial = "resourcePacks:[\"vanilla\",\"file/" + PACK_NAME + "\"]\n";
-                try (FileOutputStream fos = new FileOutputStream(optionsFile)) {
-                    fos.write(initial.getBytes(StandardCharsets.UTF_8));
-                }
-                return;
-            }
+            if (!optionsFile.isFile()) return;
 
             StringBuilder sb = new StringBuilder();
             boolean hasResourcePacksLine = false;
@@ -510,12 +569,40 @@ public final class LocalSkinManager {
         }
     }
 
+    private static void disablePackInOptions(@NonNull File optionsFile) {
+        try {
+            if (!optionsFile.isFile()) return;
+            String entry = "\"file/" + PACK_NAME + "\"";
+            StringBuilder sb = new StringBuilder();
+            boolean changed = false;
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(
+                    new FileInputStream(optionsFile), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    if (line.contains(entry)) {
+                        line = line.replace("," + entry, "").replace(entry + ",", "").replace(entry, "");
+                        changed = true;
+                    }
+                    sb.append(line).append('\n');
+                }
+            }
+            if (changed) {
+                try (FileOutputStream fos = new FileOutputStream(optionsFile)) {
+                    fos.write(sb.toString().getBytes(StandardCharsets.UTF_8));
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Unable to remove resource pack from options.txt", e);
+        }
+    }
+
     private static void clearLocalSkin(@NonNull Context context) {
         File saved = getSavedSkinFile(context);
         if (saved.exists()) saved.delete();
 
         for (File gameDir : collectGameDirectories()) {
             deleteDir(new File(gameDir, "resourcepacks/" + PACK_NAME));
+            disablePackInOptions(new File(gameDir, "options.txt"));
         }
     }
 
