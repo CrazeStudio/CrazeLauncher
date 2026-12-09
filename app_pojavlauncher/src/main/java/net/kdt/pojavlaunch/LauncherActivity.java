@@ -81,6 +81,9 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
 
         @Override
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
+            // Headless helpers (like the skin file picker) and dialogs are not screens, so they
+            // must not switch the top bar to its sub-screen state.
+            if (f.getView() == null || f.getId() != R.id.container_fragment) return;
             boolean isMainMenu = f instanceof MainMenuFragment;
             View topBar = findViewById(R.id.top_bar_layout);
             View topDivider = findViewById(R.id.top_accent_divider);
