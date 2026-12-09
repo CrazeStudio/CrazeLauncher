@@ -87,11 +87,11 @@ public class RTRecyclerViewAdapter extends PackageAdapter<RTRecyclerViewAdapter.
             mCurrentRuntime = runtime;
             mCurrentPosition = pos;
             if(runtime.versionString != null && Tools.DEVICE_ARCHITECTURE == Architecture.archAsInt(runtime.arch)) {
-                mTitleTextView.setText(runtime.name
+                mNameTextView.setText(runtime.name
                         .replace(".tar.xz", "")
                         .replace("-", " "));
-                mSubtitleTextView.setText(runtime.versionString);
-                mSubtitleTextView.setTextColor(mDefaultColors);
+                mExtraNameTextView.setText(runtime.versionString);
+                mExtraNameTextView.setTextColor(mDefaultColors);
 
                 updateButtonsVisibility();
 
@@ -104,13 +104,18 @@ public class RTRecyclerViewAdapter extends PackageAdapter<RTRecyclerViewAdapter.
             // Problematic runtime moment, force propose deletion
             mDeleteButton.setVisibility(View.VISIBLE);
             if(runtime.versionString == null){
-                mSubtitleTextView.setText(R.string.multirt_runtime_corrupt);
+                mExtraNameTextView.setText(R.string.multirt_runtime_corrupt);
             }else{
-                mSubtitleTextView.setText(mContext.getString(R.string.multirt_runtime_incompatiblearch, runtime.arch));
+                mExtraNameTextView.setText(mContext.getString(R.string.multirt_runtime_incompatiblearch, runtime.arch));
             }
-            mTitleTextView.setText(runtime.name);
-            mSubtitleTextView.setTextColor(Color.WHITE);
+            mNameTextView.setText(runtime.name);
+            mExtraNameTextView.setTextColor(Color.WHITE);
             mSetDefaultButton.setVisibility(View.GONE);
+        }
+
+        private void updateButtonsVisibility(){
+            mSetDefaultButton.setVisibility(isEditing() ? View.GONE : View.VISIBLE);
+            mDeleteButton.setVisibility(isEditing() ? View.VISIBLE : View.GONE);
         }
     }
 }
