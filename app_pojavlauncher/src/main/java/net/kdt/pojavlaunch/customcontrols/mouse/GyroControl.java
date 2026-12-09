@@ -23,10 +23,16 @@ public class GyroControl implements SensorEventListener, PlatformGrabListener {
     private static final float SINGLE_AXIS_LOW_PASS_THRESHOLD = 0.00113F;
     private static final float MULTI_AXIS_LOW_PASS_THRESHOLD = 0.0013F;
     /*
-     * Radians per sensor sample. A stationary phone still reports tiny rotation changes;
-     * if those are allowed through they slowly add up and make the camera drift on its own.
+     * "Held still" detection, in radians per second.
+     * The fused rotation vector never reports exactly zero: hand tremor, the phone slowly sagging
+     * and the sensor re-correcting itself after a movement all show up as a slow, steady rotation.
+     * A per-sample threshold lets part of it through (and depends on the sample rate), so the
+     * camera keeps creeping. Instead, the gyro is held at zero until the smoothed speed rises
+     * clearly above STILL_EXIT_SPEED, and is held again once it falls under STILL_ENTER_SPEED.
      */
-    private static final float STATIONARY_NOISE_FLOOR = 0.0006F;
+    private static final float STILL_EXIT_SPEED = 0.15F;
+    private static final float STILL_ENTER_SPEED = 0.06F;
+    private static final float SPEED_SMOOTHING_SECONDS = 0.1F;
     // Warmup period of 2 since the first read from the sensor seems to produce a bogus value,
     // which creates a far too large of a difference on the Y axis once actual sensor data comes in
     private static final int ROTATION_VECTOR_WARMUP_PERIOD = 2;
@@ -37,6 +43,7 @@ public class GyroControl implements SensorEventListener, PlatformGrabListener {
     private final Sensor mSensor;
     private final OrientationCorrectionListener mCorrectionListener;
     private boolean mShouldHandleEvents;
+    private boolean mGrabListenerAdded;
     private int mWarmup;
     private float xFactor; // -1 or 1 depending on device orientation
     private float yFactor;
@@ -46,6 +53,10 @@ public class GyroControl implements SensorEventListener, PlatformGrabListener {
     private final float[] mCurrentRotation = new float[16];
     private final float[] mAngleDifference = new float[3];
 
+    /* State of the held-still detection */
+    private long mLastTimestamp;
+    private float mSmoothedSpeed;
+    private boolean mHeldStill = true;
 
     /* Used to average the last values, if smoothing is enabled */
     private final float[][] mAngleBuffer = new float[
@@ -74,19 +85,23 @@ public class GyroControl implements SensorEventListener, PlatformGrabListener {
     public void enable() {
         if(mSensor == null) return;
         mWarmup = ROTATION_VECTOR_WARMUP_PERIOD;
+        resetMotionState();
         mSensorManager.registerListener(this, mSensor, 1000 * LauncherPreferences.PREF_GYRO_SAMPLE_RATE);
         mCorrectionListener.enable();
         // Avoid going through the JNI each time.
         mShouldHandleEvents = Platform.isGrabbing();
-        Platform.addGrabListener(this);
+        // enable() runs on every resume; only register for grab changes once.
+        if(!mGrabListenerAdded) {
+            Platform.addGrabListener(this);
+            mGrabListenerAdded = true;
+        }
     }
 
     public void disable() {
         if(mSensor == null) return;
         mSensorManager.unregisterListener(this);
         mCorrectionListener.disable();
-        mStoredX = mStoredY = 0;
-        resetDamper();
+        resetMotionState();
     }
 
     @Override
@@ -98,20 +113,27 @@ public class GyroControl implements SensorEventListener, PlatformGrabListener {
 
         if(mWarmup > 0){  // Setup initial position
             mWarmup--;
+            mLastTimestamp = sensorEvent.timestamp;
             return;
         }
         SensorManager.getAngleChange(mAngleDifference, mCurrentRotation, mPreviousRotation);
-        // Filter stationary sensor noise so it doesn't accumulate into camera drift.
-        filterStationaryNoise(mAngleDifference);
+        if (!Float.isFinite(mAngleDifference[1]) || !Float.isFinite(mAngleDifference[2])) {
+            // A bad sample would poison the running average and keep the camera moving forever.
+            resetMotionState();
+            return;
+        }
+        if (!updateHeldStill(sensorEvent.timestamp)) return;
+        if (mHeldStill) {
+            mAngleDifference[1] = 0f;
+            mAngleDifference[2] = 0f;
+        }
         damperValue(mAngleDifference);
         float dx = xAverage * LauncherPreferences.PREF_GYRO_SENSITIVITY;
         float dy = yAverage * LauncherPreferences.PREF_GYRO_SENSITIVITY;
         if (dx == 0f && dy == 0f) {
-            // Decay any residual sub-threshold remainder instead of letting it creep.
-            mStoredX *= 0.5f;
-            mStoredY *= 0.5f;
-            if (Math.abs(mStoredX) < 1e-5f) mStoredX = 0;
-            if (Math.abs(mStoredY) < 1e-5f) mStoredY = 0;
+            // Drop any sub-threshold remainder instead of letting it creep.
+            mStoredX = 0;
+            mStoredY = 0;
             return;
         }
         mStoredX += dx;
@@ -121,8 +143,6 @@ public class GyroControl implements SensorEventListener, PlatformGrabListener {
         float absY = Math.abs(mStoredY);
 
         // Only move once the accumulated movement is big enough to be intentional.
-        // Sending both axes together keeps the swap logic consistent and prevents a
-        // consumed axis from being sent a second time (the old single-axis branch did).
         if(absX + absY <= MULTI_AXIS_LOW_PASS_THRESHOLD
                 && absX <= SINGLE_AXIS_LOW_PASS_THRESHOLD
                 && absY <= SINGLE_AXIS_LOW_PASS_THRESHOLD) return;
@@ -137,12 +157,25 @@ public class GyroControl implements SensorEventListener, PlatformGrabListener {
     }
 
     /**
-     * Zero out sensor values that are smaller than the expected stationary noise.
-     * Values above the floor are kept untouched so deliberate slow tilts still work.
+     * Track how fast the phone is really rotating, using the sensor timestamps so the result does
+     * not depend on the sample rate.
+     * @return false if this sample should be skipped (bad time step)
      */
-    private static void filterStationaryNoise(float[] angleDifference) {
-        if (Math.abs(angleDifference[1]) < STATIONARY_NOISE_FLOOR) angleDifference[1] = 0f;
-        if (Math.abs(angleDifference[2]) < STATIONARY_NOISE_FLOOR) angleDifference[2] = 0f;
+    private boolean updateHeldStill(long timestampNanos) {
+        long previous = mLastTimestamp;
+        mLastTimestamp = timestampNanos;
+        if (previous == 0) return false;
+        float dt = (timestampNanos - previous) / 1_000_000_000f;
+        if (dt < 0.0005f || dt > 0.25f) return false;
+
+        float speed = (float) Math.hypot(mAngleDifference[1], mAngleDifference[2]) / dt;
+        mSmoothedSpeed += (speed - mSmoothedSpeed) * Math.min(1f, dt / SPEED_SMOOTHING_SECONDS);
+        if (mHeldStill) {
+            if (mSmoothedSpeed > STILL_EXIT_SPEED) mHeldStill = false;
+        } else if (mSmoothedSpeed < STILL_ENTER_SPEED) {
+            mHeldStill = true;
+        }
+        return true;
     }
 
     /** Update the axis mapping in accordance to activity rotation, used for initial rotation */
@@ -183,8 +216,16 @@ public class GyroControl implements SensorEventListener, PlatformGrabListener {
     public void onGrabState(boolean isGrabbing) {
         mWarmup = ROTATION_VECTOR_WARMUP_PERIOD;
         mShouldHandleEvents = isGrabbing;
-        // Don't carry a sub-threshold remainder (or an old average) across grab changes.
+        // Don't carry a remainder, an old average or an old speed across grab changes.
+        resetMotionState();
+    }
+
+    /** Forget everything learned about the current movement. */
+    private void resetMotionState() {
         mStoredX = mStoredY = 0;
+        mLastTimestamp = 0;
+        mSmoothedSpeed = 0;
+        mHeldStill = true;
         resetDamper();
     }
 
@@ -197,13 +238,17 @@ public class GyroControl implements SensorEventListener, PlatformGrabListener {
         mHistoryIndex ++;
         if(mHistoryIndex >= mAngleBuffer.length) mHistoryIndex = 0;
 
-        xTotal -= mAngleBuffer[mHistoryIndex][1];
-        yTotal -= mAngleBuffer[mHistoryIndex][2];
-
         System.arraycopy(newAngleDifference, 0, mAngleBuffer[mHistoryIndex], 0, 3);
 
-        xTotal += mAngleBuffer[mHistoryIndex][1];
-        yTotal += mAngleBuffer[mHistoryIndex][2];
+        // Sum the buffer each time: a running total built from += and -= keeps a tiny leftover
+        // from float rounding that never goes back to exactly zero.
+        float x = 0, y = 0;
+        for (float[] angle : mAngleBuffer) {
+            x += angle[1];
+            y += angle[2];
+        }
+        xTotal = x;
+        yTotal = y;
 
         // compute the moving average
         xAverage = xTotal / mAngleBuffer.length;
