@@ -10,4 +10,5 @@ void openLink(const char* link);
 jstring convertStringJVM(JNIEnv* srcEnv, JNIEnv* dstEnv, jstring srcStr);
 
 JNIEnv* get_attached_env(JavaVM* jvm);
+void save_jvm_string(JNIEnv* env, jstring src, char** dst);
 

@@ -181,10 +181,6 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         }
         if(mouseCursorIndex == -1) return false; // we cant consoom that, theres no mice!
 
-        // Make sure we grabbed the mouse if necessary
-        // Avoid going through the JNI each time.
-        updateGrabState(Platform.isGrabbing());
-
         switch(event.getActionMasked()) {
             case MotionEvent.ACTION_HOVER_MOVE:
                 Platform.cursorX = event.getX(mouseCursorIndex) / cursorRatioX;
