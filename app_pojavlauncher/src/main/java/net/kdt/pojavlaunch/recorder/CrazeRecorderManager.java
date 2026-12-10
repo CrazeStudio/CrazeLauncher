@@ -5,8 +5,8 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.media.projection.MediaProjectionManager;
-import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.DisplayMetrics;
 import android.widget.Toast;
 
@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat;
 
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
+import net.kdt.pojavlaunch.game.GameView;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 import java.lang.ref.WeakReference;
@@ -23,7 +24,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Controls recording. Recording now produces two layers (game / controls) from the app's own
+ * views instead of capturing the screen, see {@link CrazeLayerRecorder}. Nothing is hidden on
+ * screen while recording.
+ */
 public class CrazeRecorderManager {
+    /** No longer used: recording does not need the screen capture permission. */
     public static final int REQUEST_CODE_MEDIA_PROJECTION = 9912;
     public static final int REQUEST_CODE_AUDIO_PERMISSION = 9913;
 
@@ -39,6 +46,18 @@ public class CrazeRecorderManager {
 
     private WeakReference<ControlLayout> mControlLayoutRef;
     private final List<RecordStateListener> mListeners = new ArrayList<>();
+
+    private CrazeLayerRecorder mRecorder;
+    private long mStartTime, mPausedTotal, mPauseStart;
+    private final Handler mTimerHandler = new Handler(Looper.getMainLooper());
+    private final Runnable mTimerRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (mCurrentState != STATE_RECORDING) return;
+            updateDuration(System.currentTimeMillis() - mStartTime - mPausedTotal);
+            mTimerHandler.postDelayed(this, 1000);
+        }
+    };
 
     public interface RecordStateListener {
         void onStateChanged(int state);
@@ -118,90 +137,89 @@ public class CrazeRecorderManager {
             }
         }
 
-        // Request MediaProjection Screen Capture permission
-        MediaProjectionManager projectionManager = (MediaProjectionManager) activity.getSystemService(Context.MEDIA_PROJECTION_SERVICE);
-        if (projectionManager != null) {
-            activity.startActivityForResult(projectionManager.createScreenCaptureIntent(), REQUEST_CODE_MEDIA_PROJECTION);
-        } else {
-            Toast.makeText(activity, "MediaProjection service not available on this device", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    public void onMediaProjectionResult(Activity activity, int resultCode, Intent data) {
-        if (resultCode != Activity.RESULT_OK || data == null) {
-            Toast.makeText(activity, "Screen capture permission was declined", Toast.LENGTH_SHORT).show();
+        ControlLayout controls = getControlLayout();
+        GameView gameView = controls != null ? controls.getGameSurface() : null;
+        if (controls == null || gameView == null || gameView.getWidth() <= 0 || gameView.getHeight() <= 0) {
+            Toast.makeText(activity, "The game is not ready to record yet", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        DisplayMetrics metrics = new DisplayMetrics();
-        activity.getWindowManager().getDefaultDisplay().getRealMetrics(metrics);
-
-        int screenW = Math.max(metrics.widthPixels, metrics.heightPixels); // Landscape width
-        int screenH = Math.min(metrics.widthPixels, metrics.heightPixels); // Landscape height
-        int dpi = metrics.densityDpi;
-
+        // Output size: the chosen resolution, with the game view's aspect ratio.
+        int srcW = Math.max(gameView.getWidth(), gameView.getHeight());
+        int srcH = Math.min(gameView.getWidth(), gameView.getHeight());
         int targetResolution = LauncherPreferences.PREF_RECORDER_RESOLUTION;
         int targetWidth, targetHeight;
-
-        if (targetResolution == 720) {
-            targetHeight = 720;
-            targetWidth = (int) (720f * ((float) screenW / screenH));
-        } else if (targetResolution == 1080) {
-            targetHeight = 1080;
-            targetWidth = (int) (1080f * ((float) screenW / screenH));
+        if (targetResolution == 720 || targetResolution == 1080) {
+            targetHeight = targetResolution;
+            targetWidth = (int) (targetResolution * ((float) srcW / srcH));
         } else {
-            // Native resolution
-            targetWidth = screenW;
-            targetHeight = screenH;
+            targetWidth = srcW;
+            targetHeight = srcH;
         }
-
-        // Enforce even dimensions
         targetWidth = (targetWidth / 2) * 2;
         targetHeight = (targetHeight / 2) * 2;
 
-        int fps = LauncherPreferences.PREF_RECORDER_FPS;
-        int bitrate = LauncherPreferences.PREF_RECORDER_BITRATE;
-        boolean micEnabled = LauncherPreferences.PREF_RECORDER_MIC_ENABLED;
-
-        // Apply invisible controls if requested
-        if (LauncherPreferences.PREF_RECORDER_EXCLUDE_CONTROLS) {
-            setControlsHidden(true);
+        try {
+            mRecorder = new CrazeLayerRecorder(activity, gameView, controls, targetWidth, targetHeight,
+                    LauncherPreferences.PREF_RECORDER_FPS, LauncherPreferences.PREF_RECORDER_BITRATE,
+                    LauncherPreferences.PREF_RECORDER_MIC_ENABLED, this::onRecorderFailure);
+            mRecorder.start();
+        } catch (Throwable t) {
+            mRecorder = null;
+            onRecordingError(t.getMessage());
+            return;
         }
-
-        Intent serviceIntent = new Intent(activity, CrazeRecorderService.class);
-        serviceIntent.setAction(CrazeRecorderService.ACTION_START);
-        serviceIntent.putExtra(CrazeRecorderService.EXTRA_RESULT_CODE, resultCode);
-        serviceIntent.putExtra(CrazeRecorderService.EXTRA_DATA, data);
-        serviceIntent.putExtra(CrazeRecorderService.EXTRA_WIDTH, targetWidth);
-        serviceIntent.putExtra(CrazeRecorderService.EXTRA_HEIGHT, targetHeight);
-        serviceIntent.putExtra(CrazeRecorderService.EXTRA_DPI, dpi);
-        serviceIntent.putExtra(CrazeRecorderService.EXTRA_FPS, fps);
-        serviceIntent.putExtra(CrazeRecorderService.EXTRA_BITRATE, bitrate);
-        serviceIntent.putExtra(CrazeRecorderService.EXTRA_MIC_ENABLED, micEnabled);
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            activity.startForegroundService(serviceIntent);
-        } else {
-            activity.startService(serviceIntent);
-        }
+        mPausedTotal = 0;
+        mStartTime = System.currentTimeMillis();
+        onRecordingStarted(mRecorder.getGameFile().getAbsolutePath());
+        mTimerHandler.post(mTimerRunnable);
+        Toast.makeText(activity, "Recording: game + controls layers", Toast.LENGTH_SHORT).show();
     }
 
+    private void onRecorderFailure(String message) {
+        Tools.runOnUiThread(() -> {
+            CrazeLayerRecorder recorder = mRecorder;
+            mRecorder = null;
+            if (recorder != null) recorder.stop();
+            mTimerHandler.removeCallbacks(mTimerRunnable);
+            onRecordingError(message);
+        });
+    }
+
+    /** Kept for compatibility: recording no longer asks for screen capture. */
+    public void onMediaProjectionResult(Activity activity, int resultCode, Intent data) {}
+
     public void pause(Context context) {
-        Intent intent = new Intent(context, CrazeRecorderService.class);
-        intent.setAction(CrazeRecorderService.ACTION_PAUSE);
-        context.startService(intent);
+        if (mRecorder == null || mCurrentState != STATE_RECORDING) return;
+        mRecorder.pause();
+        mPauseStart = System.currentTimeMillis();
+        mTimerHandler.removeCallbacks(mTimerRunnable);
+        onRecordingPaused();
     }
 
     public void resume(Context context) {
-        Intent intent = new Intent(context, CrazeRecorderService.class);
-        intent.setAction(CrazeRecorderService.ACTION_RESUME);
-        context.startService(intent);
+        if (mRecorder == null || mCurrentState != STATE_PAUSED) return;
+        mRecorder.resume();
+        mPausedTotal += System.currentTimeMillis() - mPauseStart;
+        onRecordingResumed();
+        mTimerHandler.post(mTimerRunnable);
     }
 
     public void stop(Context context) {
-        Intent intent = new Intent(context, CrazeRecorderService.class);
-        intent.setAction(CrazeRecorderService.ACTION_STOP);
-        context.startService(intent);
+        CrazeLayerRecorder recorder = mRecorder;
+        mRecorder = null;
+        mTimerHandler.removeCallbacks(mTimerRunnable);
+        if (recorder == null) {
+            onRecordingStopped(mLastSavedFilePath);
+            return;
+        }
+        boolean saved = recorder.stop();
+        String path = recorder.getGameFile() != null ? recorder.getGameFile().getAbsolutePath() : null;
+        onRecordingStopped(path);
+        if (saved) {
+            Tools.runOnUiThread(() -> Toast.makeText(context.getApplicationContext(),
+                    "Saved game + controls layers in Recordings", Toast.LENGTH_LONG).show());
+        }
     }
 
     public void toggleGhostControls() {
@@ -239,14 +257,11 @@ public class CrazeRecorderManager {
         return mControlLayoutRef != null ? mControlLayoutRef.get() : null;
     }
 
-    // Called from Service
+    // State callbacks. Controls are no longer hidden while recording: they are their own layer.
     void onRecordingStarted(String outputFile) {
         mCurrentState = STATE_RECORDING;
         mCurrentDurationMillis = 0;
         mLastSavedFilePath = outputFile;
-        if (LauncherPreferences.PREF_RECORDER_EXCLUDE_CONTROLS) {
-            setControlsHidden(true);
-        }
         notifyStateChanged();
     }
 
@@ -264,7 +279,6 @@ public class CrazeRecorderManager {
         mCurrentState = STATE_IDLE;
         mCurrentDurationMillis = 0;
         mLastSavedFilePath = outputFile;
-        // Restore controls visibility when recording stops
         setControlsHidden(false);
         notifyStateChanged();
     }
