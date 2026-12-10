@@ -3,11 +3,13 @@ package net.kdt.pojavlaunch.game.platform;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.InputDevice;
 import android.view.Surface;
 import android.view.View;
 
+import net.kdt.pojavlaunch.Logger;
 import net.kdt.pojavlaunch.awt.AWTBridge;
 import net.kdt.pojavlaunch.game.GameView;
 import net.kdt.pojavlaunch.game.GameActivity;
@@ -30,7 +32,9 @@ import net.kdt.pojavlaunch.game.platform.input.gamepad.GenericGamepad;
 import net.kdt.pojavlaunch.game.platform.input.gamepad.SDLGamepad;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import fr.spse.gamepad_remapper.RemapperManager;
 import fr.spse.gamepad_remapper.RemapperView;
@@ -44,6 +48,11 @@ import git.mojo.sdl.SDLControllerManager;
 public class Platform {
     // Always reset cursor on grab lost - makes it move to the center as should if the game didn't move it
     private static final boolean RESET_CURSOR_UNGRAB = true;
+    // Camera drift tracing: every few seconds, log which code is sending cursor movement.
+    private static final long TRACE_WINDOW_MS = 5000;
+    private static final Map<String, double[]> sTraceSources = new LinkedHashMap<>();
+    private static long sTraceWindowStart = 0;
+    private static double sTraceLastX, sTraceLastY;
     public static PlatformBackend PLATFORM = new DummyBackend();
     public static double cursorX;
     public static double cursorY;
@@ -184,6 +193,10 @@ public class Platform {
      */
     public static void createGenericGamepad(InputDevice device, View touchpadView){
         if(mHostView == null || mInputManager == null) return; // Running in minimal mode
+        // Record which device turned the launcher into "gamepad mode", for camera drift tracing.
+        String deviceName = device != null ? device.getName() + " (id " + device.getId() + ")" : "unknown";
+        Log.i("CameraDrift", "Gamepad mode enabled by input device: " + deviceName);
+        Logger.appendToLog("[CameraDrift] Gamepad mode enabled by input device: " + deviceName);
         Gamepad gamepad = new Gamepad(device, DefaultDataProvider.INSTANCE, touchpadView);
         setPlatformGamepad(new GenericGamepad(mHostView.getContext(), mInputManager, gamepad));
     }
@@ -226,7 +239,53 @@ public class Platform {
     public static void sendCursorPosition() {
         if(mCursorImplementor != null) mCursorImplementor.onCursorPosition();
         if (!isGrabbing) clampCursorPosition();
+        if (isGrabbing) traceCursorSource();
         PLATFORM.sendMousePosition(Math.floor(Platform.cursorX), Math.floor(Platform.cursorY), isGrabbing);
+    }
+
+    /**
+     * Camera drift tracing. While the cursor is grabbed (in-game camera control), counts how often
+     * and how far each piece of code moves the cursor, and writes a one-line summary every few
+     * seconds. If the camera moves with no finger on the screen, the source shows up here.
+     * Search the game log for "CameraDrift".
+     */
+    private static void traceCursorSource() {
+        double moved = Math.abs(cursorX - sTraceLastX) + Math.abs(cursorY - sTraceLastY);
+        sTraceLastX = cursorX;
+        sTraceLastY = cursorY;
+        // 0 = Thread.getStackTrace, 1 = this method, 2 = sendCursorPosition, 3 = the caller
+        StackTraceElement[] stack = Thread.currentThread().getStackTrace();
+        String source = "unknown";
+        if (stack.length > 3) {
+            String cls = stack[3].getClassName();
+            source = cls.substring(cls.lastIndexOf('.') + 1) + "." + stack[3].getMethodName();
+        }
+        long now = SystemClock.uptimeMillis();
+        String summary = null;
+        synchronized (sTraceSources) {
+            if (sTraceWindowStart == 0) sTraceWindowStart = now;
+            double[] entry = sTraceSources.get(source);
+            if (entry == null) {
+                entry = new double[2];
+                sTraceSources.put(source, entry);
+            }
+            entry[0] += 1;
+            entry[1] += moved;
+            if (now - sTraceWindowStart >= TRACE_WINDOW_MS) {
+                StringBuilder sb = new StringBuilder("Cursor moves in the last 5s (calls / pixels):");
+                for (Map.Entry<String, double[]> e : sTraceSources.entrySet()) {
+                    sb.append(' ').append(e.getKey()).append('=')
+                            .append((int) e.getValue()[0]).append('/').append((int) e.getValue()[1]);
+                }
+                summary = sb.toString();
+                sTraceSources.clear();
+                sTraceWindowStart = now;
+            }
+        }
+        if (summary != null) {
+            Log.i("CameraDrift", summary);
+            Logger.appendToLog("[CameraDrift] " + summary);
+        }
     }
 
     /**
