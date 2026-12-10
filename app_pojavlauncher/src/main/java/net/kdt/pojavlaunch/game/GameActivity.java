@@ -316,14 +316,14 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     public void onResume() {
         super.onResume();
         ContextExecutor.setActivity(this);
-        if(PREF_ENABLE_GYRO) mGyroControl.enable();
+        if(PREF_ENABLE_GYRO && mGyroControl != null) mGyroControl.enable();
         PLATFORM.setHovered(true);
     }
 
     @Override
     protected void onPause() {
         ContextExecutor.clearActivity();
-        mGyroControl.disable();
+        if(mGyroControl != null) mGyroControl.disable();
         // Avoid going through the JNI each time.
         if (Platform.isGrabbing()){
             CallbackBridge.sendKeyPress(KeyEvent.KEYCODE_ESCAPE);
@@ -355,6 +355,10 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         super.onDestroy();
         if(mRecorderFloatingHUD != null) {
             mRecorderFloatingHUD.detach();
+        }
+        if (mServiceBinder != null) {
+            try { unbindService(this); } catch (Throwable ignored) {}
+            mServiceBinder = null;
         }
         ContextExecutor.clearActivity();
     }
@@ -586,13 +590,22 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     public void onServiceConnected(ComponentName name, IBinder service) {
         GameService.LocalBinder localBinder = (GameService.LocalBinder) service;
         mServiceBinder = localBinder;
-        launcherGLView.start(localBinder.isActive);
+        // Defensive: only (re)start the game surface if the view is ready. If start() is invoked
+        // multiple times (service reconnect), GameView.start() now removes the old surface first.
+        if (launcherGLView != null) {
+            launcherGLView.start(localBinder.isActive);
+        }
         localBinder.isActive = true;
     }
 
     @Override
     public void onServiceDisconnected(ComponentName name) {
-
+        // The service died or was unbound. Clear the binder so a reconnect doesn't operate on
+        // stale state, and mark the game as not active so the surface can be restarted cleanly.
+        if (mServiceBinder != null) {
+            mServiceBinder.isActive = false;
+            mServiceBinder = null;
+        }
     }
 
     /*
