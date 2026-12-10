@@ -1,21 +1,14 @@
 package net.kdt.pojavlaunch.recorder;
 
-import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.DisplayMetrics;
 import android.widget.Toast;
-
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
-import net.kdt.pojavlaunch.game.GameView;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 import java.lang.ref.WeakReference;
@@ -25,13 +18,13 @@ import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Controls recording. Recording now produces two layers (game / controls) from the app's own
- * views instead of capturing the screen, see {@link CrazeLayerRecorder}. Nothing is hidden on
- * screen while recording.
+ * Controls recording. It records the on-screen control buttons as their own video, see
+ * {@link CrazeLayerRecorder}. Nothing is hidden on screen while recording.
  */
 public class CrazeRecorderManager {
     /** No longer used: recording does not need the screen capture permission. */
     public static final int REQUEST_CODE_MEDIA_PROJECTION = 9912;
+    /** No longer used: the controls video has no audio. */
     public static final int REQUEST_CODE_AUDIO_PERMISSION = 9913;
 
     public static final int STATE_IDLE = 0;
@@ -129,24 +122,15 @@ public class CrazeRecorderManager {
             return;
         }
 
-        // Check microphone permission if mic audio is enabled
-        if (LauncherPreferences.PREF_RECORDER_MIC_ENABLED) {
-            if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_CODE_AUDIO_PERMISSION);
-                return;
-            }
-        }
-
         ControlLayout controls = getControlLayout();
-        GameView gameView = controls != null ? controls.getGameSurface() : null;
-        if (controls == null || gameView == null || gameView.getWidth() <= 0 || gameView.getHeight() <= 0) {
-            Toast.makeText(activity, "The game is not ready to record yet", Toast.LENGTH_SHORT).show();
+        if (controls == null || controls.getWidth() <= 0 || controls.getHeight() <= 0) {
+            Toast.makeText(activity, "The controls are not ready to record yet", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // Output size: the chosen resolution, with the game view's aspect ratio.
-        int srcW = Math.max(gameView.getWidth(), gameView.getHeight());
-        int srcH = Math.min(gameView.getWidth(), gameView.getHeight());
+        // Output size: the chosen resolution, with the screen's aspect ratio.
+        int srcW = Math.max(controls.getWidth(), controls.getHeight());
+        int srcH = Math.min(controls.getWidth(), controls.getHeight());
         int targetResolution = LauncherPreferences.PREF_RECORDER_RESOLUTION;
         int targetWidth, targetHeight;
         if (targetResolution == 720 || targetResolution == 1080) {
@@ -160,9 +144,9 @@ public class CrazeRecorderManager {
         targetHeight = (targetHeight / 2) * 2;
 
         try {
-            mRecorder = new CrazeLayerRecorder(activity, gameView, controls, targetWidth, targetHeight,
+            mRecorder = new CrazeLayerRecorder(activity, controls, targetWidth, targetHeight,
                     LauncherPreferences.PREF_RECORDER_FPS, LauncherPreferences.PREF_RECORDER_BITRATE,
-                    LauncherPreferences.PREF_RECORDER_MIC_ENABLED, this::onRecorderFailure);
+                    this::onRecorderFailure);
             mRecorder.start();
         } catch (Throwable t) {
             mRecorder = null;
@@ -171,9 +155,9 @@ public class CrazeRecorderManager {
         }
         mPausedTotal = 0;
         mStartTime = System.currentTimeMillis();
-        onRecordingStarted(mRecorder.getGameFile().getAbsolutePath());
+        onRecordingStarted(mRecorder.getOutputFile().getAbsolutePath());
         mTimerHandler.post(mTimerRunnable);
-        Toast.makeText(activity, "Recording: game + controls layers", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, "Recording the controls", Toast.LENGTH_SHORT).show();
     }
 
     private void onRecorderFailure(String message) {
@@ -214,11 +198,11 @@ public class CrazeRecorderManager {
             return;
         }
         boolean saved = recorder.stop();
-        String path = recorder.getGameFile() != null ? recorder.getGameFile().getAbsolutePath() : null;
-        onRecordingStopped(path);
+        File file = recorder.getOutputFile();
+        onRecordingStopped(file != null ? file.getAbsolutePath() : null);
         if (saved) {
             Tools.runOnUiThread(() -> Toast.makeText(context.getApplicationContext(),
-                    "Saved game + controls layers in Recordings", Toast.LENGTH_LONG).show());
+                    "Saved the controls video in Recordings", Toast.LENGTH_LONG).show());
         }
     }
 
@@ -257,7 +241,7 @@ public class CrazeRecorderManager {
         return mControlLayoutRef != null ? mControlLayoutRef.get() : null;
     }
 
-    // State callbacks. Controls are no longer hidden while recording: they are their own layer.
+    // State callbacks. Controls are no longer hidden while recording.
     void onRecordingStarted(String outputFile) {
         mCurrentState = STATE_RECORDING;
         mCurrentDurationMillis = 0;
