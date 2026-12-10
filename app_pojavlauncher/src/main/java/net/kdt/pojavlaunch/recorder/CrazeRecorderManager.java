@@ -1,14 +1,20 @@
 package net.kdt.pojavlaunch.recorder;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.widget.Toast;
 
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
+import net.kdt.pojavlaunch.game.GameView;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 import java.io.File;
@@ -19,13 +25,12 @@ import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Controls recording. It records the on-screen control buttons as their own video, see
+ * Controls recording. It records the game from its own render surface, see
  * {@link CrazeLayerRecorder}. Nothing is hidden on screen while recording.
  */
 public class CrazeRecorderManager {
     /** No longer used: recording does not need the screen capture permission. */
     public static final int REQUEST_CODE_MEDIA_PROJECTION = 9912;
-    /** No longer used: the controls video has no audio. */
     public static final int REQUEST_CODE_AUDIO_PERMISSION = 9913;
 
     public static final int STATE_IDLE = 0;
@@ -123,15 +128,24 @@ public class CrazeRecorderManager {
             return;
         }
 
+        // Check microphone permission if mic audio is enabled
+        if (LauncherPreferences.PREF_RECORDER_MIC_ENABLED) {
+            if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_CODE_AUDIO_PERMISSION);
+                return;
+            }
+        }
+
         ControlLayout controls = getControlLayout();
-        if (controls == null || controls.getWidth() <= 0 || controls.getHeight() <= 0) {
-            Toast.makeText(activity, "The controls are not ready to record yet", Toast.LENGTH_SHORT).show();
+        GameView gameView = controls != null ? controls.getGameSurface() : null;
+        if (controls == null || gameView == null || gameView.getWidth() <= 0 || gameView.getHeight() <= 0) {
+            Toast.makeText(activity, "The game is not ready to record yet", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // Output size: the chosen resolution, with the screen's aspect ratio.
-        int srcW = Math.max(controls.getWidth(), controls.getHeight());
-        int srcH = Math.min(controls.getWidth(), controls.getHeight());
+        // Output size: the chosen resolution, with the game view's aspect ratio.
+        int srcW = Math.max(gameView.getWidth(), gameView.getHeight());
+        int srcH = Math.min(gameView.getWidth(), gameView.getHeight());
         int targetResolution = LauncherPreferences.PREF_RECORDER_RESOLUTION;
         int targetWidth, targetHeight;
         if (targetResolution == 720 || targetResolution == 1080) {
@@ -145,9 +159,9 @@ public class CrazeRecorderManager {
         targetHeight = (targetHeight / 2) * 2;
 
         try {
-            mRecorder = new CrazeLayerRecorder(activity, controls, targetWidth, targetHeight,
+            mRecorder = new CrazeLayerRecorder(activity, gameView, controls, targetWidth, targetHeight,
                     LauncherPreferences.PREF_RECORDER_FPS, LauncherPreferences.PREF_RECORDER_BITRATE,
-                    this::onRecorderFailure);
+                    LauncherPreferences.PREF_RECORDER_MIC_ENABLED, this::onRecorderFailure);
             mRecorder.start();
         } catch (Throwable t) {
             mRecorder = null;
@@ -158,7 +172,7 @@ public class CrazeRecorderManager {
         mStartTime = System.currentTimeMillis();
         onRecordingStarted(mRecorder.getOutputFile().getAbsolutePath());
         mTimerHandler.post(mTimerRunnable);
-        Toast.makeText(activity, "Recording the controls", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, "Recording the game", Toast.LENGTH_SHORT).show();
     }
 
     private void onRecorderFailure(String message) {
@@ -201,10 +215,9 @@ public class CrazeRecorderManager {
         boolean saved = recorder.stop();
         File file = recorder.getOutputFile();
         onRecordingStopped(file != null ? file.getAbsolutePath() : null);
-        if (saved) {
-            Tools.runOnUiThread(() -> Toast.makeText(context.getApplicationContext(),
-                    "Saved the controls video in Recordings", Toast.LENGTH_LONG).show());
-        }
+        Tools.runOnUiThread(() -> Toast.makeText(context.getApplicationContext(),
+                saved ? "Saved the game video in Recordings"
+                        : "Recording was too short to save", Toast.LENGTH_LONG).show());
     }
 
     public void toggleGhostControls() {
