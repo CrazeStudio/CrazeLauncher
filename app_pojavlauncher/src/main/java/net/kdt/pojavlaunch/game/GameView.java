@@ -102,12 +102,10 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         if (Tools.isAndroid8OrHigher()) setUpPointerCapture();
         mInGUIProcessor.setAbstractTouchpad(mCursorView);
         mRefreshOnly = isAlreadyRunning;
-        // Remove any previously-added surface view so the service reconnecting and calling
-        // start() again doesn't stack multiple surfaces (which caused flickering/blinking and
-        // rendering conflicts between the stale and the new surface).
-        if (mSurface != null) {
-            this.removeView(mSurface);
-        }
+        // Don't recreate the surface if one already exists (e.g., service reconnect).
+        // Destroying a surface while the game is rendering crashes the game; stacking
+        // multiple surfaces causes blinking and rendering conflicts.
+        if (mSurface != null) return;
         mSurface = mSurfaceProvider.create(getContext(), this);
         this.addView(mSurface);
         this.mCursorView.bringToFront();

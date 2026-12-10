@@ -228,6 +228,7 @@ final class CrazeLayerRecorder {
      */
     private void drawToSurface(Surface surface, Bitmap bitmap) {
         Canvas canvas = surface.lockCanvas(null);
+        if (canvas == null) return;  // Surface not ready; skip this frame instead of crashing
         try {
             canvas.drawBitmap(bitmap, null, mDst, mPaint);
         } finally {
