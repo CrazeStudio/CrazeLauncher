@@ -244,7 +244,7 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
 
     private void selectType(String type) {
         mSearchFilters.projectType = type;
-        mSearchFilters.isModpack = "modpack".equals(type); if ("mod".equals(type) && (mSearchFilters.mcVersion == null || mSearchFilters.mcVersion.isEmpty()) && (mSearchFilters.modLoader == null || mSearchFilters.modLoader.isEmpty())) { Instance inst = Instances.loadSelectedInstance(); if (inst != null) { if (inst.version != null && !inst.version.isEmpty()) mSearchFilters.mcVersion = inst.version; if (inst.modLoader != null && !inst.modLoader.isEmpty() && !"vanilla".equalsIgnoreCase(inst.modLoader)) mSearchFilters.modLoader = inst.modLoader.toLowerCase(); } }
+        mSearchFilters.isModpack = "modpack".equals(type); if ("mod".equals(type) && (mSearchFilters.mcVersion == null || mSearchFilters.mcVersion.isEmpty()) && (mSearchFilters.modLoader == null || mSearchFilters.modLoader.isEmpty())) { Instance inst = Instances.loadSelectedInstance(); if (inst != null) { if (inst.getMinecraftVersion() != null && !inst.getMinecraftVersion().isEmpty()) mSearchFilters.mcVersion = inst.getMinecraftVersion(); if (inst.getModLoaderType() != null && !inst.getModLoaderType().isEmpty() && !"vanilla".equalsIgnoreCase(inst.getModLoaderType())) mSearchFilters.modLoader = inst.getModLoaderType().toLowerCase(); } }
         updateChipVisuals();
         updateFilterBadge();
         updateHeaderLabels(type);
