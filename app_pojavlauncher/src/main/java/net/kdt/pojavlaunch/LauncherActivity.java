@@ -279,7 +279,7 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
             throw new RuntimeException(e);
         }
 
-        IconCacheJanitor.runJanitor();
+        PojavApplication.sExecutorService.execute(IconCacheJanitor::runJanitor);
 
         // A solid window background avoids black flashes during screen transitions.
         getWindow().setBackgroundDrawable(new ColorDrawable(ContextCompat.getColor(this, R.color.background_app)));
