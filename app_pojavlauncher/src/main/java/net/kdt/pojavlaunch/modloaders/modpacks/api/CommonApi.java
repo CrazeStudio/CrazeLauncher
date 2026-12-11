@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -80,10 +81,9 @@ public class CommonApi implements ModpackApi {
                 if(searchResult != null) hasSuccessful = true;
                 else continue;
                 totalSize += searchResult.totalResultCount;
-            }catch (Exception e) {
-                cancelAllFutures(futures);
-                e.printStackTrace();
-                return null;
+            }catch (InterruptedException | ExecutionException e) {
+                                e.printStackTrace();
+                results[i] = null;
             }
         }
         if(!hasSuccessful) {
@@ -145,12 +145,22 @@ public class CommonApi implements ModpackApi {
             case Constants.SOURCE_MODRINTH:
                 return mModrinthApi;
             case Constants.SOURCE_CURSEFORGE:
-                if (mCurseforgeApi == null) return null;
+                if (mCurseforgeApi == null) throw new IllegalStateException("CurseForge API key not configured");
                 else return mCurseforgeApi;
             default:
                 throw new UnsupportedOperationException("Unknown API source: " + apiSource);
         }
     }
+
+    public String getModTitle(int apiSource, String projectId) {
+        switch (apiSource) {
+              case Constants.SOURCE_MODRINTH:
+                  return mModrinthApi.getModTitle(projectId);
+            case Constants.SOURCE_CURSEFORGE:
+                  return mCurseforgeApi != null ? mCurseforgeApi.getModTitle(projectId) : projectId;
+            default: return projectId;
+        }
+    }   
 
     public static short checkModpack(File outFile) {
         try (ZipFile zipFile = new ZipFile(outFile)) {
