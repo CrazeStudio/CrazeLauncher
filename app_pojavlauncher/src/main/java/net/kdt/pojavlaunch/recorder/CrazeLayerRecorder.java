@@ -3,10 +3,15 @@ package net.kdt.pojavlaunch.recorder;
 import android.app.Activity;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.Rect;
 import android.media.MediaRecorder;
 import android.media.MediaScannerConnection;
+import android.opengl.EGL14;
+import android.opengl.EGLConfig;
+import android.opengl.EGLContext;
+import android.opengl.EGLDisplay;
+import android.opengl.EGLSurface;
+import android.opengl.GLES20;
+import android.opengl.GLUtils;
 import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -26,6 +31,9 @@ import net.kdt.pojavlaunch.customcontrols.buttons.ControlInterface;
 import net.kdt.pojavlaunch.game.GameView;
 
 import java.io.File;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.FloatBuffer;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -56,11 +64,10 @@ final class CrazeLayerRecorder {
     private final int mWidth, mHeight, mFps, mBitrate;
     private final boolean mMic;
     private final Listener mListener;
-    private final Rect mDst;
-    private final Paint mPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
 
     private MediaRecorder mGameRecorder, mControlsRecorder;
     private Surface mGameSurface, mControlsSurface;
+    private GlSurfaceWriter mGameGlWriter, mControlsGlWriter;
     private File mGameFile, mControlsFile;
     private HandlerThread mWorkerThread, mCopyThread;
     private Handler mWorker, mCopy;
@@ -80,7 +87,6 @@ final class CrazeLayerRecorder {
         mBitrate = bitrate;
         mMic = mic;
         mListener = listener;
-        mDst = new Rect(0, 0, mWidth, mHeight);
     }
 
     File getOutputFile() {
@@ -185,7 +191,10 @@ final class CrazeLayerRecorder {
             copied = latch.await(FRAME_TIMEOUT_MS, TimeUnit.MILLISECONDS) && result[0] == PixelCopy.SUCCESS;
         }
         if (!copied) return;
-        drawToSurface(mGameSurface, mGameBitmap);
+        if (mGameGlWriter == null) {
+            mGameGlWriter = new GlSurfaceWriter(mGameSurface, mWidth, mHeight);
+        }
+        mGameGlWriter.draw(mGameBitmap);
         if (++mGameFrames >= MIN_VALID_FRAMES) mFirstFrame.countDown();
     }
 
@@ -201,7 +210,10 @@ final class CrazeLayerRecorder {
             }
         });
         if (latch.await(FRAME_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
-            drawToSurface(mControlsSurface, mControlsBitmap);
+            if (mControlsGlWriter == null) {
+                mControlsGlWriter = new GlSurfaceWriter(mControlsSurface, mWidth, mHeight);
+            }
+            mControlsGlWriter.draw(mControlsBitmap);
         }
     }
 
@@ -219,20 +231,6 @@ final class CrazeLayerRecorder {
             canvas.saveLayerAlpha(0, 0, view.getWidth(), view.getHeight(), Math.round(view.getAlpha() * 255));
             view.draw(canvas);
             canvas.restoreToCount(save);
-        }
-    }
-
-    /**
-     * Software canvas on purpose: a recorder surface does not reliably accept hardware canvases,
-     * and when frames silently go missing the video ends up corrupted.
-     */
-    private void drawToSurface(Surface surface, Bitmap bitmap) {
-        Canvas canvas = surface.lockCanvas(null);
-        if (canvas == null) return;  // Surface not ready; skip this frame instead of crashing
-        try {
-            canvas.drawBitmap(bitmap, null, mDst, mPaint);
-        } finally {
-            surface.unlockCanvasAndPost(canvas);
         }
     }
 
@@ -261,6 +259,22 @@ final class CrazeLayerRecorder {
     /** Stops recording and returns true if a valid game video was saved. */
     boolean stop() {
         mRunning = false;
+        if (mWorker != null) {
+            CountDownLatch glLatch = new CountDownLatch(1);
+            if (mWorker.post(() -> {
+                if (mGameGlWriter != null) {
+                    mGameGlWriter.release();
+                    mGameGlWriter = null;
+                }
+                if (mControlsGlWriter != null) {
+                    mControlsGlWriter.release();
+                    mControlsGlWriter = null;
+                }
+                glLatch.countDown();
+            })) {
+                try { glLatch.await(1500, TimeUnit.MILLISECONDS); } catch (InterruptedException ignored) {}
+            }
+        }
         if (mWorkerThread != null) {
             mWorkerThread.quitSafely();
             try { mWorkerThread.join(1500); } catch (InterruptedException ignored) {}
@@ -309,5 +323,215 @@ final class CrazeLayerRecorder {
     private static void discardRecorder(MediaRecorder recorder) {
         if (recorder == null) return;
         try { recorder.release(); } catch (Throwable ignored) {}
+    }
+
+    /**
+     * Renders Bitmaps onto a MediaRecorder input Surface via EGL14 + GLES20 so the GPU driver
+     * handles gralloc buffer format, tiling, and YUV color conversion cleanly.
+     */
+    private static final class GlSurfaceWriter {
+        private static final int EGL_RECORDABLE_ANDROID = 0x3142;
+        private static final String VERTEX_SHADER =
+                "attribute vec4 aPos;\n" +
+                "attribute vec2 aTex;\n" +
+                "varying vec2 vTex;\n" +
+                "void main() {\n" +
+                "    gl_Position = aPos;\n" +
+                "    vTex = aTex;\n" +
+                "}\n";
+        private static final String FRAGMENT_SHADER =
+                "precision mediump float;\n" +
+                "uniform sampler2D uTex;\n" +
+                "varying vec2 vTex;\n" +
+                "void main() {\n" +
+                "    gl_FragColor = texture2D(uTex, vTex);\n" +
+                "}\n";
+
+        private final int mWidth, mHeight;
+        private EGLDisplay mDisplay = EGL14.EGL_NO_DISPLAY;
+        private EGLContext mContext = EGL14.EGL_NO_CONTEXT;
+        private EGLSurface mEglSurface = EGL14.EGL_NO_SURFACE;
+        private int mProgram, mPosLoc, mTexLoc, mTexUniformLoc, mTextureId;
+        private boolean mTexInitialized;
+        private final FloatBuffer mVertexBuffer;
+
+        GlSurfaceWriter(Surface surface, int width, int height) {
+            mWidth = width;
+            mHeight = height;
+            float[] quad = {
+                    -1f, -1f, 0f, 1f,
+                     1f, -1f, 1f, 1f,
+                    -1f,  1f, 0f, 0f,
+                     1f,  1f, 1f, 0f
+            };
+            mVertexBuffer = ByteBuffer.allocateDirect(quad.length * 4)
+                    .order(ByteOrder.nativeOrder())
+                    .asFloatBuffer();
+            mVertexBuffer.put(quad).position(0);
+
+            mDisplay = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY);
+            if (mDisplay == EGL14.EGL_NO_DISPLAY) {
+                throw new IllegalStateException("Unable to get EGL14 display");
+            }
+            int[] version = new int[2];
+            if (!EGL14.eglInitialize(mDisplay, version, 0, version, 1)) {
+                throw new IllegalStateException("Unable to initialize EGL14");
+            }
+
+            EGLConfig config = chooseConfig(mDisplay);
+            int[] ctxAttrs = {EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE};
+            mContext = EGL14.eglCreateContext(mDisplay, config, EGL14.EGL_NO_CONTEXT, ctxAttrs, 0);
+            if (mContext == EGL14.EGL_NO_CONTEXT) {
+                throw new IllegalStateException("Failed to create EGLContext");
+            }
+
+            int[] surfAttrs = {EGL14.EGL_NONE};
+            mEglSurface = EGL14.eglCreateWindowSurface(mDisplay, config, surface, surfAttrs, 0);
+            if (mEglSurface == EGL14.EGL_NO_SURFACE) {
+                throw new IllegalStateException("Failed to create EGLSurface");
+            }
+
+            if (!EGL14.eglMakeCurrent(mDisplay, mEglSurface, mEglSurface, mContext)) {
+                throw new IllegalStateException("Failed to make EGLContext current");
+            }
+
+            mProgram = createProgram(VERTEX_SHADER, FRAGMENT_SHADER);
+            mPosLoc = GLES20.glGetAttribLocation(mProgram, "aPos");
+            mTexLoc = GLES20.glGetAttribLocation(mProgram, "aTex");
+            mTexUniformLoc = GLES20.glGetUniformLocation(mProgram, "uTex");
+
+            int[] tex = new int[1];
+            GLES20.glGenTextures(1, tex, 0);
+            mTextureId = tex[0];
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mTextureId);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
+        }
+
+        void draw(Bitmap bitmap) {
+            if (mDisplay == EGL14.EGL_NO_DISPLAY || mEglSurface == EGL14.EGL_NO_SURFACE) return;
+            EGL14.eglMakeCurrent(mDisplay, mEglSurface, mEglSurface, mContext);
+
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mTextureId);
+            if (!mTexInitialized) {
+                GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0);
+                mTexInitialized = true;
+            } else {
+                GLUtils.texSubImage2D(GLES20.GL_TEXTURE_2D, 0, 0, 0, bitmap);
+            }
+
+            GLES20.glViewport(0, 0, mWidth, mHeight);
+            GLES20.glClearColor(0f, 0f, 0f, 1f);
+            GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
+
+            GLES20.glUseProgram(mProgram);
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mTextureId);
+            GLES20.glUniform1i(mTexUniformLoc, 0);
+
+            mVertexBuffer.position(0);
+            GLES20.glEnableVertexAttribArray(mPosLoc);
+            GLES20.glVertexAttribPointer(mPosLoc, 2, GLES20.GL_FLOAT, false, 16, mVertexBuffer);
+
+            mVertexBuffer.position(2);
+            GLES20.glEnableVertexAttribArray(mTexLoc);
+            GLES20.glVertexAttribPointer(mTexLoc, 2, GLES20.GL_FLOAT, false, 16, mVertexBuffer);
+
+            GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+
+            GLES20.glDisableVertexAttribArray(mPosLoc);
+            GLES20.glDisableVertexAttribArray(mTexLoc);
+
+            EGL14.eglSwapBuffers(mDisplay, mEglSurface);
+        }
+
+        void release() {
+            if (mDisplay != EGL14.EGL_NO_DISPLAY) {
+                if (mEglSurface != EGL14.EGL_NO_SURFACE && mContext != EGL14.EGL_NO_CONTEXT) {
+                    EGL14.eglMakeCurrent(mDisplay, mEglSurface, mEglSurface, mContext);
+                    if (mTextureId != 0) {
+                        GLES20.glDeleteTextures(1, new int[]{mTextureId}, 0);
+                        mTextureId = 0;
+                    }
+                    if (mProgram != 0) {
+                        GLES20.glDeleteProgram(mProgram);
+                        mProgram = 0;
+                    }
+                }
+                EGL14.eglMakeCurrent(mDisplay, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT);
+                if (mEglSurface != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(mDisplay, mEglSurface);
+                if (mContext != EGL14.EGL_NO_CONTEXT) EGL14.eglDestroyContext(mDisplay, mContext);
+                EGL14.eglTerminate(mDisplay);
+            }
+            mDisplay = EGL14.EGL_NO_DISPLAY;
+            mContext = EGL14.EGL_NO_CONTEXT;
+            mEglSurface = EGL14.EGL_NO_SURFACE;
+        }
+
+        private static EGLConfig chooseConfig(EGLDisplay display) {
+            int[] attrsWithRecordable = {
+                    EGL14.EGL_RED_SIZE, 8,
+                    EGL14.EGL_GREEN_SIZE, 8,
+                    EGL14.EGL_BLUE_SIZE, 8,
+                    EGL14.EGL_ALPHA_SIZE, 8,
+                    EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
+                    EGL_RECORDABLE_ANDROID, 1,
+                    EGL14.EGL_NONE
+            };
+            EGLConfig[] configs = new EGLConfig[1];
+            int[] numConfigs = new int[1];
+            if (EGL14.eglChooseConfig(display, attrsWithRecordable, 0, configs, 0, 1, numConfigs, 0)
+                    && numConfigs[0] > 0) {
+                return configs[0];
+            }
+            int[] fallbackAttrs = {
+                    EGL14.EGL_RED_SIZE, 8,
+                    EGL14.EGL_GREEN_SIZE, 8,
+                    EGL14.EGL_BLUE_SIZE, 8,
+                    EGL14.EGL_ALPHA_SIZE, 8,
+                    EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
+                    EGL14.EGL_NONE
+            };
+            if (EGL14.eglChooseConfig(display, fallbackAttrs, 0, configs, 0, 1, numConfigs, 0)
+                    && numConfigs[0] > 0) {
+                return configs[0];
+            }
+            throw new IllegalStateException("Unable to find a suitable EGLConfig");
+        }
+
+        private static int createProgram(String vs, String fs) {
+            int vShader = loadShader(GLES20.GL_VERTEX_SHADER, vs);
+            int fShader = loadShader(GLES20.GL_FRAGMENT_SHADER, fs);
+            int program = GLES20.glCreateProgram();
+            GLES20.glAttachShader(program, vShader);
+            GLES20.glAttachShader(program, fShader);
+            GLES20.glLinkProgram(program);
+            GLES20.glDeleteShader(vShader);
+            GLES20.glDeleteShader(fShader);
+            int[] linked = new int[1];
+            GLES20.glGetProgramiv(program, GLES20.GL_LINK_STATUS, linked, 0);
+            if (linked[0] == 0) {
+                String info = GLES20.glGetProgramInfoLog(program);
+                GLES20.glDeleteProgram(program);
+                throw new IllegalStateException("Could not link GL program: " + info);
+            }
+            return program;
+        }
+
+        private static int loadShader(int type, String src) {
+            int shader = GLES20.glCreateShader(type);
+            GLES20.glShaderSource(shader, src);
+            GLES20.glCompileShader(shader);
+            int[] compiled = new int[1];
+            GLES20.glGetShaderiv(shader, GLES20.GL_COMPILE_STATUS, compiled, 0);
+            if (compiled[0] == 0) {
+                String info = GLES20.glGetShaderInfoLog(shader);
+                GLES20.glDeleteShader(shader);
+                throw new IllegalStateException("Could not compile GL shader: " + info);
+            }
+            return shader;
+        }
     }
 }
