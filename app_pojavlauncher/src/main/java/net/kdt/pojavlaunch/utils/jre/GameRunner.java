@@ -13,12 +13,14 @@ import net.kdt.pojavlaunch.JVersionList;
 import net.kdt.pojavlaunch.Logger;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.authenticator.accounts.Account;
+import net.kdt.pojavlaunch.game.GameActivity;
 import net.kdt.pojavlaunch.instances.Instance;
 import net.kdt.pojavlaunch.lifecycle.LifecycleAwareAlertDialog;
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
 import net.kdt.pojavlaunch.multirt.Runtime;
 import net.kdt.pojavlaunch.plugins.LibraryPlugin;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.tasks.AsyncAssetManager;
 import net.kdt.pojavlaunch.utils.DateUtils;
 import net.kdt.pojavlaunch.utils.DownloadUtils;
 import net.kdt.pojavlaunch.utils.FileUtils;
@@ -165,6 +167,7 @@ public class GameRunner {
                                   Instance instance, String versionId, File[] classpath, String rendererName) throws Throwable {
         if(!performAuthPing(activity, account)) account = account.toLocal();
 
+        GameActivity.updateLoadingProgress(10, "Checking memory & graphics...");
         int freeDeviceMemory = Tools.getFreeDeviceMemory(activity);
         int localeString;
         int freeAddressSpace = Architecture.is32BitsDevice() ? Tools.getMaxContinuousAddressSpaceSize() : -1;
@@ -236,12 +239,16 @@ public class GameRunner {
             }
         }
 
+        GameActivity.updateLoadingProgress(25, "Preparing game options & skins...");
+        AsyncAssetManager.extractDefaultSettings(activity, gamedir);
+        MCOptionUtils.load(gamedir.getAbsolutePath());
         GameOptionsUtils.fixOptions(isLtw);
 
         if(isLtw && GLInfoUtils.getGlInfo().forcedMsaa) {
             if(showDialog(activity, R.string.ltw_4x_msaa_warning_msg)) return;
         }
-
+        GameActivity.updateLoadingProgress(45, "Selecting Java runtime...");
+        
         int requiredJavaVersion = 8;
         if(versionInfo.javaVersion != null) requiredJavaVersion = versionInfo.javaVersion.majorVersion;
 
@@ -253,7 +260,8 @@ public class GameRunner {
 
         // Select the appropriate openGL version
         OldVersionsUtils.selectOpenGlVersion(versionInfo);
-
+        GameActivity.updateLoadingProgress(60, "Verifying classpath & JNA natives...");
+        
         ArrayList<String> launchClassPath = new ArrayList<>(classpath.length);
         for(File classpathEntry : classpath) {
             String entryPath = classpathEntry.getAbsolutePath();
@@ -297,7 +305,8 @@ public class GameRunner {
 
         // Clean any stale incompatible (6.1.6) JNA native cache files from previous runs
         JnaNativeManager.cleanStaleJnaCache();
-
+        GameActivity.updateLoadingProgress(75, "Staging native libraries...");
+        
         // Unify built-in native libraries from Tools.NATIVE_LIB_DIR into versionSpecificNativesDir
         // so that versionSpecificNativesDir contains a SINGLE flat directory of all required .so files.
         File nativeLibDirFile = new File(Tools.NATIVE_LIB_DIR);
@@ -406,6 +415,7 @@ public class GameRunner {
         Log.i("GameRunner", "Running with "+ launchArgs.toString());
 
         try {
+            GameActivity.updateLoadingProgress(90, "Booting JVM & Minecraft...");
             JavaRunner.nativeSetupExit(activity);
             JavaRunner.startJvm(runtime, javaArgList, launchClassPath, versionInfo.mainClass, launchArgs);
         }catch (VMLoadException e) {
