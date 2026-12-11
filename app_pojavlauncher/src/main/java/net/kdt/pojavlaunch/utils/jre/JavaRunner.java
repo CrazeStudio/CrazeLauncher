@@ -302,7 +302,7 @@ public class JavaRunner {
         runtimeArgs.addAll(getJavaArgs(runtimeHomeDir.getAbsolutePath(), vmArgs));
         boolean hasCustomGc = false;
         for (String arg : runtimeArgs) if (arg.startsWith("-XX:+Use") && arg.endsWith("GC")) hasCustomGc = true;
-        if (!hasCustomGc) for (String flag : java.util.Arrays.asList("-XX:+UseG1GC", "-XX:G1NewSizePercent=20", "-XX:G1ReservePercent=20", "-XX:MaxGCPauseMillis=25", "-XX:G1HeapRegionSize=32M", "-XX:+ParallelRefProcEnabled", "-XX:+AlwaysPreTouch", "-XX:+PerfDisableSharedMem")) if (!runtimeArgs.contains(flag)) runtimeArgs.add(flag);
+        if (!hasCustomGc) for (String flag : java.util.Arrays.asList("-XX:+UseG1GC", "-XX:+UnlockExperimentalVMOptions", "-XX:G1NewSizePercent=20", "-XX:G1ReservePercent=20", "-XX:MaxGCPauseMillis=25", "-XX:+ParallelRefProcEnabled", "-XX:+AlwaysPreTouch", "-XX:+PerfDisableSharedMem")) if (!runtimeArgs.contains(flag)) runtimeArgs.add(flag);
 
 
         runtimeArgs.add("-XX:ActiveProcessorCount=" + java.lang.Runtime.getRuntime().availableProcessors());
