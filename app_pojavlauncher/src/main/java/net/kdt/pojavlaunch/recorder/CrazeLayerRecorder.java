@@ -3,12 +3,14 @@ package net.kdt.pojavlaunch.recorder;
 import android.app.Activity;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.media.MediaCodecInfo;
 import android.media.MediaRecorder;
 import android.media.MediaScannerConnection;
 import android.opengl.EGL14;
 import android.opengl.EGLConfig;
 import android.opengl.EGLContext;
 import android.opengl.EGLDisplay;
+import android.opengl.EGLExt;
 import android.opengl.EGLSurface;
 import android.opengl.GLES20;
 import android.opengl.GLUtils;
@@ -148,6 +150,11 @@ final class CrazeLayerRecorder {
         recorder.setVideoSize(mWidth, mHeight);
         recorder.setVideoFrameRate(mFps);
         recorder.setVideoEncodingBitRate(mBitrate);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                recorder.setVideoEncodingProfileLevel(MediaCodecInfo.CodecProfileLevel.AVCProfileHigh, MediaCodecInfo.CodecProfileLevel.AVCLevel41);
+            } catch (Throwable ignored) {}
+        }
         recorder.setOutputFile(file.getAbsolutePath());
         recorder.prepare();
         return recorder;
@@ -170,7 +177,7 @@ final class CrazeLayerRecorder {
                 }
             }
             long interval = 1000L / mFps;
-            mWorker.postDelayed(this, Math.max(0, interval - (SystemClock.uptimeMillis() - begin)));
+            mWorker.postDelayed(this, Math.max(1, interval - (SystemClock.uptimeMillis() - begin)));
         }
     };
 
@@ -443,7 +450,8 @@ final class CrazeLayerRecorder {
 
             GLES20.glDisableVertexAttribArray(mPosLoc);
             GLES20.glDisableVertexAttribArray(mTexLoc);
-
+            EGLExt.eglPresentationTimeANDROID(mDisplay, mEglSurface, System.nanoTime());
+            
             EGL14.eglSwapBuffers(mDisplay, mEglSurface);
         }
 
