@@ -4,7 +4,9 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.PorterDuff;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Bundle;
@@ -58,9 +60,9 @@ public final class LocalSkinManager {
     private static final String SKIN_FILE = "current_skin.png";
     private static final String PACK_NAME = "CrazeLocalSkin";
     // Version-independent: old versions ignore the new keys and new versions ignore what they replaced.
-    private static final String PACK_MCMETA = "{\n  \"pack\": {\n    \"pack_format\": 15,\n"
-            + "    \"supported_formats\": [1, 999],\n    \"min_format\": 1,\n    \"max_format\": 999,\n"
-            + "    \"description\": \"CrazeLauncher Local Offline Skin\"\n  }\n}\n";
+    private static final String PACK_MCMETA = "{\n \"pack\": {\n   \"pack_format\": 15,\n"
+            + "   \"supported_formats\": [1, 999],\n   \"min_format\": 1,\n   \"max_format\": 999,\n"
+            + "   \"description\": \"CrazeLauncher Local Offline Skin\"\n }\n}\n";
     private static final String[] DEFAULT_SKIN_NAMES = {
             "steve", "alex", "ari", "efe", "kai", "makena", "noor", "sunny", "zuri"
     };
@@ -71,6 +73,10 @@ public final class LocalSkinManager {
             {44, 16, -8, 32, 4, 4}, {48, 16, -8, 32, 4, 4}, {40, 20, 0, 32, 4, 12},
             {44, 20, -8, 32, 4, 12}, {48, 20, -16, 32, 4, 12}, {52, 20, -8, 32, 4, 12}
     };
+    // Arm UV block origins in 64x64 skin space: right arm, right sleeve, left arm, left sleeve.
+    private static final int[][] ARM_BLOCKS = {
+            {40, 16}, {40, 32}, {32, 48}, {48, 48}
+    };
 
     private static final WeakHashMap<FragmentActivity, Boolean> sAttached = new WeakHashMap<>();
 
@@ -80,31 +86,50 @@ public final class LocalSkinManager {
         if (Boolean.TRUE.equals(sAttached.get(activity))) return;
         sAttached.put(activity, Boolean.TRUE);
 
-        activity.getSupportFragmentManager().registerFragmentLifecycleCallbacks(
+        FragmentManager fm = activity.getSupportFragmentManager();
+        fm.registerFragmentLifecycleCallbacks(
                 new FragmentManager.FragmentLifecycleCallbacks() {
                     @Override
                     public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f,
                                                       @NonNull View v, @Nullable Bundle savedInstanceState) {
-                        if (f instanceof LocalLoginFragment) {
-                            View btn = v.findViewById(R.id.local_skin_button);
-                            if (btn != null) btn.setOnClickListener(c -> showSkinDialog(activity));
-                        } else if (f instanceof MainMenuFragment) {
-                            attachHomeSkinButton(activity, v);
-                        }
+                        bindFragmentSkinUi(activity, f, v);
                     }
-                }, false);
+                }, true);
+
+        // Attach to any fragments whose views were already created before attachToLauncher ran.
+        for (Fragment f : fm.getFragments()) {
+            View v = f.getView();
+            if (v != null) bindFragmentSkinUi(activity, f, v);
+        }
+    }
+
+    private static void bindFragmentSkinUi(@NonNull FragmentActivity activity, @NonNull Fragment f, @NonNull View v) {
+        if (f instanceof LocalLoginFragment) {
+            View btn = v.findViewById(R.id.local_skin_button);
+            if (btn != null) btn.setOnClickListener(c -> showSkinDialog(activity));
+        } else if (f instanceof MainMenuFragment) {
+            attachHomeSkinButton(activity, v);
+        }
     }
 
     /**
-     * Applies the saved skin to the instance that is about to start. Runs synchronously before
-     * the game reads options.txt, so it works for every instance and cannot race with startup.
+     * Applies (or cleans up) the saved skin for the instance that is about to start. Runs
+     * synchronously before the game reads options.txt, so it works for every instance and cannot
+     * race with startup.
      */
     public static void applyToGameDir(@NonNull Context context, @Nullable File gameDir) {
+        if (gameDir == null) return;
         File skin = getSavedSkinFile(context);
-        if (gameDir == null || !skin.isFile()) return;
+        File packDir = new File(gameDir, "resourcepacks/" + PACK_NAME);
+        File optionsFile = new File(gameDir, "options.txt");
+        if (!skin.isFile()) {
+            deleteDir(packDir);
+            disablePackInOptions(optionsFile);
+            return;
+        }
         try {
-            writePackAt(new File(gameDir, "resourcepacks/" + PACK_NAME), skin);
-            enablePackInOptions(new File(gameDir, "options.txt"));
+            writePackAt(packDir, skin);
+            enablePackInOptions(optionsFile);
         } catch (Exception e) {
             Log.w(TAG, "Failed to apply local skin to " + gameDir, e);
         }
@@ -182,15 +207,15 @@ public final class LocalSkinManager {
 
         int w = bitmap.getWidth();
         int h = bitmap.getHeight();
-        if (w != 64 || (h != 64 && h != 32)) {
+        if (w < 64 || w > 1024 || w % 64 != 0 || (h != w && h * 2 != w)) {
             bitmap.recycle();
-            Toast.makeText(context, "Invalid skin size (" + w + "x" + h + "). Use a 64x64 or 64x32 PNG.", Toast.LENGTH_LONG).show();
+            Toast.makeText(context, "Invalid skin size (" + w + "x" + h + "). Use a 64x64, 64x32, or HD PNG skin.", Toast.LENGTH_LONG).show();
             return false;
         }
 
         try {
-            // Modern versions expect 64x64 default skins, so upgrade legacy 64x32 ones first.
-            if (h == 32) {
+            // Modern versions expect square 1:1 default skins, so upgrade legacy 2:1 ones first.
+            if (h * 2 == w) {
                 Bitmap upgraded = upgradeLegacySkin(bitmap);
                 bitmap.recycle();
                 bitmap = upgraded;
@@ -217,12 +242,20 @@ public final class LocalSkinManager {
 
     @NonNull
     private static Bitmap upgradeLegacySkin(@NonNull Bitmap src) {
-        Bitmap out = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+        int w = src.getWidth();
+        int scale = w / 64;
+        Bitmap out = Bitmap.createBitmap(w, w, Bitmap.Config.ARGB_8888);
         new Canvas(out).drawBitmap(src, 0, 0, null);
         for (int[] c : LEGACY_COPIES) {
-            for (int i = 0; i < c[4]; i++) {
-                for (int j = 0; j < c[5]; j++) {
-                    out.setPixel(c[0] + c[2] + (c[4] - 1 - i), c[1] + c[3] + j, src.getPixel(c[0] + i, c[1] + j));
+            int cx = c[0] * scale;
+            int cy = c[1] * scale;
+            int ox = c[2] * scale;
+            int oy = c[3] * scale;
+            int cw = c[4] * scale;
+            int ch = c[5] * scale;
+            for (int i = 0; i < cw; i++) {
+                for (int j = 0; j < ch; j++) {
+                    out.setPixel(cx + ox + (cw - 1 - i), cy + oy + j, src.getPixel(cx + i, cy + j));
                 }
             }
         }
@@ -260,14 +293,116 @@ public final class LocalSkinManager {
         try (FileOutputStream fos = new FileOutputStream(new File(packDir, "pack.mcmeta"))) {
             fos.write(PACK_MCMETA.getBytes(StandardCharsets.UTF_8));
         }
-        // Legacy 1.8 - 1.19.2 paths
-        writeSkinTarget(packDir, "assets/minecraft/textures/entity/steve.png", skinFile);
-        writeSkinTarget(packDir, "assets/minecraft/textures/entity/alex.png", skinFile);
-        // Modern 1.19.3 - 26.x wide & slim default skin paths
-        for (String name : DEFAULT_SKIN_NAMES) {
-            writeSkinTarget(packDir, "assets/minecraft/textures/entity/player/wide/" + name + ".png", skinFile);
-            writeSkinTarget(packDir, "assets/minecraft/textures/entity/player/slim/" + name + ".png", skinFile);
+        File wideFile = skinFile;
+        File slimFile = skinFile;
+        File tempVariant = null;
+        Bitmap src = BitmapFactory.decodeFile(skinFile.getAbsolutePath());
+        try {
+            if (src != null && src.getWidth() >= 64 && src.getWidth() == src.getHeight() && src.getWidth() % 64 == 0) {
+                boolean slim = isSlimSkin(src);
+                Bitmap converted = slim ? convertSlimToWide(src) : convertWideToSlim(src);
+                tempVariant = new File(packDir, slim ? "_wide_tmp.png" : "_slim_tmp.png");
+                try (FileOutputStream fos = new FileOutputStream(tempVariant)) {
+                    converted.compress(Bitmap.CompressFormat.PNG, 100, fos);
+                } finally {
+                    converted.recycle();
+                }
+                if (slim) wideFile = tempVariant; else slimFile = tempVariant;
+            }
+        } finally {
+            if (src != null) src.recycle();
         }
+
+        try {
+            // Legacy 1.8 - 1.19.2 paths
+            writeSkinTarget(packDir, "assets/minecraft/textures/entity/steve.png", wideFile);
+            writeSkinTarget(packDir, "assets/minecraft/textures/entity/alex.png", slimFile);
+            // Modern 1.19.3 - 26.x wide & slim default skin paths
+            for (String name : DEFAULT_SKIN_NAMES) {
+                writeSkinTarget(packDir, "assets/minecraft/textures/entity/player/wide/" + name + ".png", wideFile);
+                writeSkinTarget(packDir, "assets/minecraft/textures/entity/player/slim/" + name + ".png", slimFile);
+            }
+        } finally {
+            if (tempVariant != null && tempVariant.exists()) tempVariant.delete();
+        }
+    }
+
+    private static boolean isSlimSkin(@NonNull Bitmap bmp) {
+        int s = bmp.getWidth() / 64;
+        for (int x = 54 * s; x < 56 * s; x++) {
+            for (int y = 20 * s; y < 32 * s; y++) {
+                if (Color.alpha(bmp.getPixel(x, y)) != 0) return false;
+            }
+        }
+        return true;
+    }
+
+    @NonNull
+    private static Bitmap convertWideToSlim(@NonNull Bitmap src) {
+        int s = src.getWidth() / 64;
+        Bitmap out = src.copy(Bitmap.Config.ARGB_8888, true);
+        Canvas c = new Canvas(out);
+        Paint clear = new Paint();
+        clear.setXfermode(new android.graphics.PorterDuffXfermode(PorterDuff.Mode.CLEAR));
+        Paint copy = new Paint();
+        copy.setFilterBitmap(false);
+        for (int[] b : ARM_BLOCKS) {
+            int bx = b[0] * s;
+            int by = b[1] * s;
+            c.drawRect(bx, by, bx + 16 * s, by + 16 * s, clear);
+            // Top (3x4), Bottom (3x4), Outer (4x12), Front (3x12), Inner (4x12), Back (3x12)
+            c.drawBitmap(src, new Rect(bx + 4 * s, by, bx + 7 * s, by + 4 * s),
+                    new Rect(bx + 4 * s, by, bx + 7 * s, by + 4 * s), copy);
+            c.drawBitmap(src, new Rect(bx + 8 * s, by, bx + 11 * s, by + 4 * s),
+                    new Rect(bx + 7 * s, by, bx + 10 * s, by + 4 * s), copy);
+            c.drawBitmap(src, new Rect(bx, by + 4 * s, bx + 4 * s, by + 16 * s),
+                    new Rect(bx, by + 4 * s, bx + 4 * s, by + 16 * s), copy);
+            c.drawBitmap(src, new Rect(bx + 4 * s, by + 4 * s, bx + 7 * s, by + 16 * s),
+                    new Rect(bx + 4 * s, by + 4 * s, bx + 7 * s, by + 16 * s), copy);
+            c.drawBitmap(src, new Rect(bx + 8 * s, by + 4 * s, bx + 12 * s, by + 16 * s),
+                    new Rect(bx + 7 * s, by + 4 * s, bx + 11 * s, by + 16 * s), copy);
+            c.drawBitmap(src, new Rect(bx + 12 * s, by + 4 * s, bx + 15 * s, by + 16 * s),
+                    new Rect(bx + 11 * s, by + 4 * s, bx + 14 * s, by + 16 * s), copy);
+        }
+        return out;
+    }
+
+    @NonNull
+    private static Bitmap convertSlimToWide(@NonNull Bitmap src) {
+        int s = src.getWidth() / 64;
+        Bitmap out = src.copy(Bitmap.Config.ARGB_8888, true);
+        Canvas c = new Canvas(out);
+        Paint clear = new Paint();
+        clear.setXfermode(new android.graphics.PorterDuffXfermode(PorterDuff.Mode.CLEAR));
+        Paint copy = new Paint();
+        copy.setFilterBitmap(false);
+        for (int[] b : ARM_BLOCKS) {
+            int bx = b[0] * s;
+            int by = b[1] * s;
+            c.drawRect(bx, by, bx + 16 * s, by + 16 * s, clear);
+            // Top (4x4), Bottom (4x4), Outer (4x12), Front (4x12), Inner (4x12), Back (4x12)
+            c.drawBitmap(src, new Rect(bx + 4 * s, by, bx + 7 * s, by + 4 * s),
+                    new Rect(bx + 4 * s, by, bx + 7 * s, by + 4 * s), copy);
+            c.drawBitmap(src, new Rect(bx + 6 * s, by, bx + 7 * s, by + 4 * s),
+                    new Rect(bx + 7 * s, by, bx + 8 * s, by + 4 * s), copy);
+            c.drawBitmap(src, new Rect(bx + 7 * s, by, bx + 10 * s, by + 4 * s),
+                    new Rect(bx + 8 * s, by, bx + 11 * s, by + 4 * s), copy);
+            c.drawBitmap(src, new Rect(bx + 9 * s, by, bx + 10 * s, by + 4 * s),
+                    new Rect(bx + 11 * s, by, bx + 12 * s, by + 4 * s), copy);
+            c.drawBitmap(src, new Rect(bx, by + 4 * s, bx + 4 * s, by + 16 * s),
+                    new Rect(bx, by + 4 * s, bx + 4 * s, by + 16 * s), copy);
+            c.drawBitmap(src, new Rect(bx + 4 * s, by + 4 * s, bx + 7 * s, by + 16 * s),
+                    new Rect(bx + 4 * s, by + 4 * s, bx + 7 * s, by + 16 * s), copy);
+            c.drawBitmap(src, new Rect(bx + 6 * s, by + 4 * s, bx + 7 * s, by + 16 * s),
+                    new Rect(bx + 7 * s, by + 4 * s, bx + 8 * s, by + 16 * s), copy);
+            c.drawBitmap(src, new Rect(bx + 7 * s, by + 4 * s, bx + 11 * s, by + 16 * s),
+                    new Rect(bx + 8 * s, by + 4 * s, bx + 12 * s, by + 16 * s), copy);
+            c.drawBitmap(src, new Rect(bx + 11 * s, by + 4 * s, bx + 14 * s, by + 16 * s),
+                    new Rect(bx + 12 * s, by + 4 * s, bx + 15 * s, by + 16 * s), copy);
+            c.drawBitmap(src, new Rect(bx + 13 * s, by + 4 * s, bx + 14 * s, by + 16 * s),
+                    new Rect(bx + 15 * s, by + 4 * s, bx + 16 * s, by + 16 * s), copy);
+        }
+        return out;
     }
 
     private static void writeSkinTarget(@NonNull File packDir, @NonNull String rel, @NonNull File skinFile) throws Exception {
@@ -372,15 +507,16 @@ public final class LocalSkinManager {
         Bitmap raw = BitmapFactory.decodeFile(skinFile.getAbsolutePath());
         if (raw == null) return null;
         try {
+            int s = Math.max(1, raw.getWidth() / 64);
             Bitmap out = Bitmap.createBitmap(targetPx, targetPx, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(out);
             Paint paint = new Paint();
             paint.setFilterBitmap(false);
             paint.setAntiAlias(false);
             Rect dst = new Rect(0, 0, targetPx, targetPx);
-            canvas.drawBitmap(raw, new Rect(8, 8, 16, 16), dst, paint);
-            if (raw.getWidth() >= 48 && raw.getHeight() >= 16) {
-                canvas.drawBitmap(raw, new Rect(40, 8, 48, 16), dst, paint);
+            canvas.drawBitmap(raw, new Rect(8 * s, 8 * s, 16 * s, 16 * s), dst, paint);
+            if (raw.getWidth() >= 48 * s && raw.getHeight() >= 16 * s) {
+                canvas.drawBitmap(raw, new Rect(40 * s, 8 * s, 48 * s, 16 * s), dst, paint);
             }
             return out;
         } finally {
@@ -393,30 +529,31 @@ public final class LocalSkinManager {
         Bitmap raw = BitmapFactory.decodeFile(skinFile.getAbsolutePath());
         if (raw == null) return null;
         try {
-            Bitmap small = Bitmap.createBitmap(16, 32, Bitmap.Config.ARGB_8888);
+            int s = Math.max(1, raw.getWidth() / 64);
+            Bitmap small = Bitmap.createBitmap(16 * s, 32 * s, Bitmap.Config.ARGB_8888);
             Canvas c = new Canvas(small);
             Paint p = new Paint();
             p.setFilterBitmap(false);
             p.setAntiAlias(false);
             // Base layers: head, torso, right arm, right leg
-            c.drawBitmap(raw, new Rect(8, 8, 16, 16), new Rect(4, 0, 12, 8), p);
-            c.drawBitmap(raw, new Rect(20, 20, 28, 32), new Rect(4, 8, 12, 20), p);
-            c.drawBitmap(raw, new Rect(44, 20, 48, 32), new Rect(0, 8, 4, 20), p);
-            c.drawBitmap(raw, new Rect(4, 20, 8, 32), new Rect(4, 20, 8, 32), p);
-            if (raw.getHeight() >= 64) {
+            c.drawBitmap(raw, new Rect(8 * s, 8 * s, 16 * s, 16 * s), new Rect(4 * s, 0, 12 * s, 8 * s), p);
+            c.drawBitmap(raw, new Rect(20 * s, 20 * s, 28 * s, 32 * s), new Rect(4 * s, 8 * s, 12 * s, 20 * s), p);
+            c.drawBitmap(raw, new Rect(44 * s, 20 * s, 48 * s, 32 * s), new Rect(0, 8 * s, 4 * s, 20 * s), p);
+            c.drawBitmap(raw, new Rect(4 * s, 20 * s, 8 * s, 32 * s), new Rect(4 * s, 20 * s, 8 * s, 32 * s), p);
+            if (raw.getHeight() >= 64 * s) {
                 // Left limbs + overlay layers
-                c.drawBitmap(raw, new Rect(36, 52, 40, 64), new Rect(12, 8, 16, 20), p);
-                c.drawBitmap(raw, new Rect(20, 52, 24, 64), new Rect(8, 20, 12, 32), p);
-                c.drawBitmap(raw, new Rect(40, 8, 48, 16), new Rect(4, 0, 12, 8), p);
-                c.drawBitmap(raw, new Rect(20, 36, 28, 48), new Rect(4, 8, 12, 20), p);
-                c.drawBitmap(raw, new Rect(44, 36, 48, 48), new Rect(0, 8, 4, 20), p);
-                c.drawBitmap(raw, new Rect(52, 52, 56, 64), new Rect(12, 8, 16, 20), p);
-                c.drawBitmap(raw, new Rect(4, 36, 8, 48), new Rect(4, 20, 8, 32), p);
-                c.drawBitmap(raw, new Rect(4, 52, 8, 64), new Rect(8, 20, 12, 32), p);
+                c.drawBitmap(raw, new Rect(36 * s, 52 * s, 40 * s, 64 * s), new Rect(12 * s, 8 * s, 16 * s, 20 * s), p);
+                c.drawBitmap(raw, new Rect(20 * s, 52 * s, 24 * s, 64 * s), new Rect(8 * s, 20 * s, 12 * s, 32 * s), p);
+                c.drawBitmap(raw, new Rect(40 * s, 8 * s, 48 * s, 16 * s), new Rect(4 * s, 0, 12 * s, 8 * s), p);
+                c.drawBitmap(raw, new Rect(20 * s, 36 * s, 28 * s, 48 * s), new Rect(4 * s, 8 * s, 12 * s, 20 * s), p);
+                c.drawBitmap(raw, new Rect(44 * s, 36 * s, 48 * s, 48 * s), new Rect(0, 8 * s, 4 * s, 20 * s), p);
+                c.drawBitmap(raw, new Rect(52 * s, 52 * s, 56 * s, 64 * s), new Rect(12 * s, 8 * s, 16 * s, 20 * s), p);
+                c.drawBitmap(raw, new Rect(4 * s, 36 * s, 8 * s, 48 * s), new Rect(4 * s, 20 * s, 8 * s, 32 * s), p);
+                c.drawBitmap(raw, new Rect(4 * s, 52 * s, 8 * s, 64 * s), new Rect(8 * s, 20 * s, 12 * s, 32 * s), p);
             } else {
-                c.drawBitmap(raw, new Rect(44, 20, 48, 32), new Rect(12, 8, 16, 20), p);
-                c.drawBitmap(raw, new Rect(4, 20, 8, 32), new Rect(8, 20, 12, 32), p);
-                c.drawBitmap(raw, new Rect(40, 8, 48, 16), new Rect(4, 0, 12, 8), p);
+                c.drawBitmap(raw, new Rect(44 * s, 20 * s, 48 * s, 32 * s), new Rect(12 * s, 8 * s, 16 * s, 20 * s), p);
+                c.drawBitmap(raw, new Rect(4 * s, 20 * s, 8 * s, 32 * s), new Rect(8 * s, 20 * s, 12 * s, 32 * s), p);
+                c.drawBitmap(raw, new Rect(40 * s, 8 * s, 48 * s, 16 * s), new Rect(4 * s, 0, 12 * s, 8 * s), p);
             }
             Bitmap scaled = Bitmap.createScaledBitmap(small, targetW, targetH, false);
             small.recycle();
