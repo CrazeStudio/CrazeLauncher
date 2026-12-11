@@ -166,6 +166,10 @@ public class JREUtils {
         envMap.put("FORCE_VSYNC", String.valueOf(LauncherPreferences.PREF_FORCE_VSYNC));
 
         envMap.put("MESA_GLSL_CACHE_DIR", Tools.DIR_CACHE.getAbsolutePath());
+		envMap.put("MESA_SHADER_CACHE_MAX_SIZE", "512M");
+		envMap.put("MESA_GLSL_CACHE_MAX_SIZE", "512M");
+		if (!LauncherPreferences.PREF_DUMP_SHADERS) envMap.put("MESA_NO_ERROR", "1");
+		if (!LauncherPreferences.PREF_FORCE_VSYNC) envMap.put("vblank_mode", "0");
         envMap.put("force_glsl_extensions_warn", "true");
         envMap.put("allow_higher_compat_version", "true");
         envMap.put("allow_glsl_extension_directive_midshader", "true");
