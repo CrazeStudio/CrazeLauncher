@@ -25,7 +25,7 @@
         android:scaleType="fitCenter"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:src="@mipmap/ic_launcher_foreground" />
+        tools:src="@mipmap/ic_launcher_foreground" /> <TextView android:id="@+id/mod_installed_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone" android:text="Installed" android:textSize="10sp" android:textStyle="bold" android:textColor="#00E5A0" android:background="@drawable/bg_craze_input" android:paddingHorizontal="6dp" android:paddingVertical="2dp" android:layout_marginEnd="6dp" app:layout_constraintEnd_toStartOf="@id/mod_source_imageview" app:layout_constraintTop_toTopOf="@id/mod_source_imageview" app:layout_constraintBottom_toBottomOf="@id/mod_source_imageview" />
 
     <TextView
         android:id="@+id/mod_title_textview"
