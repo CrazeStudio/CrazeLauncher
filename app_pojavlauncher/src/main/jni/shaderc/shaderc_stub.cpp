@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <vector>
@@ -8,7 +9,13 @@
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 
+#define SPV_EXPORT __attribute__((visibility("default")))
+
 extern "C" {
+
+// ---------------------------------------------------------------------------
+// shaderc API
+// ---------------------------------------------------------------------------
 
 typedef struct shaderc_compiler* shaderc_compiler_t;
 typedef struct shaderc_compile_options* shaderc_compile_options_t;
@@ -63,49 +70,45 @@ struct shaderc_compilation_result {
     shaderc_compilation_status status;
 };
 
-__attribute__((visibility("default")))
+SPV_EXPORT
 shaderc_compiler_t shaderc_compiler_initialize(void) {
     LOGI("shaderc_compiler_initialize called");
     return new shaderc_compiler{0};
 }
 
-__attribute__((visibility("default")))
+SPV_EXPORT
 void shaderc_compiler_release(shaderc_compiler_t compiler) {
     LOGI("shaderc_compiler_release called");
     delete compiler;
 }
 
-__attribute__((visibility("default")))
+SPV_EXPORT
 shaderc_compile_options_t shaderc_compile_options_initialize(void) {
     return new shaderc_compile_options{0};
 }
 
-__attribute__((visibility("default")))
+SPV_EXPORT
 void shaderc_compile_options_release(shaderc_compile_options_t options) {
     delete options;
 }
 
-__attribute__((visibility("default")))
+SPV_EXPORT
 void shaderc_compile_options_add_macro_definition(shaderc_compile_options_t options, const char* name, size_t name_length, const char* value, size_t value_length) {
-    // stub
 }
 
-__attribute__((visibility("default")))
+SPV_EXPORT
 void shaderc_compile_options_set_source_language(shaderc_compile_options_t options, shaderc_source_language lang) {
-    // stub
 }
 
-__attribute__((visibility("default")))
+SPV_EXPORT
 void shaderc_compile_options_set_generate_debug_info(shaderc_compile_options_t options) {
-    // stub
 }
 
-__attribute__((visibility("default")))
+SPV_EXPORT
 void shaderc_compile_options_set_optimization_level(shaderc_compile_options_t options, shaderc_optimization_level level) {
-    // stub
 }
 
-__attribute__((visibility("default")))
+SPV_EXPORT
 shaderc_compilation_result_t shaderc_compile_into_spv(
     const shaderc_compiler_t compiler,
     const char* source_text,
@@ -114,66 +117,331 @@ shaderc_compilation_result_t shaderc_compile_into_spv(
     const char* input_file_name,
     const char* entry_point_name,
     const shaderc_compile_options_t additional_options) {
-    
-    LOGI("shaderc_compile_into_spv called for file: %s, entry: %s, size: %zu", 
-         input_file_name ? input_file_name : "unknown", 
-         entry_point_name ? entry_point_name : "main", 
+
+    LOGI("shaderc_compile_into_spv called for file: %s, entry: %s, size: %zu",
+         input_file_name ? input_file_name : "unknown",
+         entry_point_name ? entry_point_name : "main",
          source_text_size);
 
     auto* result = new shaderc_compilation_result();
     result->status = shaderc_compilation_status_success;
-    
-    // Minimal valid SPIR-V binary header
+
     const uint32_t dummy_spirv[] = {
-        0x07230230, // Magic number
-        0x00010000, // Version 1.0.0
-        0x00080001, // Generator id
-        0x00000001, // Bound
-        0x00000000  // Schema
+        0x07230230,
+        0x00010000,
+        0x00080001,
+        0x00000001,
+        0x00000000
     };
-    
+
     result->output_bytes.resize(sizeof(dummy_spirv));
     std::memcpy(result->output_bytes.data(), dummy_spirv, sizeof(dummy_spirv));
     return result;
 }
 
-__attribute__((visibility("default")))
+SPV_EXPORT
 void shaderc_result_release(shaderc_compilation_result_t result) {
     delete result;
 }
 
-__attribute__((visibility("default")))
+SPV_EXPORT
 size_t shaderc_result_get_num_bytes(const shaderc_compilation_result_t result) {
     if (!result) return 0;
     return result->output_bytes.size();
 }
 
-__attribute__((visibility("default")))
+SPV_EXPORT
 const char* shaderc_result_get_bytes(const shaderc_compilation_result_t result) {
     if (!result || result->output_bytes.empty()) return nullptr;
     return result->output_bytes.data();
 }
 
-__attribute__((visibility("default")))
+SPV_EXPORT
 shaderc_compilation_status shaderc_result_get_compilation_status(const shaderc_compilation_result_t result) {
     if (!result) return shaderc_compilation_status_null_result_object;
     return result->status;
 }
 
-__attribute__((visibility("default")))
+SPV_EXPORT
 size_t shaderc_result_get_num_warnings(const shaderc_compilation_result_t result) {
     return 0;
 }
 
-__attribute__((visibility("default")))
+SPV_EXPORT
 size_t shaderc_result_get_num_errors(const shaderc_compilation_result_t result) {
     return 0;
 }
 
-__attribute__((visibility("default")))
+SPV_EXPORT
 const char* shaderc_result_get_error_message(const shaderc_compilation_result_t result) {
     if (!result || result->error_message.empty()) return "";
     return result->error_message.c_str();
+}
+
+// ---------------------------------------------------------------------------
+// SPIRV-Tools (spv*) API required by LWJGL org.lwjgl.util.shaderc.SPV
+// ---------------------------------------------------------------------------
+
+typedef int spv_result_t;
+typedef int spv_target_env;
+typedef int spv_validator_limit;
+typedef void* spv_context;
+typedef const void* spv_const_context;
+typedef void* spv_validator_options;
+typedef const void* spv_const_validator_options;
+typedef void* spv_optimizer_options;
+typedef void* spv_optimizer_t;
+typedef void* spv_reducer_options;
+typedef void* spv_fuzzer_options;
+typedef void* spv_message_consumer;
+typedef void* spv_parsed_header_fn_t;
+typedef void* spv_parsed_instruction_fn_t;
+
+typedef struct spv_position_t {
+    size_t line;
+    size_t column;
+    size_t index;
+} spv_position_t;
+typedef const spv_position_t* spv_position;
+
+typedef struct spv_diagnostic_t {
+    spv_position_t position;
+    char* error;
+    bool isTextSource;
+} spv_diagnostic_t;
+typedef spv_diagnostic_t* spv_diagnostic;
+
+typedef struct spv_binary_t {
+    uint32_t* code;
+    size_t wordCount;
+} spv_binary_t;
+typedef spv_binary_t* spv_binary;
+typedef const spv_binary_t* spv_const_binary;
+
+typedef struct spv_text_t {
+    char* str;
+    size_t length;
+} spv_text_t;
+typedef spv_text_t* spv_text;
+
+struct spv_stub_handle {
+    int value;
+};
+
+static const spv_result_t SPV_SUCCESS_CODE = 0;
+
+SPV_EXPORT const char* spvSoftwareVersionString(void) {
+    return "SPIRV-Tools v2025.1";
+}
+
+SPV_EXPORT const char* spvSoftwareVersionDetailsString(void) {
+    return "SPIRV-Tools v2025.1 (CrazeLauncher stub)";
+}
+
+SPV_EXPORT const char* spvTargetEnvDescription(spv_target_env env) {
+    return "SPIR-V 1.6";
+}
+
+SPV_EXPORT const char* spvOpcodeString(uint32_t opcode) {
+    return "Unknown";
+}
+
+SPV_EXPORT bool spvParseTargetEnv(const char* s, spv_target_env* env) {
+    if (env) *env = 0;
+    return true;
+}
+
+SPV_EXPORT bool spvParseVulkanEnv(uint32_t vulkan_ver, uint32_t spirv_ver, spv_target_env* env) {
+    if (env) *env = 0;
+    return true;
+}
+
+SPV_EXPORT spv_context spvContextCreate(spv_target_env env) {
+    return new spv_stub_handle{env};
+}
+
+SPV_EXPORT void spvContextDestroy(spv_context context) {
+    delete static_cast<spv_stub_handle*>(context);
+}
+
+SPV_EXPORT spv_validator_options spvValidatorOptionsCreate(void) {
+    return new spv_stub_handle{0};
+}
+
+SPV_EXPORT void spvValidatorOptionsDestroy(spv_validator_options options) {
+    delete static_cast<spv_stub_handle*>(options);
+}
+
+SPV_EXPORT void spvValidatorOptionsSetUniversalLimit(spv_validator_options options, spv_validator_limit limit_type, uint32_t limit) {}
+SPV_EXPORT void spvValidatorOptionsSetRelaxStoreStruct(spv_validator_options options, bool val) {}
+SPV_EXPORT void spvValidatorOptionsSetRelaxLogicalPointer(spv_validator_options options, bool val) {}
+SPV_EXPORT void spvValidatorOptionsSetBeforeHlslLegalization(spv_validator_options options, bool val) {}
+SPV_EXPORT void spvValidatorOptionsSetRelaxBlockLayout(spv_validator_options options, bool val) {}
+SPV_EXPORT void spvValidatorOptionsSetUniformBufferStandardLayout(spv_validator_options options, bool val) {}
+SPV_EXPORT void spvValidatorOptionsSetScalarBlockLayout(spv_validator_options options, bool val) {}
+SPV_EXPORT void spvValidatorOptionsSetWorkgroupScalarBlockLayout(spv_validator_options options, bool val) {}
+SPV_EXPORT void spvValidatorOptionsSetSkipBlockLayout(spv_validator_options options, bool val) {}
+SPV_EXPORT void spvValidatorOptionsSetAllowLocalSizeId(spv_validator_options options, bool val) {}
+SPV_EXPORT void spvValidatorOptionsSetAllowOffsetTextureOperand(spv_validator_options options, bool val) {}
+SPV_EXPORT void spvValidatorOptionsSetAllowVulkan32BitBitwise(spv_validator_options options, bool val) {}
+SPV_EXPORT void spvValidatorOptionsSetFriendlyNames(spv_validator_options options, bool val) {}
+
+SPV_EXPORT spv_optimizer_options spvOptimizerOptionsCreate(void) {
+    return new spv_stub_handle{0};
+}
+
+SPV_EXPORT void spvOptimizerOptionsDestroy(spv_optimizer_options options) {
+    delete static_cast<spv_stub_handle*>(options);
+}
+
+SPV_EXPORT void spvOptimizerOptionsSetRunValidator(spv_optimizer_options options, bool val) {}
+SPV_EXPORT void spvOptimizerOptionsSetValidatorOptions(spv_optimizer_options options, spv_validator_options val) {}
+SPV_EXPORT void spvOptimizerOptionsSetMaxIdBound(spv_optimizer_options options, uint32_t val) {}
+SPV_EXPORT void spvOptimizerOptionsSetPreserveBindings(spv_optimizer_options options, bool val) {}
+SPV_EXPORT void spvOptimizerOptionsSetPreserveSpecConstants(spv_optimizer_options options, bool val) {}
+
+SPV_EXPORT spv_optimizer_t* spvOptimizerCreate(spv_target_env env) {
+    return reinterpret_cast<spv_optimizer_t*>(new spv_stub_handle{env});
+}
+
+SPV_EXPORT void spvOptimizerDestroy(spv_optimizer_t* optimizer) {
+    delete reinterpret_cast<spv_stub_handle*>(optimizer);
+}
+
+SPV_EXPORT void spvOptimizerSetMessageConsumer(spv_optimizer_t* optimizer, spv_message_consumer consumer) {}
+SPV_EXPORT void spvOptimizerRegisterLegalizationPasses(spv_optimizer_t* optimizer) {}
+SPV_EXPORT void spvOptimizerRegisterPerformancePasses(spv_optimizer_t* optimizer) {}
+SPV_EXPORT void spvOptimizerRegisterSizePasses(spv_optimizer_t* optimizer) {}
+SPV_EXPORT bool spvOptimizerRegisterPassFromFlag(spv_optimizer_t* optimizer, const char* flag) { return true; }
+SPV_EXPORT bool spvOptimizerRegisterPassesFromFlags(spv_optimizer_t* optimizer, const char** flags, size_t flag_count) { return true; }
+SPV_EXPORT bool spvOptimizerRegisterPassesFromFlagsWhilePreservingTheInterface(spv_optimizer_t* optimizer, const char** flags, size_t flag_count) { return true; }
+
+SPV_EXPORT spv_result_t spvOptimizerRun(spv_optimizer_t* optimizer, const uint32_t* binary, size_t word_count, spv_binary* optimized_binary, spv_optimizer_options options) {
+    if (optimized_binary) {
+        auto* out = new spv_binary_t();
+        out->wordCount = word_count;
+        if (binary && word_count > 0) {
+            out->code = new uint32_t[word_count];
+            std::memcpy(out->code, binary, word_count * sizeof(uint32_t));
+        } else {
+            out->code = nullptr;
+        }
+        *optimized_binary = out;
+    }
+    return SPV_SUCCESS_CODE;
+}
+
+SPV_EXPORT spv_reducer_options spvReducerOptionsCreate(void) {
+    return new spv_stub_handle{0};
+}
+
+SPV_EXPORT void spvReducerOptionsDestroy(spv_reducer_options options) {
+    delete static_cast<spv_stub_handle*>(options);
+}
+
+SPV_EXPORT void spvReducerOptionsSetStepLimit(spv_reducer_options options, uint32_t step_limit) {}
+SPV_EXPORT void spvReducerOptionsSetFailOnValidationError(spv_reducer_options options, bool fail_on_validation_error) {}
+SPV_EXPORT void spvReducerOptionsSetTargetFunction(spv_reducer_options options, uint32_t target_function) {}
+
+SPV_EXPORT spv_fuzzer_options spvFuzzerOptionsCreate(void) {
+    return new spv_stub_handle{0};
+}
+
+SPV_EXPORT void spvFuzzerOptionsDestroy(spv_fuzzer_options options) {
+    delete static_cast<spv_stub_handle*>(options);
+}
+
+SPV_EXPORT void spvFuzzerOptionsEnableReplayValidation(spv_fuzzer_options options) {}
+SPV_EXPORT void spvFuzzerOptionsSetRandomSeed(spv_fuzzer_options options, uint32_t seed) {}
+SPV_EXPORT void spvFuzzerOptionsSetReplayRange(spv_fuzzer_options options, int32_t range) {}
+SPV_EXPORT void spvFuzzerOptionsSetShrinkerStepLimit(spv_fuzzer_options options, uint32_t shrinker_step_limit) {}
+SPV_EXPORT void spvFuzzerOptionsEnableFuzzerPassValidation(spv_fuzzer_options options) {}
+SPV_EXPORT void spvFuzzerOptionsEnableAllPasses(spv_fuzzer_options options) {}
+
+SPV_EXPORT spv_diagnostic spvDiagnosticCreate(spv_position position, const char* message) {
+    auto* diag = new spv_diagnostic_t();
+    if (position) {
+        diag->position = *position;
+    } else {
+        diag->position = {0, 0, 0};
+    }
+    if (message) {
+        size_t len = std::strlen(message) + 1;
+        diag->error = new char[len];
+        std::memcpy(diag->error, message, len);
+    } else {
+        diag->error = nullptr;
+    }
+    diag->isTextSource = false;
+    return diag;
+}
+
+SPV_EXPORT void spvDiagnosticDestroy(spv_diagnostic diagnostic) {
+    if (!diagnostic) return;
+    delete[] diagnostic->error;
+    delete diagnostic;
+}
+
+SPV_EXPORT spv_result_t spvDiagnosticPrint(spv_diagnostic diagnostic) {
+    return SPV_SUCCESS_CODE;
+}
+
+SPV_EXPORT void spvBinaryDestroy(spv_binary binary) {
+    if (!binary) return;
+    delete[] binary->code;
+    delete binary;
+}
+
+SPV_EXPORT void spvTextDestroy(spv_text text) {
+    if (!text) return;
+    delete[] text->str;
+    delete text;
+}
+
+SPV_EXPORT spv_result_t spvTextToBinary(spv_const_context context, const char* text, size_t length, spv_binary* binary, spv_diagnostic* diagnostic) {
+    if (diagnostic) *diagnostic = nullptr;
+    if (binary) {
+        auto* out = new spv_binary_t();
+        out->code = new uint32_t[5]{0x07230230, 0x00010000, 0x00080001, 0x00000001, 0x00000000};
+        out->wordCount = 5;
+        *binary = out;
+    }
+    return SPV_SUCCESS_CODE;
+}
+
+SPV_EXPORT spv_result_t spvTextToBinaryWithOptions(spv_const_context context, const char* text, size_t length, uint32_t options, spv_binary* binary, spv_diagnostic* diagnostic) {
+    return spvTextToBinary(context, text, length, binary, diagnostic);
+}
+
+SPV_EXPORT spv_result_t spvBinaryToText(spv_const_context context, const uint32_t* binary, size_t word_count, uint32_t options, spv_text* text, spv_diagnostic* diagnostic) {
+    if (diagnostic) *diagnostic = nullptr;
+    if (text) {
+        auto* out = new spv_text_t();
+        out->str = new char[1]{'\0'};
+        out->length = 0;
+        *text = out;
+    }
+    return SPV_SUCCESS_CODE;
+}
+
+SPV_EXPORT spv_result_t spvBinaryParse(spv_const_context context, void* user_data, const uint32_t* words, size_t num_words, spv_parsed_header_fn_t parse_header, spv_parsed_instruction_fn_t parse_instruction, spv_diagnostic* diagnostic) {
+    if (diagnostic) *diagnostic = nullptr;
+    return SPV_SUCCESS_CODE;
+}
+
+SPV_EXPORT spv_result_t spvValidate(spv_const_context context, spv_const_binary binary, spv_diagnostic* diagnostic) {
+    if (diagnostic) *diagnostic = nullptr;
+    return SPV_SUCCESS_CODE;
+}
+
+SPV_EXPORT spv_result_t spvValidateWithOptions(spv_const_context context, spv_const_validator_options options, spv_const_binary binary, spv_diagnostic* diagnostic) {
+    if (diagnostic) *diagnostic = nullptr;
+    return SPV_SUCCESS_CODE;
+}
+
+SPV_EXPORT spv_result_t spvValidateBinary(spv_const_context context, const uint32_t* words, size_t num_words, spv_diagnostic* diagnostic) {
+    if (diagnostic) *diagnostic = nullptr;
+    return SPV_SUCCESS_CODE;
 }
 
 } // extern "C"
