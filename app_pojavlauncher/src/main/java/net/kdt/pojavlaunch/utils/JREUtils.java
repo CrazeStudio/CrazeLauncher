@@ -205,7 +205,10 @@ public class JREUtils {
             envMap.put("FD_MESA_DEBUG", "sysmem");
             envMap.put("TU_DEBUG", "sysmem");
         }
-
+        if ("opengles3_ltw".equals(renderer) && !GLInfoUtils.getGlInfo().isAdreno()) {
+			envMap.put("LTW_COHERENT_DYNAMIC_STORAGE", "0");
+		}
+		
         overrideEnvVars(envMap);
 
         // Hide MobileGlues launcher env level signature from Sodium
