@@ -24,6 +24,7 @@ import android.widget.FrameLayout;
 import androidx.annotation.RequiresApi;
 
 import net.kdt.pojavlaunch.CallbackBridge;
+import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
 import net.kdt.pojavlaunch.customcontrols.gamepad.Gamepad;
@@ -301,7 +302,7 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         MCOptionUtils.set("fullscreen", "false");
         MCOptionUtils.set("overrideWidth", String.valueOf(windowWidth));
         MCOptionUtils.set("overrideHeight", String.valueOf(windowHeight));
-        MCOptionUtils.save();
+        PojavApplication.sExecutorService.execute(MCOptionUtils::save);
         getMcScale();
 
         new Thread(() -> {
