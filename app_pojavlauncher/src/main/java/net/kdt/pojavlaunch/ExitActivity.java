@@ -7,6 +7,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.widget.Toast;
+import java.io.File;
+import java.io.RandomAccessFile;
+import java.nio.charset.StandardCharsets;
 
 import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
@@ -35,10 +41,42 @@ public class ExitActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setMessage(message)
                 .setPositiveButton(R.string.main_share_logs, (dialog, which) -> shareLog(this))
-                .setOnDismissListener(dialog -> ExitActivity.this.finish())
+                .setNeutralButton(android.R.string.copy, (dialog, which) -> copyCrashInfo(message))
+                .setNegativeButton(android.R.string.ok, null)
+            .setOnDismissListener(dialog -> ExitActivity.this.finish())
                 .show();
     }
 
+    private void copyCrashInfo(String message) {
+        StringBuilder sb = new StringBuilder(message);
+        File logFile = new File(Tools.DIR_GAME_HOME, "latestlog.txt");
+        if (logFile.exists() && logFile.isFile()) {
+            try (RandomAccessFile raf = new RandomAccessFile(logFile, "r")) {
+                long len = raf.length();
+                long start = Math.max(0, len - 8192);
+                raf.seek(start);
+                byte[] buf = new byte[(int) (len - start)];
+                raf.readFully(buf);
+                String tail = new String(buf, StandardCharsets.UTF_8);
+                if (start > 0) {
+                    int firstNewline = tail.indexOf('\n');
+                    if (firstNewline >= 0 && firstNewline + 1 < tail.length()) {
+                        tail = tail.substring(firstNewline + 1);
+                    }
+                }
+                if (!tail.isEmpty()) {
+                    sb.append("\n\n").append(tail);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText("Crash Log", sb.toString()));
+            Toast.makeText(this, android.R.string.copy, Toast.LENGTH_SHORT).show();
+        }
+    }
+    
     @SuppressWarnings("unused") //used by native jre_launcher_new
     public static void showExitMessage(Context ctx, int code, boolean isSignal) {
         if((!isSignal && code == 0)) {
