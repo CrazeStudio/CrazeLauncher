@@ -85,9 +85,9 @@ public class LauncherPreferences {
     public static boolean PREF_RECORDER_EXCLUDE_CONTROLS = true;
     public static int PREF_RECORDER_BUTTON_OPACITY = 0; // 0 (Clean/Invisible), 15 (Ghost Outline), 30, 50, 100
     public static boolean PREF_RECORDER_MIC_ENABLED = false;
-    public static int PREF_RECORDER_RESOLUTION = 1080; // 1080, 720, 0 (native)
-    public static int PREF_RECORDER_FPS = 60; // 60, 30
-    public static int PREF_RECORDER_BITRATE = 8000000; // 8 Mbps
+    public static int PREF_RECORDER_RESOLUTION =720 ; // 1080, 720, 0 (native)
+    public static int PREF_RECORDER_FPS = 30; // 60, 30
+    public static int PREF_RECORDER_BITRATE = 12000000; // 8 Mbps
     public static boolean PREF_RECORDER_SHOW_HUD = true;
 
     public static void loadPreferences(Context ctx) {
@@ -143,9 +143,9 @@ public class LauncherPreferences {
         PREF_RECORDER_EXCLUDE_CONTROLS = DEFAULT_PREF.getBoolean("recorder_exclude_controls", true);
         PREF_RECORDER_BUTTON_OPACITY = DEFAULT_PREF.getInt("recorder_button_opacity", 0);
         PREF_RECORDER_MIC_ENABLED = DEFAULT_PREF.getBoolean("recorder_mic_enabled", false);
-        PREF_RECORDER_RESOLUTION = DEFAULT_PREF.getInt("recorder_resolution", 1080);
-        PREF_RECORDER_FPS = DEFAULT_PREF.getInt("recorder_fps", 60);
-        PREF_RECORDER_BITRATE = DEFAULT_PREF.getInt("recorder_bitrate", 8000000);
+        PREF_RECORDER_RESOLUTION = DEFAULT_PREF.getInt("recorder_resolution", 720);
+        PREF_RECORDER_FPS = DEFAULT_PREF.getInt("recorder_fps", 30);
+        PREF_RECORDER_BITRATE = DEFAULT_PREF.getInt("recorder_bitrate", 12000000);
         PREF_RECORDER_SHOW_HUD = DEFAULT_PREF.getBoolean("recorder_show_hud", true);
 
         String argLwjglLibname = "-Dorg.lwjgl.opengl.libname=";
