@@ -44,7 +44,7 @@ jobs:
       - name: Fallback build LTW AAR
         shell: bash
         run: |
-        if ! compgen -G "app_pojavlauncher/libs/*ltw*.aar" > /dev/null; then echo "Building LTW AAR from source..." && rm -rf /tmp/ltw && git clone --depth 1 --recurse-submodules https://github.com/MojoLauncher/LTW /tmp/ltw && (cd /tmp/ltw && chmod +x gradlew && ./gradlew :ltw:assembleRelease) && mkdir -p app_pojavlauncher/libs && cp /tmp/ltw/ltw/build/outputs/aar/ltw-release.aar app_pojavlauncher/libs/ && (find app_pojavlauncher/src/main/jniLibs/ -name "*ltw*.so" -delete || true); else echo "LTW AAR already present"; fi
+          if ! compgen -G "app_pojavlauncher/libs/*ltw*.aar" > /dev/null; then echo "Building LTW AAR from source..." && rm -rf /tmp/ltw && git clone --depth 1 --recurse-submodules https://github.com/MojoLauncher/LTW /tmp/ltw && (cd /tmp/ltw && chmod +x gradlew && ./gradlew :ltw:assembleRelease) && mkdir -p app_pojavlauncher/libs && cp /tmp/ltw/ltw/build/outputs/aar/ltw-release.aar app_pojavlauncher/libs/ && (find app_pojavlauncher/src/main/jniLibs/ -name "*ltw*.so" -delete || true); else echo "LTW AAR already present"; fi
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.14.3"
