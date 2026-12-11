@@ -30,7 +30,9 @@ import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
+import java.util.Locale;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -100,6 +102,15 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     private ControlLayout mControlLayout;
     private HotbarView mHotbarView;
     private View mLoadingScreen;
+    private ProgressBar mLoadingProgressBar;
+    private TextView mLoadingStageText;
+    private TextView mLoadingPercentText;
+    private TextView mLoadingTimerText;
+    private TextView mLoadingTipText;
+    private long mLoadingStartMs;
+    private Runnable mLoadingTimerRunnable;
+    private Runnable mLoadingTipRunnable;
+    private static WeakReference<GameActivity> sLoadingActivityRef;
 
     Instance instance;
     Account account;
@@ -127,8 +138,6 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             finish();
             return;
         }
-        AsyncAssetManager.extractDefaultSettings(this, instance.getGameDirectory());
-        MCOptionUtils.load(instance.getGameDirectory().getAbsolutePath());
 
         Intent gameServiceIntent = new Intent(this, GameService.class);
         // Start the service a bit early
@@ -306,6 +315,46 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         mDrawerPullButton = findViewById(R.id.drawer_button);
         mHotbarView = findViewById(R.id.hotbar_view);
         mLoadingScreen = findViewById(R.id.main_loading_screen);
+        sLoadingActivityRef = new WeakReference<>(this);
+        mLoadingProgressBar = findViewById(R.id.main_loading_screen_progress);
+        mLoadingStageText = findViewById(R.id.main_loading_screen_text);
+        mLoadingPercentText = findViewById(R.id.main_loading_screen_percent);
+        mLoadingTimerText = findViewById(R.id.main_loading_screen_timer);
+        mLoadingTipText = findViewById(R.id.main_loading_screen_tip);
+        mLoadingStartMs = System.currentTimeMillis();
+        mLoadingTimerRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (mLoadingScreen == null) return;
+                long elapsedSec = Math.max(0L, (System.currentTimeMillis() - mLoadingStartMs) / 1000L);
+                if (mLoadingTimerText != null) {
+                    mLoadingTimerText.setText(String.format(Locale.ROOT, "Elapsed: %02d:%02d", elapsedSec / 60L, elapsedSec % 60L));
+                }
+                Tools.MAIN_HANDLER.postDelayed(this, 1000L);
+            }
+        };
+        Tools.MAIN_HANDLER.postDelayed(mLoadingTimerRunnable, 1000L);
+        final String[] loadingTips = new String[] {
+                "Tip: You can customize controls anytime from the top-right drawer.",
+                "Tip: Use the Quick Settings drawer to adjust resolution scale and FPS.",
+                "Tip: Lowering render distance improves frame rate on mobile devices.",
+                "Tip: You can toggle mouse capture or virtual keyboard from the overlay.",
+                "Tip: Allocate only the RAM your modpack needs to avoid GC stutter.",
+                "Tip: CrazeRecorder lets you capture gameplay clips directly in-game."
+        };
+        final int[] tipIndex = new int[] { 0 };
+        mLoadingTipRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (mLoadingScreen == null) return;
+                tipIndex[0] = (tipIndex[0] + 1) % loadingTips.length;
+                if (mLoadingTipText != null) {
+                    mLoadingTipText.setText(loadingTips[tipIndex[0]]);
+                }
+                Tools.MAIN_HANDLER.postDelayed(this, 4000L);
+            }
+        };
+        Tools.MAIN_HANDLER.postDelayed(mLoadingTipRunnable, 4000L);
 
         CrazeRecorderManager.getInstance().setControlLayout(mControlLayout);
         mRecorderFloatingHUD = new CrazeRecorderFloatingHUD(this, findViewById(R.id.content_frame));
@@ -353,6 +402,18 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (mLoadingTimerRunnable != null) {
+            Tools.MAIN_HANDLER.removeCallbacks(mLoadingTimerRunnable);
+            mLoadingTimerRunnable = null;
+        }
+        if (mLoadingTipRunnable != null) {
+            Tools.MAIN_HANDLER.removeCallbacks(mLoadingTipRunnable);
+            mLoadingTipRunnable = null;
+        }
+        if (sLoadingActivityRef != null && sLoadingActivityRef.get() == this) {
+            sLoadingActivityRef.clear();
+            sLoadingActivityRef = null;
+        }
         if(mRecorderFloatingHUD != null) {
             mRecorderFloatingHUD.detach();
         }
@@ -554,7 +615,30 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         }
     }
 
+    public static void updateLoadingProgress(int progress, String stageText) {
+        Tools.MAIN_HANDLER.post(() -> {
+            GameActivity activity = sLoadingActivityRef != null ? sLoadingActivityRef.get() : null;
+            if (activity == null || activity.mLoadingScreen == null) return;
+            int clamped = Math.max(0, Math.min(100, progress));
+            if (activity.mLoadingProgressBar != null) activity.mLoadingProgressBar.setProgress(clamped);
+            if (activity.mLoadingPercentText != null) activity.mLoadingPercentText.setText(clamped + "%");
+            if (activity.mLoadingStageText != null && stageText != null) activity.mLoadingStageText.setText(stageText);
+        });
+    }
+
     public void hideLoadingScreen(){
+        if (mLoadingTimerRunnable != null) {
+            Tools.MAIN_HANDLER.removeCallbacks(mLoadingTimerRunnable);
+            mLoadingTimerRunnable = null;
+        }
+        if (mLoadingTipRunnable != null) {
+            Tools.MAIN_HANDLER.removeCallbacks(mLoadingTipRunnable);
+            mLoadingTipRunnable = null;
+        }
+        if (sLoadingActivityRef != null && sLoadingActivityRef.get() == this) {
+            sLoadingActivityRef.clear();
+            sLoadingActivityRef = null;
+        }
         if(mLoadingScreen == null) return;
         ((TextView) mLoadingScreen.findViewById(R.id.main_loading_screen_text)).setText(getString(R.string.loading_screen_booted, PLATFORM.backendName()));
         View loadingScreen = mLoadingScreen;
