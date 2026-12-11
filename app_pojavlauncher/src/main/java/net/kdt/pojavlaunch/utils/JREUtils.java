@@ -207,6 +207,8 @@ public class JREUtils {
         }
         if ("opengles3_ltw".equals(renderer) && !GLInfoUtils.getGlInfo().isAdreno()) {
 			envMap.put("LTW_COHERENT_DYNAMIC_STORAGE", "0");
+			envMap.put("LTW_NEVER_FLUSH_BUFFERS", "0");
+			envMap.put("LTW_HIDE_BUFFER_STORAGE", "1");
 		}
 		
         overrideEnvVars(envMap);
