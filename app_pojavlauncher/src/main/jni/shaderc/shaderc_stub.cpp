@@ -14,7 +14,7 @@
 extern "C" {
 
 // ---------------------------------------------------------------------------
-// shaderc API
+// shaderc API (all 45 symbols required by org.lwjgl.util.shaderc.Shaderc)
 // ---------------------------------------------------------------------------
 
 typedef struct shaderc_compiler* shaderc_compiler_t;
@@ -70,43 +70,53 @@ struct shaderc_compilation_result {
     shaderc_compilation_status status;
 };
 
-SPV_EXPORT
-shaderc_compiler_t shaderc_compiler_initialize(void) {
-    LOGI("shaderc_compiler_initialize called");
+SPV_EXPORT shaderc_compiler_t shaderc_compiler_initialize(void) {
     return new shaderc_compiler{0};
 }
 
-SPV_EXPORT
-void shaderc_compiler_release(shaderc_compiler_t compiler) {
-    LOGI("shaderc_compiler_release called");
+SPV_EXPORT void shaderc_compiler_release(shaderc_compiler_t compiler) {
     delete compiler;
 }
 
-SPV_EXPORT
-shaderc_compile_options_t shaderc_compile_options_initialize(void) {
+SPV_EXPORT shaderc_compile_options_t shaderc_compile_options_initialize(void) {
     return new shaderc_compile_options{0};
 }
 
-SPV_EXPORT
-void shaderc_compile_options_release(shaderc_compile_options_t options) {
+SPV_EXPORT shaderc_compile_options_t shaderc_compile_options_clone(const shaderc_compile_options_t options) {
+    return new shaderc_compile_options{options ? options->dummy : 0};
+}
+
+SPV_EXPORT void shaderc_compile_options_release(shaderc_compile_options_t options) {
     delete options;
 }
 
-SPV_EXPORT
-void shaderc_compile_options_add_macro_definition(shaderc_compile_options_t options, const char* name, size_t name_length, const char* value, size_t value_length) {
-}
-
-SPV_EXPORT
-void shaderc_compile_options_set_source_language(shaderc_compile_options_t options, shaderc_source_language lang) {
-}
-
-SPV_EXPORT
-void shaderc_compile_options_set_generate_debug_info(shaderc_compile_options_t options) {
-}
-
-SPV_EXPORT
-void shaderc_compile_options_set_optimization_level(shaderc_compile_options_t options, shaderc_optimization_level level) {
-}
+SPV_EXPORT void shaderc_compile_options_add_macro_definition(shaderc_compile_options_t options, const char* name, size_t name_length, const char* value, size_t value_length) {}
+SPV_EXPORT void shaderc_compile_options_set_source_language(shaderc_compile_options_t options, shaderc_source_language lang) {}
+SPV_EXPORT void shaderc_compile_options_set_generate_debug_info(shaderc_compile_options_t options) {}
+SPV_EXPORT void shaderc_compile_options_set_optimization_level(shaderc_compile_options_t options, shaderc_optimization_level level) {}
+SPV_EXPORT void shaderc_compile_options_set_forced_version_profile(shaderc_compile_options_t options, int version, int profile) {}
+SPV_EXPORT void shaderc_compile_options_set_include_callbacks(shaderc_compile_options_t options, void* resolver, void* result_releaser, void* user_data) {}
+SPV_EXPORT void shaderc_compile_options_set_suppress_warnings(shaderc_compile_options_t options) {}
+SPV_EXPORT void shaderc_compile_options_set_target_env(shaderc_compile_options_t options, int target, uint32_t version) {}
+SPV_EXPORT void shaderc_compile_options_set_target_spirv(shaderc_compile_options_t options, int version) {}
+SPV_EXPORT void shaderc_compile_options_set_warnings_as_errors(shaderc_compile_options_t options) {}
+SPV_EXPORT void shaderc_compile_options_set_limit(shaderc_compile_options_t options, int limit, int value) {}
+SPV_EXPORT void shaderc_compile_options_set_auto_bind_uniforms(shaderc_compile_options_t options, bool auto_bind) {}
+SPV_EXPORT void shaderc_compile_options_set_auto_combined_image_sampler(shaderc_compile_options_t options, bool upgrade) {}
+SPV_EXPORT void shaderc_compile_options_set_hlsl_io_mapping(shaderc_compile_options_t options, bool hlsl_iomap) {}
+SPV_EXPORT void shaderc_compile_options_set_hlsl_offsets(shaderc_compile_options_t options, bool hlsl_offsets) {}
+SPV_EXPORT void shaderc_compile_options_set_binding_base(shaderc_compile_options_t options, int kind, uint32_t base) {}
+SPV_EXPORT void shaderc_compile_options_set_binding_base_for_stage(shaderc_compile_options_t options, int shader_kind, int kind, uint32_t base) {}
+SPV_EXPORT void shaderc_compile_options_set_preserve_bindings(shaderc_compile_options_t options, bool preserve_bindings) {}
+SPV_EXPORT void shaderc_compile_options_set_max_id_bound(shaderc_compile_options_t options, uint32_t max_id_bound) {}
+SPV_EXPORT void shaderc_compile_options_set_auto_map_locations(shaderc_compile_options_t options, bool auto_map) {}
+SPV_EXPORT void shaderc_compile_options_set_hlsl_register_set_and_binding_for_stage(shaderc_compile_options_t options, int shader_kind, const char* reg, const char* set, const char* binding) {}
+SPV_EXPORT void shaderc_compile_options_set_hlsl_register_set_and_binding(shaderc_compile_options_t options, const char* reg, const char* set, const char* binding) {}
+SPV_EXPORT void shaderc_compile_options_set_hlsl_functionality1(shaderc_compile_options_t options, bool enable) {}
+SPV_EXPORT void shaderc_compile_options_set_hlsl_16bit_types(shaderc_compile_options_t options, bool enable) {}
+SPV_EXPORT void shaderc_compile_options_set_vulkan_rules_relaxed(shaderc_compile_options_t options, bool enable) {}
+SPV_EXPORT void shaderc_compile_options_set_invert_y(shaderc_compile_options_t options, bool enable) {}
+SPV_EXPORT void shaderc_compile_options_set_nan_clamp(shaderc_compile_options_t options, bool enable) {}
 
 SPV_EXPORT
 shaderc_compilation_result_t shaderc_compile_into_spv(
@@ -117,11 +127,6 @@ shaderc_compilation_result_t shaderc_compile_into_spv(
     const char* input_file_name,
     const char* entry_point_name,
     const shaderc_compile_options_t additional_options) {
-
-    LOGI("shaderc_compile_into_spv called for file: %s, entry: %s, size: %zu",
-         input_file_name ? input_file_name : "unknown",
-         entry_point_name ? entry_point_name : "main",
-         source_text_size);
 
     auto* result = new shaderc_compilation_result();
     result->status = shaderc_compilation_status_success;
@@ -140,42 +145,91 @@ shaderc_compilation_result_t shaderc_compile_into_spv(
 }
 
 SPV_EXPORT
-void shaderc_result_release(shaderc_compilation_result_t result) {
-    delete result;
+shaderc_compilation_result_t shaderc_compile_into_spv_assembly(
+    const shaderc_compiler_t compiler,
+    const char* source_text,
+    size_t source_text_size,
+    shaderc_shader_kind shader_kind,
+    const char* input_file_name,
+    const char* entry_point_name,
+    const shaderc_compile_options_t additional_options) {
+    auto* result = new shaderc_compilation_result();
+    result->status = shaderc_compilation_status_success;
+    return result;
 }
 
 SPV_EXPORT
-size_t shaderc_result_get_num_bytes(const shaderc_compilation_result_t result) {
+shaderc_compilation_result_t shaderc_compile_into_preprocessed_text(
+    const shaderc_compiler_t compiler,
+    const char* source_text,
+    size_t source_text_size,
+    shaderc_shader_kind shader_kind,
+    const char* input_file_name,
+    const char* entry_point_name,
+    const shaderc_compile_options_t additional_options) {
+    auto* result = new shaderc_compilation_result();
+    result->status = shaderc_compilation_status_success;
+    if (source_text && source_text_size > 0) {
+        result->output_bytes.assign(source_text, source_text + source_text_size);
+    }
+    return result;
+}
+
+SPV_EXPORT
+shaderc_compilation_result_t shaderc_assemble_into_spv(
+    const shaderc_compiler_t compiler,
+    const char* source_assembly,
+    size_t source_assembly_size,
+    const shaderc_compile_options_t additional_options) {
+    return shaderc_compile_into_spv(compiler, source_assembly, source_assembly_size, shaderc_spirv_assembly, "asm", "main", additional_options);
+}
+
+SPV_EXPORT void shaderc_result_release(shaderc_compilation_result_t result) {
+    delete result;
+}
+
+SPV_EXPORT size_t shaderc_result_get_length(const shaderc_compilation_result_t result) {
     if (!result) return 0;
     return result->output_bytes.size();
 }
 
-SPV_EXPORT
-const char* shaderc_result_get_bytes(const shaderc_compilation_result_t result) {
+SPV_EXPORT size_t shaderc_result_get_num_bytes(const shaderc_compilation_result_t result) {
+    if (!result) return 0;
+    return result->output_bytes.size();
+}
+
+SPV_EXPORT const char* shaderc_result_get_bytes(const shaderc_compilation_result_t result) {
     if (!result || result->output_bytes.empty()) return nullptr;
     return result->output_bytes.data();
 }
 
-SPV_EXPORT
-shaderc_compilation_status shaderc_result_get_compilation_status(const shaderc_compilation_result_t result) {
+SPV_EXPORT shaderc_compilation_status shaderc_result_get_compilation_status(const shaderc_compilation_result_t result) {
     if (!result) return shaderc_compilation_status_null_result_object;
     return result->status;
 }
 
-SPV_EXPORT
-size_t shaderc_result_get_num_warnings(const shaderc_compilation_result_t result) {
+SPV_EXPORT size_t shaderc_result_get_num_warnings(const shaderc_compilation_result_t result) {
     return 0;
 }
 
-SPV_EXPORT
-size_t shaderc_result_get_num_errors(const shaderc_compilation_result_t result) {
+SPV_EXPORT size_t shaderc_result_get_num_errors(const shaderc_compilation_result_t result) {
     return 0;
 }
 
-SPV_EXPORT
-const char* shaderc_result_get_error_message(const shaderc_compilation_result_t result) {
+SPV_EXPORT const char* shaderc_result_get_error_message(const shaderc_compilation_result_t result) {
     if (!result || result->error_message.empty()) return "";
     return result->error_message.c_str();
+}
+
+SPV_EXPORT void shaderc_get_spv_version(unsigned int* version, unsigned int* revision) {
+    if (version) *version = 0x00010600;
+    if (revision) *revision = 1;
+}
+
+SPV_EXPORT bool shaderc_parse_version_profile(const char* str, int* version, int* profile) {
+    if (version) *version = 450;
+    if (profile) *profile = 0;
+    return true;
 }
 
 // ---------------------------------------------------------------------------
