@@ -9,10 +9,12 @@ import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -95,7 +97,7 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
     public void performLocalInstall(Uri uri, Context context, ContentResolver contentResolver) {
             String fileName = Tools.getFileName(context, uri);
             if (fileName == null) return;
-            File outFile = new File(Tools.DIR_CACHE, fileName + ".cf");
+            File outFile = new File(Tools.DIR_CACHE, (fileName.toLowerCase().endsWith(".mrpack") || fileName.toLowerCase().endsWith(".zip") ? fileName : fileName + ".cf"));
             ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, R.string.multirt_progress_caching);
             try (InputStream inputStream = contentResolver.openInputStream(uri);
                  OutputStream outputStream = new FileOutputStream(outFile)) {
@@ -169,7 +171,7 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         if (mFilterClear != null) {
             CrazeAnimationUtils.attachTouchFeedback(mFilterClear);
             mFilterClear.setOnClickListener(v -> {
-                mSearchFilters.mcVersion = "";
+                mSearchFilters.mcVersion = ""; mSearchFilters.modLoader = null;
                 updateFilterBadge();
                 searchMods(mSearchEditText != null ? mSearchEditText.getText().toString() : "");
             });
@@ -242,7 +244,7 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
 
     private void selectType(String type) {
         mSearchFilters.projectType = type;
-        mSearchFilters.isModpack = "modpack".equals(type);
+        mSearchFilters.isModpack = "modpack".equals(type); if ("mod".equals(type) && (mSearchFilters.mcVersion == null || mSearchFilters.mcVersion.isEmpty()) && (mSearchFilters.modLoader == null || mSearchFilters.modLoader.isEmpty())) { Instance inst = Instances.loadSelectedInstance(); if (inst != null) { if (inst.version != null && !inst.version.isEmpty()) mSearchFilters.mcVersion = inst.version; if (inst.modLoader != null && !inst.modLoader.isEmpty() && !"vanilla".equalsIgnoreCase(inst.modLoader)) mSearchFilters.modLoader = inst.modLoader.toLowerCase(); } }
         updateChipVisuals();
         updateFilterBadge();
         updateHeaderLabels(type);
@@ -252,13 +254,13 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
     private void updateFilterBadge() {
         if (mFilterBadge != null) {
             Context context = mFilterBadge.getContext();
-            String ver = mSearchFilters.mcVersion;
-            if (ver != null && !ver.isEmpty()) {
-                mFilterBadge.setText("MC: " + ver);
+            String ver = mSearchFilters.mcVersion; String loader = mSearchFilters.modLoader; boolean hasVer = ver != null && !ver.isEmpty(); boolean hasLoader = loader != null && !loader.isEmpty();
+            if (hasVer || hasLoader) {
+                StringBuilder sb = new StringBuilder(); if (hasVer) sb.append(ver); if (hasVer && hasLoader) sb.append(" \u2022 "); if (hasLoader) sb.append("neoforge".equalsIgnoreCase(loader) ? "NeoForge" : Character.toUpperCase(loader.charAt(0)) + loader.substring(1)); mFilterBadge.setText(sb.toString());
                 mFilterBadge.setTextColor(ContextCompat.getColor(context, R.color.craze_accent_dark));
                 if (mFilterClear != null) mFilterClear.setVisibility(View.VISIBLE);
             } else {
-                mFilterBadge.setText("All MC Versions");
+                mFilterBadge.setText("All Versions");
                 mFilterBadge.setTextColor(ContextCompat.getColor(context, R.color.craze_text_muted));
                 if (mFilterClear != null) mFilterClear.setVisibility(View.GONE);
             }
@@ -366,14 +368,14 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
             TextView mSelectedVersion = dialog.findViewById(R.id.search_mod_selected_mc_version_textview);
             Button mSelectVersionButton = dialog.findViewById(R.id.search_mod_mc_version_button);
             Button mApplyButton = dialog.findViewById(R.id.search_mod_apply_filters);
-            View mClearButton = dialog.findViewById(R.id.search_mod_clear_filters);
+            View mClearButton = dialog.findViewById(R.id.search_mod_clear_filters); Spinner loaderSpinner = dialog.findViewById(R.id.search_mod_loader_spinner); String[] loaders = new String[]{"All Loaders", "Fabric", "Forge", "NeoForge", "Quilt"}; if (loaderSpinner != null) { ArrayAdapter<String> loaderAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_item, loaders); loaderAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item); loaderSpinner.setAdapter(loaderAdapter); if (mSearchFilters.modLoader != null) { for (int i = 1; i < loaders.length; i++) { if (loaders[i].equalsIgnoreCase(mSearchFilters.modLoader)) { loaderSpinner.setSelection(i); break; } } } }
 
             assert mSelectVersionButton != null;
             assert mSelectedVersion != null;
             assert mApplyButton != null;
 
             if (mClearButton != null) {
-                mClearButton.setOnClickListener(v -> mSelectedVersion.setText(""));
+                mClearButton.setOnClickListener(v -> { mSelectedVersion.setText(""); if (loaderSpinner != null) loaderSpinner.setSelection(0); });
             }
 
             // Setup the expendable list behavior
@@ -384,7 +386,7 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
 
             // Apply the new settings
             mApplyButton.setOnClickListener(v -> {
-                mSearchFilters.mcVersion = mSelectedVersion.getText().toString();
+                mSearchFilters.mcVersion = mSelectedVersion.getText().toString(); if (loaderSpinner != null) { int pos = loaderSpinner.getSelectedItemPosition(); mSearchFilters.modLoader = pos > 0 ? loaders[pos].toLowerCase() : null; }
                 updateFilterBadge();
                 searchMods(mSearchEditText.getText().toString());
                 dialogInterface.dismiss();
