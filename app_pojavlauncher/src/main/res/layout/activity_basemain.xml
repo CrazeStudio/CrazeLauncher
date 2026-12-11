@@ -68,40 +68,101 @@
 			android:id="@+id/main_loading_screen"
 			android:layout_width="match_parent"
 			android:layout_height="match_parent"
-			android:background="#BB000000"
+			android:background="#D90B0E14"
 			android:visibility="visible"
 			>
 
 			<LinearLayout
+			android:layout_width="340dp"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center"
+			android:background="@drawable/bg_craze_home_panel"
+			android:orientation="vertical"
+			android:padding="20dp">
+
+			<TextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:text="CrazeLauncher"
+				android:textColor="@android:color/white"
+				android:textSize="20sp"
+				android:textStyle="bold" />
+
+			<TextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="2dp"
+				android:text="Preparing your world..."
+				android:textColor="#9AA4B2"
+				android:textSize="12sp" />
+
+			<ProgressBar
+				android:id="@+id/main_loading_screen_progress"
+				style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+				android:layout_width="match_parent"
+				android:layout_height="8dp"
+				android:layout_marginTop="16dp"
+				android:max="100"
+				android:progress="5"
+				android:progressBackgroundTint="#2A3140"
+				android:progressTint="#00E5A0" />
+
+			<LinearLayout
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:layout_marginBottom="16dp"
-				android:layout_gravity="center"
-				android:gravity="center"
-				android:orientation="vertical">
-
-				<ProgressBar
-					android:id="@+id/main_loading_screen_progress"
-					android:layout_width="24dp"
-					android:layout_height="24dp"
-					android:indeterminate="true" />
+				android:layout_marginTop="10dp"
+				android:gravity="center_vertical"
+				android:orientation="horizontal">
 
 				<TextView
 					android:id="@+id/main_loading_screen_text"
-					android:layout_width="wrap_content"
+					android:layout_width="0dp"
 					android:layout_height="wrap_content"
+					android:layout_weight="1"
 					android:text="@string/loading_screen_title"
 					android:textColor="@android:color/white"
-					android:textSize="16sp" />
+					android:textSize="13sp" />
 
 				<TextView
-					android:id="@+id/main_loading_screen_warning"
+					android:id="@+id/main_loading_screen_percent"
 					android:layout_width="wrap_content"
 					android:layout_height="wrap_content"
-					android:text="@string/loading_screen_warning"
-					android:textColor="@android:color/darker_gray"
-					android:textSize="12sp" />
+					android:layout_marginStart="8dp"
+					android:text="5%"
+					android:textColor="#00E5A0"
+					android:textSize="13sp"
+					android:textStyle="bold" />
 			</LinearLayout>
+
+			<TextView
+				android:id="@+id/main_loading_screen_timer"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:text="Elapsed: 00:00"
+				android:textColor="#9AA4B2"
+				android:textSize="12sp" />
+
+			<TextView
+				android:id="@+id/main_loading_screen_tip"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="12dp"
+				android:background="#161B24"
+				android:padding="10dp"
+				android:text="Tip: You can customize controls anytime from the top-right drawer."
+				android:textColor="#CBD5E1"
+				android:textSize="12sp" />
+
+			<TextView
+				android:id="@+id/main_loading_screen_warning"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="10dp"
+				android:text="@string/loading_screen_warning"
+				android:textColor="#7A8599"
+				android:textSize="11sp" />
+		</LinearLayout>
 		</FrameLayout>
 
 		<com.kdt.LoggerView
