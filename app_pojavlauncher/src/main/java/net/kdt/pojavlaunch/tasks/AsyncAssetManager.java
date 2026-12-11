@@ -32,7 +32,8 @@ public class AsyncAssetManager {
      * @param am App context
      */
     public static void unpackRuntime(AssetManager am) {
-        /* Check if JRE is included */
+        sExecutorService.execute(() -> {
+            /* Check if JRE is included */
         String rt_version = null;
         String current_rt_version = MultiRTUtils.readInternalRuntimeVersion("Internal");
         try {
@@ -47,7 +48,7 @@ public class AsyncAssetManager {
 
         // Install the runtime in an async manner, hope for the best
         String finalRt_version = rt_version;
-        sExecutorService.execute(() -> {
+        
 
             try {
                 MultiRTUtils.installRuntimeNamedBinpack(
