@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- System panel IDs still referenced from Java; the views are optional and null-checked. -->
+    <item name="system_settings_card" type="id" />
+    <item name="system_ram_bar" type="id" />
+    <item name="system_ram_value" type="id" />
+    <item name="system_java_value" type="id" />
+    <item name="system_renderer_value" type="id" />
+</resources>
