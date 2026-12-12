@@ -6,6 +6,8 @@ import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -77,6 +79,10 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
 
     private Button mImportButton;
     private TextView mFilterBadge;
+    private TextView mLoaderBadge;
+    private View mVersionCard;
+    private View mLoaderCard;
+    private View mRefreshBtn;
     private View mFilterClear;
     private TextView mBrowseHeaderTitle;
     private TextView mBrowseHeaderSubtitle;
@@ -164,9 +170,26 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         mDefaultTextColor = mStatusTextView.getTextColors();
 
         mFilterBadge = view.findViewById(R.id.search_mod_filter_badge);
+        mLoaderBadge = view.findViewById(R.id.search_mod_loader_badge);
+        mVersionCard = view.findViewById(R.id.search_mod_version_card);
+        mLoaderCard = view.findViewById(R.id.search_mod_loader_card);
+        mRefreshBtn = view.findViewById(R.id.search_mod_refresh_btn);
         mFilterClear = view.findViewById(R.id.search_mod_filter_clear);
         mBrowseHeaderTitle = view.findViewById(R.id.browse_header_title);
         mBrowseHeaderSubtitle = view.findViewById(R.id.browse_header_subtitle);
+
+        if (mVersionCard != null) {
+            CrazeAnimationUtils.attachTouchFeedback(mVersionCard);
+            mVersionCard.setOnClickListener(v -> displayFilterDialog());
+        }
+        if (mLoaderCard != null) {
+            CrazeAnimationUtils.attachTouchFeedback(mLoaderCard);
+            mLoaderCard.setOnClickListener(v -> displayFilterDialog());
+        }
+        if (mRefreshBtn != null) {
+            CrazeAnimationUtils.attachTouchFeedback(mRefreshBtn);
+            mRefreshBtn.setOnClickListener(v -> searchMods(mSearchEditText != null ? mSearchEditText.getText().toString() : ""));
+        }
 
         if (mFilterClear != null) {
             CrazeAnimationUtils.attachTouchFeedback(mFilterClear);
@@ -252,18 +275,38 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
     }
 
     private void updateFilterBadge() {
-        if (mFilterBadge != null) {
+        String ver = mSearchFilters.mcVersion;
+        String loader = mSearchFilters.modLoader;
+        boolean hasVer = ver != null && !ver.isEmpty();
+        boolean hasLoader = loader != null && !loader.isEmpty();
+        String formattedLoader = hasLoader
+                ? ("neoforge".equalsIgnoreCase(loader) ? "NeoForge" : Character.toUpperCase(loader.charAt(0)) + loader.substring(1))
+                : "All Loaders";
+
+        if (mLoaderBadge != null) {
+            if (mFilterBadge != null) {
+                mFilterBadge.setText(hasVer ? ver : "All Versions");
+                mFilterBadge.setTextColor(Color.parseColor(hasVer ? "#00E5A0" : "#9AA4B2"));
+            }
+            mLoaderBadge.setText(formattedLoader);
+            mLoaderBadge.setTextColor(Color.parseColor(hasLoader ? "#00E5A0" : "#CBD5E1"));
+        } else if (mFilterBadge != null) {
             Context context = mFilterBadge.getContext();
-            String ver = mSearchFilters.mcVersion; String loader = mSearchFilters.modLoader; boolean hasVer = ver != null && !ver.isEmpty(); boolean hasLoader = loader != null && !loader.isEmpty();
             if (hasVer || hasLoader) {
-                StringBuilder sb = new StringBuilder(); if (hasVer) sb.append(ver); if (hasVer && hasLoader) sb.append(" \u2022 "); if (hasLoader) sb.append("neoforge".equalsIgnoreCase(loader) ? "NeoForge" : Character.toUpperCase(loader.charAt(0)) + loader.substring(1)); mFilterBadge.setText(sb.toString());
+                StringBuilder sb = new StringBuilder();
+                if (hasVer) sb.append(ver);
+                if (hasVer && hasLoader) sb.append(" \u2022 ");
+                if (hasLoader) sb.append(formattedLoader);
+                mFilterBadge.setText(sb.toString());
                 mFilterBadge.setTextColor(ContextCompat.getColor(context, R.color.craze_accent_dark));
-                if (mFilterClear != null) mFilterClear.setVisibility(View.VISIBLE);
             } else {
                 mFilterBadge.setText("All Versions");
                 mFilterBadge.setTextColor(ContextCompat.getColor(context, R.color.craze_text_muted));
-                if (mFilterClear != null) mFilterClear.setVisibility(View.GONE);
             }
+        }
+
+        if (mFilterClear != null) {
+            mFilterClear.setVisibility((hasVer || hasLoader) ? View.VISIBLE : View.GONE);
         }
     }
 
@@ -309,14 +352,18 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
 
     private void setChipStyle(TextView chip, boolean isSelected) {
         if (chip == null) return;
-        Context context = chip.getContext();
         if (isSelected) {
-            chip.setBackgroundResource(R.drawable.bg_craze_chip_selected);
-            chip.setTextColor(ContextCompat.getColor(context, R.color.craze_on_accent));
+            float density = chip.getResources().getDisplayMetrics().density;
+            GradientDrawable pill = new GradientDrawable();
+            pill.setColor(Color.parseColor("#1F00E5A0"));
+            pill.setStroke(Math.max(1, Math.round(density)), Color.parseColor("#00E5A0"));
+            pill.setCornerRadius(16f * density);
+            chip.setBackground(pill);
+            chip.setTextColor(Color.parseColor("#FFFFFF"));
             chip.setTypeface(null, android.graphics.Typeface.BOLD);
         } else {
-            chip.setBackgroundResource(R.drawable.bg_craze_chip_unselected);
-            chip.setTextColor(ContextCompat.getColor(context, R.color.craze_text_secondary));
+            chip.setBackground(null);
+            chip.setTextColor(Color.parseColor("#8B95A5"));
             chip.setTypeface(null, android.graphics.Typeface.NORMAL);
         }
     }
