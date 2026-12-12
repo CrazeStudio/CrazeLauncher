@@ -218,7 +218,6 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     private void loadMoreResults() {
         if(mTaskInProgress != null) return;
-        new Handler(Looper.getMainLooper()).post(() -> notifyItemInserted(mModItems.length));
         mTaskInProgress = new SelfReferencingFuture(new SearchApiTask(mSearchFilters, mCurrentResult))
                 .startOnExecutor(PojavApplication.sExecutorService);
     }
@@ -839,8 +838,7 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     int newItemsCount = finalModItems.length - prevLength;
                     mModItems = finalModItems;
                     if(newItemsCount > 0) {
-                        notifyItemChanged(prevLength);
-                        notifyItemRangeInserted(prevLength + 1, newItemsCount);
+                        notifyItemRangeInserted(prevLength, newItemsCount);
                     }
                 }else {
                     mModItems = finalModItems;
