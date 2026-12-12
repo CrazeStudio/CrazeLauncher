@@ -327,7 +327,7 @@ public final class LocalSkinManager {
         }
     }
 
-    private static boolean isSlimSkin(@NonNull Bitmap bmp) {
+    static boolean isSlimSkin(@NonNull Bitmap bmp) {
         int s = bmp.getWidth() / 64;
         for (int x = 54 * s; x < 56 * s; x++) {
             for (int y = 20 * s; y < 32 * s; y++) {
