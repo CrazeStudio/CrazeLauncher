@@ -160,7 +160,11 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
             row.addView(mButton, row.indexOfChild(spinner), params);
         } else {
             // Portrait: at the right end of the app name row.
-            ViewGroup header = (ViewGroup) home.getChildAt(0);
+            ViewGroup header = null;
+            for (int i = 0; i < home.getChildCount(); i++) {
+                if (home.getChildAt(i) instanceof ViewGroup) { header = (ViewGroup) home.getChildAt(i); break; }
+            }
+            if (header == null) return;
             header.addView(new View(getContext()), new LinearLayout.LayoutParams(0, 1, 1));
             header.addView(mButton, params);
         }
