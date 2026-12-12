@@ -156,8 +156,6 @@ final class LocalSkinDialog {
         refresh.run();
 
         AlertDialog dialog = new AlertDialog.Builder(a).setView(scroll).create();
-        dialog.setOnShowListener(d -> preview.onResume());
-        dialog.setOnDismissListener(d -> preview.onPause());
         close.setOnClickListener(v -> dialog.dismiss());
         choose.setOnClickListener(v -> LocalSkinManager.launchSkinPicker(a, refresh));
         clear.setOnClickListener(v -> {
