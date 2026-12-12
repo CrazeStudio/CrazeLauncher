@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background_app">
@@ -16,59 +15,66 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingHorizontal="24dp"
-            android:paddingVertical="16dp">
+            android:paddingVertical="18dp">
 
-            <!-- Card: centred, capped at 440dp wide on tablets/landscape -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:background="@drawable/background_card"
+                android:background="@drawable/bg_craze_home_panel"
                 android:orientation="vertical"
                 android:paddingHorizontal="24dp"
-                android:paddingVertical="28dp"
+                android:paddingVertical="24dp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintWidth_max="440dp">
+                app:layout_constraintWidth_max="460dp">
 
-                <!-- Header image -->
-                <ImageView
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginBottom="12dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_mc_creeper" />
-
-                <!-- Title & Subtitle -->
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:text="@string/auth_select_local"
-                    android:textColor="@color/primary_text"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:layout_marginBottom="18dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginBottom="24dp"
-                    android:gravity="center"
-                    android:text="@string/login_online_username_hint"
-                    android:textColor="@color/secondary_text"
-                    android:textSize="13sp" />
+                    <ImageView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_mc_creeper" />
 
-                <!-- Username Input Field -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/auth_select_local"
+                            android:textColor="@color/craze_text_primary"
+                            android:textSize="19sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Offline account &amp; 3D custom skin"
+                            android:textColor="#00E5A0"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="6dp"
                     android:text="@string/login_online_username_hint"
-                    android:textColor="@color/secondary_text"
+                    android:textColor="@color/craze_text_secondary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -76,28 +82,40 @@
                     android:id="@+id/login_edit_email"
                     android:layout_width="match_parent"
                     android:layout_height="50dp"
-                    android:layout_marginBottom="20dp"
+                    android:layout_marginBottom="16dp"
                     android:background="@drawable/bg_craze_input"
                     android:hint="PlayerName"
                     android:imeOptions="flagNoExtractUi|actionDone"
                     android:inputType="textPersonName"
                     android:paddingHorizontal="14dp"
                     android:singleLine="true"
-                    android:textColor="@color/primary_text"
-                    android:textColorHint="@color/text_tertiary"
+                    android:textColor="@color/craze_text_primary"
+                    android:textColorHint="@color/craze_text_muted"
                     android:textSize="15sp" />
 
-                <!-- Submit Button: pastel gradient with dark text -->
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/login_button"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="50dp"
                     android:background="@drawable/bg_craze_play_btn"
                     android:stateListAnimator="@null"
                     android:text="@string/login_online_login_label"
                     android:textAllCaps="false"
                     android:textColor="@color/craze_on_accent"
                     android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/local_skin_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_craze_edit_btn"
+                    android:stateListAnimator="@null"
+                    android:text="Customize 3D Skin"
+                    android:textAllCaps="false"
+                    android:textColor="@color/craze_text_primary"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
 
             </LinearLayout>
