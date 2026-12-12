@@ -11,17 +11,19 @@
         android:layout_height="match_parent"
         android:alpha="0.35" />
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="horizontal"
         android:padding="10dp">
 
         <!-- Left Navigation Panel -->
         <LinearLayout
+            android:id="@+id/left_sidebar"
             android:layout_width="152dp"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="10dp"
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             android:background="@drawable/bg_craze_home_panel"
             android:orientation="vertical"
             android:padding="10dp">
@@ -180,8 +182,12 @@
         <!-- Right Main Content -->
         <com.kdt.DefocusableScrollView
             android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
+            android:layout_height="0dp"
+            android:layout_marginStart="10dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/left_sidebar"
+            app:layout_constraintTop_toTopOf="parent"
             android:fillViewport="true"
             android:scrollbars="none">
 
@@ -303,6 +309,9 @@
 
                             <com.kdt.mcgui.mcVersionSpinner
                                 android:id="@+id/mc_version_spinner"
+                                android:maxLines="1"
+                                android:singleLine="true"
+                                android:ellipsize="end"
                                 android:layout_width="0dp"
                                 android:layout_height="44dp"
                                 android:layout_weight="1"
@@ -405,9 +414,12 @@
                                     android:src="@drawable/ic_craze_add" />
                                 <TextView
                                     style="@style/CrazeText.CardTitle"
-                                    android:layout_width="wrap_content"
+                                    android:layout_width="0dp"
                                     android:layout_height="wrap_content"
+                                    android:layout_weight="1"
                                     android:layout_marginStart="8dp"
+                                    android:maxLines="1"
+                                    android:ellipsize="end"
                                     android:text="@string/ch_new_instance_title"
                                     android:textSize="12sp" />
                             </LinearLayout>
@@ -430,9 +442,12 @@
                                     android:src="@drawable/ic_craze_sparkle" />
                                 <TextView
                                     style="@style/CrazeText.CardTitle"
-                                    android:layout_width="wrap_content"
+                                    android:layout_width="0dp"
                                     android:layout_height="wrap_content"
+                                    android:layout_weight="1"
                                     android:layout_marginStart="8dp"
+                                    android:maxLines="1"
+                                    android:ellipsize="end"
                                     android:text="@string/ch_browse_mods"
                                     android:textSize="12sp" />
                             </LinearLayout>
@@ -461,9 +476,12 @@
                                     android:src="@drawable/ic_craze_cube" />
                                 <TextView
                                     style="@style/CrazeText.CardTitle"
-                                    android:layout_width="wrap_content"
+                                    android:layout_width="0dp"
                                     android:layout_height="wrap_content"
+                                    android:layout_weight="1"
                                     android:layout_marginStart="8dp"
+                                    android:maxLines="1"
+                                    android:ellipsize="end"
                                     android:text="@string/ch_browse_modpacks"
                                     android:textSize="12sp" />
                             </LinearLayout>
@@ -486,9 +504,12 @@
                                     android:src="@drawable/ic_craze_palette" />
                                 <TextView
                                     style="@style/CrazeText.CardTitle"
-                                    android:layout_width="wrap_content"
+                                    android:layout_width="0dp"
                                     android:layout_height="wrap_content"
+                                    android:layout_weight="1"
                                     android:layout_marginStart="8dp"
+                                    android:maxLines="1"
+                                    android:ellipsize="end"
                                     android:text="@string/ch_controls"
                                     android:textSize="12sp" />
                             </LinearLayout>
@@ -526,6 +547,9 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
+                                android:maxLines="1"
+                                android:ellipsize="end"
+                                android:layout_marginEnd="8dp"
                                 android:text="@string/ch_memory_allocation"
                                 android:textColor="@color/craze_text_muted"
                                 android:textSize="11sp" />
@@ -562,6 +586,9 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
+                                android:maxLines="1"
+                                android:ellipsize="end"
+                                android:layout_marginEnd="8dp"
                                 android:text="@string/ch_java_runtime"
                                 android:textColor="@color/craze_text_muted"
                                 android:textSize="11sp" />
@@ -585,6 +612,9 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
+                                android:maxLines="1"
+                                android:ellipsize="end"
+                                android:layout_marginEnd="8dp"
                                 android:text="@string/ch_renderer"
                                 android:textColor="@color/craze_text_muted"
                                 android:textSize="11sp" />
@@ -602,5 +632,5 @@
                 </LinearLayout>
             </LinearLayout>
         </com.kdt.DefocusableScrollView>
-    </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </FrameLayout>
