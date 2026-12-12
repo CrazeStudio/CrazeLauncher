@@ -160,7 +160,23 @@ public class CommonApi implements ModpackApi {
                   return mCurseforgeApi != null ? mCurseforgeApi.getModTitle(projectId) : projectId;
             default: return projectId;
         }
-    }   
+    }
+
+    @Override
+    public String getModTitle(String projectId) {
+        if (projectId == null) return null;
+        boolean isNumeric = !projectId.isEmpty();
+        for (int i = 0; i < projectId.length(); i++) {
+            if (!Character.isDigit(projectId.charAt(i))) {
+                isNumeric = false;
+                break;
+            }
+        }
+        if (isNumeric) {
+            return mCurseforgeApi != null ? mCurseforgeApi.getModTitle(projectId) : projectId;
+        }
+        return mModrinthApi.getModTitle(projectId);
+    }
 
     public static short checkModpack(File outFile) {
         try (ZipFile zipFile = new ZipFile(outFile)) {
