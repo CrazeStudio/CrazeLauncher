@@ -6,13 +6,14 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_craze_card_clickable"
-    android:padding="10dp"
-    android:layout_margin="4dp">
+    android:padding="12dp"
+    android:layout_marginHorizontal="4dp"
+    android:layout_marginBottom="8dp">
 
     <ImageView
         android:id="@+id/mod_thumbnail_imageview"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:scaleType="centerCrop"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -25,7 +26,24 @@
         android:scaleType="fitCenter"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:src="@mipmap/ic_launcher_foreground" /> <TextView android:id="@+id/mod_installed_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone" android:text="Installed" android:textSize="10sp" android:textStyle="bold" android:textColor="#00E5A0" android:background="@drawable/bg_craze_input" android:paddingHorizontal="6dp" android:paddingVertical="2dp" android:layout_marginEnd="6dp" app:layout_constraintEnd_toStartOf="@id/mod_source_imageview" app:layout_constraintTop_toTopOf="@id/mod_source_imageview" app:layout_constraintBottom_toBottomOf="@id/mod_source_imageview" />
+        tools:src="@mipmap/ic_launcher_foreground" />
+
+    <TextView
+        android:id="@+id/mod_installed_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:text="Installed"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:textColor="#00E5A0"
+        android:background="@drawable/bg_craze_input"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="2dp"
+        android:layout_marginEnd="6dp"
+        app:layout_constraintEnd_toStartOf="@id/mod_source_imageview"
+        app:layout_constraintTop_toTopOf="@id/mod_source_imageview"
+        app:layout_constraintBottom_toBottomOf="@id/mod_source_imageview" />
 
     <TextView
         android:id="@+id/mod_title_textview"
@@ -34,7 +52,7 @@
         android:maxLines="1"
         android:ellipsize="end"
         android:textColor="@color/primary_text"
-        android:textSize="13sp"
+        android:textSize="14sp"
         android:textStyle="bold"
         android:layout_marginStart="10dp"
         android:layout_marginEnd="6dp"
@@ -50,8 +68,8 @@
         android:layout_marginTop="3dp"
         android:ellipsize="end"
         android:maxLines="2"
-        android:textColor="@color/secondary_text"
-        android:textSize="11.5sp"
+        android:textColor="#9AA4B2"
+        android:textSize="12sp"
         android:lineSpacingExtra="1dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@+id/mod_title_textview"
