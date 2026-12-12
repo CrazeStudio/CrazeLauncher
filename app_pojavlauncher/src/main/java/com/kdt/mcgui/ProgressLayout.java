@@ -153,11 +153,13 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
         View spinner = home.findViewById(R.id.account_spinner);
         if (spinner == null) return;
         if (mButton.getParent() != null) ((ViewGroup) mButton.getParent()).removeView(mButton);
-        ViewGroup row = (ViewGroup) spinner.getParent();
+        ViewGroup accountCard = (ViewGroup) spinner.getParent();
+        ViewGroup row = (ViewGroup) accountCard.getParent();
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, dp(40));
-        if (row.getChildAt(0) instanceof TextView) {
-            // Landscape: between the "Home" heading and the account picker.
-            row.addView(mButton, row.indexOfChild(spinner), params);
+        if (row instanceof LinearLayout && row.getChildAt(0) instanceof TextView) {
+            // Landscape: between the "Home" heading and the account card.
+            params.setMarginEnd(dp(8));
+            row.addView(mButton, row.indexOfChild(accountCard), params);
         } else {
             // Portrait: at the right end of the app name row.
             ViewGroup header = null;
