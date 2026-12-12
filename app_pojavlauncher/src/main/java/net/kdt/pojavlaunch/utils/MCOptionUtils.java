@@ -39,7 +39,7 @@ public class MCOptionUtils {
                 : sOptionFolderPath);
     }
 
-    public static void load(@NonNull String folderPath) {
+    public static synchronized void load(@NonNull String folderPath) {
         File optionFile = new File(folderPath + "/options.txt");
         if(!optionFile.exists()) {
             try { // Needed for new instances I guess  :think:
@@ -48,6 +48,7 @@ public class MCOptionUtils {
         }
 
         if(sFileObserver == null || !Objects.equals(sOptionFolderPath, folderPath)){
+            if (sFileObserver != null) sFileObserver.stopWatching();
             sOptionFolderPath = folderPath;
             setupFileObserver();
         }
@@ -99,7 +100,8 @@ public class MCOptionUtils {
         return Arrays.asList(value.split(","));
     }
 
-    public static void save() {
+    public static synchronized void save() {
+        if (sOptionFolderPath == null) return;
         StringBuilder result = new StringBuilder();
         for(String key : sParameterMap.keySet())
             result.append(key)
@@ -108,11 +110,12 @@ public class MCOptionUtils {
                     .append('\n');
 
         try {
-            sFileObserver.stopWatching();
+            if (sFileObserver != null) sFileObserver.stopWatching();
             Tools.write(sOptionFolderPath + "/options.txt", result.toString());
-            sFileObserver.startWatching();
         } catch (IOException e) {
             Log.w(Tools.APP_NAME, "Could not save options.txt", e);
+        } finally {
+            if (sFileObserver != null) sFileObserver.startWatching();
         }
     }
 
