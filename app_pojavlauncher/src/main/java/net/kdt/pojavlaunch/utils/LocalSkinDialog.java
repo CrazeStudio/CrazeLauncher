@@ -8,7 +8,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -23,9 +22,9 @@ import java.io.File;
 
 import git.artdeell.mojo.R;
 
-/** The local skin screen: big preview on the left, steps and actions on the right. */
+/** The local skin screen: interactive 3D preview on the left, steps and actions on the right. */
 final class LocalSkinDialog {
-    private static final int ACCENT = 0xFF22C55E;
+    private static final int ACCENT = 0xFF00E5A0;
 
     private LocalSkinDialog() {}
 
@@ -64,7 +63,7 @@ final class LocalSkinDialog {
         scroll.setFillViewport(true);
         LinearLayout root = new LinearLayout(a);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundResource(R.drawable.bg_landscape_panel);
+        root.setBackgroundResource(R.drawable.bg_craze_home_panel);
         root.setPadding(dp(a, 18), dp(a, 14), dp(a, 18), dp(a, 18));
         scroll.addView(root);
 
@@ -75,7 +74,7 @@ final class LocalSkinDialog {
         LinearLayout titles = new LinearLayout(a);
         titles.setOrientation(LinearLayout.VERTICAL);
         header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
-        titles.addView(text(a, "Local Skin", 17f, primary, true));
+        titles.addView(text(a, "Local Skin 3D", 17f, primary, true));
         TextView status = text(a, "", 12f, muted, true);
         titles.addView(status);
         TextView close = text(a, "Close", 12f, ContextCompat.getColor(a, R.color.craze_text_secondary), true);
@@ -89,7 +88,7 @@ final class LocalSkinDialog {
         bodyLp.topMargin = dp(a, 14);
         root.addView(body, bodyLp);
 
-        // Left: large pixel-art preview
+        // Left: interactive 3D skin stage
         LinearLayout previewCard = new LinearLayout(a);
         previewCard.setOrientation(LinearLayout.VERTICAL);
         previewCard.setGravity(Gravity.CENTER);
@@ -98,16 +97,16 @@ final class LocalSkinDialog {
         stage.setCornerRadius(dp(a, 16));
         stage.setStroke(dp(a, 1), ContextCompat.getColor(a, R.color.craze_border));
         previewCard.setBackground(stage);
-        previewCard.setPadding(dp(a, 16), dp(a, 14), dp(a, 16), dp(a, 12));
-        body.addView(previewCard, new LinearLayout.LayoutParams(dp(a, 150), -2));
-        int previewW = dp(a, 80), previewH = dp(a, 160);
-        ImageView preview = new ImageView(a);
-        preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        previewCard.addView(preview, new LinearLayout.LayoutParams(previewW, previewH));
+        previewCard.setPadding(dp(a, 10), dp(a, 10), dp(a, 10), dp(a, 10));
+        body.addView(previewCard, new LinearLayout.LayoutParams(dp(a, 184), -2));
+
+        Skin3DView preview = new Skin3DView(a);
+        previewCard.addView(preview, new LinearLayout.LayoutParams(dp(a, 152), dp(a, 196)));
+
         TextView dims = text(a, "", 10.5f, muted, false);
         dims.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams dimsLp = new LinearLayout.LayoutParams(-2, -2);
-        dimsLp.topMargin = dp(a, 8);
+        dimsLp.topMargin = dp(a, 6);
         previewCard.addView(dims, dimsLp);
 
         // Right: how it works + actions
@@ -118,7 +117,7 @@ final class LocalSkinDialog {
         body.addView(right, rightLp);
 
         right.addView(text(a, "1  Pick a 64x64 or 64x32 PNG", 12.5f, primary, false));
-        TextView s2 = text(a, "2  Launch the game \u2014 it is applied automatically", 12.5f, primary, false);
+        TextView s2 = text(a, "2  Drag the 3D model to inspect all sides", 12.5f, primary, false);
         s2.setPadding(0, dp(a, 6), 0, dp(a, 6));
         right.addView(s2);
         right.addView(text(a, "Shown for offline accounts. Stays on this phone.", 11.5f, muted, false));
@@ -133,17 +132,19 @@ final class LocalSkinDialog {
         Runnable refresh = () -> {
             File skin = LocalSkinManager.getSavedSkinFile(a);
             boolean has = skin.isFile();
-            Bitmap bmp = has ? LocalSkinManager.renderBodyPreview(skin, previewW, previewH) : null;
-            if (bmp != null) preview.setImageBitmap(bmp); else preview.setImageResource(R.drawable.ic_auth_local);
+            Bitmap raw = has ? BitmapFactory.decodeFile(skin.getAbsolutePath()) : null;
+            boolean slim = raw != null && LocalSkinManager.isSlimSkin(raw);
+            preview.setSkinBitmap(raw, slim);
+            if (raw != null) raw.recycle();
             if (has) {
                 BitmapFactory.Options o = new BitmapFactory.Options();
                 o.inJustDecodeBounds = true;
                 BitmapFactory.decodeFile(skin.getAbsolutePath(), o);
-                dims.setText(o.outWidth + " x " + o.outHeight + " px");
+                dims.setText(o.outWidth + "x" + o.outHeight + " \u2022 " + (slim ? "Slim" : "Classic") + " \u2022 Drag 3D");
             } else {
-                dims.setText("Default skin");
+                dims.setText("Default skin \u2022 Drag 3D");
             }
-            status.setText(has ? "Custom skin on" : "Using the default skin");
+            status.setText(has ? "Custom skin active" : "Using the default skin");
             status.setTextColor(has ? ACCENT : muted);
             choose.setText(has ? "Change skin" : "Choose skin");
             clear.setEnabled(has);
@@ -155,6 +156,8 @@ final class LocalSkinDialog {
         refresh.run();
 
         AlertDialog dialog = new AlertDialog.Builder(a).setView(scroll).create();
+        dialog.setOnShowListener(d -> preview.onResume());
+        dialog.setOnDismissListener(d -> preview.onPause());
         close.setOnClickListener(v -> dialog.dismiss());
         choose.setOnClickListener(v -> LocalSkinManager.launchSkinPicker(a, refresh));
         clear.setOnClickListener(v -> {
@@ -166,7 +169,7 @@ final class LocalSkinDialog {
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
             int screen = a.getResources().getDisplayMetrics().widthPixels;
-            dialog.getWindow().setLayout(Math.min(dp(a, 520), screen - dp(a, 24)), ViewGroup.LayoutParams.WRAP_CONTENT);
+            dialog.getWindow().setLayout(Math.min(dp(a, 560), screen - dp(a, 24)), ViewGroup.LayoutParams.WRAP_CONTENT);
         }
     }
 }
