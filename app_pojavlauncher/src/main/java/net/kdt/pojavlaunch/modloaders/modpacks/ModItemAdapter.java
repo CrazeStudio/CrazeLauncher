@@ -1,12 +1,16 @@
 package net.kdt.pojavlaunch.modloaders.modpacks;
 
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewStub;
+import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.Spinner;
@@ -19,6 +23,7 @@ import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.kdt.SimpleArrayAdapter;
+import com.kdt.mcgui.ProgressLayout;
 
 import net.kdt.pojavlaunch.PojavApplication;
 import git.artdeell.mojo.R;
@@ -36,10 +41,17 @@ import net.kdt.pojavlaunch.modloaders.modpacks.models.SearchFilters;
 import net.kdt.pojavlaunch.modloaders.modpacks.models.SearchResult;
 import net.kdt.pojavlaunch.progresskeeper.TaskCountListener;
 
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Future;
 
 public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> implements TaskCountListener {
@@ -51,6 +63,8 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private final SimpleArrayAdapter<String> mLoadingAdapter = new SimpleArrayAdapter<>(Collections.singletonList("Loading"));
     /* This my seem horribly inefficient but it is in fact the most efficient way without effectively writing a weak collection from scratch */
     private final Set<ViewHolder> mViewHolderSet = Collections.newSetFromMap(new WeakHashMap<>());
+    private final Set<String> mInstalledFiles = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    private final Map<String, String> mDepTitleCache = new ConcurrentHashMap<>();
     private final ModIconCache mIconCache = new ModIconCache();
     private final SearchResultCallback mSearchResultCallback;
     private ModItem[] mModItems;
@@ -71,6 +85,56 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         mModpackApi = api;
         mModItems = new ModItem[]{};
         mSearchResultCallback = callback;
+        refreshInstalledFiles();
+    }
+
+    public void refreshInstalledFiles() {
+        PojavApplication.sExecutorService.execute(() -> {
+            Instance instance = Instances.loadSelectedInstance();
+            Set<String> found = new HashSet<>();
+            if (instance != null) {
+                File gameDir = instance.getGameDirectory();
+                if (gameDir != null) {
+                    String[] subDirs = new String[]{"mods", "resourcepacks", "shaderpacks"};
+                    for (String sub : subDirs) {
+                        File dir = new File(gameDir, sub);
+                        File[] files = dir.listFiles();
+                        if (files != null) {
+                            for (File f : files) {
+                                if (f.isFile()) {
+                                    found.add(f.getName().toLowerCase());
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            mInstalledFiles.clear();
+            mInstalledFiles.addAll(found);
+            Tools.runOnUiThread(() -> {
+                for (ViewHolder viewHolder : mViewHolderSet) {
+                    viewHolder.refreshInstalledState();
+                }
+            });
+        });
+    }
+
+    public boolean isModInstalled(ModItem item) {
+        if (item == null || mInstalledFiles.isEmpty()) return false;
+        return isNameInstalled(item.title) || (item.id != null && !item.id.isEmpty() && isNameInstalled(item.id));
+    }
+
+    private boolean isNameInstalled(String name) {
+        if (name == null || name.isEmpty() || mInstalledFiles.isEmpty()) return false;
+        String lower = name.toLowerCase();
+        String normalized = lower.replaceAll("[^a-z0-9]", "");
+        if (normalized.length() < 2) return false;
+        for (String fileName : mInstalledFiles) {
+            if (fileName.contains(lower)) return true;
+            String normFile = fileName.replaceAll("[^a-z0-9]", "");
+            if (normFile.contains(normalized)) return true;
+        }
+        return false;
     }
 
     public void performSearchQuery(SearchFilters searchFilters) {
@@ -128,6 +192,7 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
     private void loadMoreResults() {
         if(mTaskInProgress != null) return;
+        new Handler(Looper.getMainLooper()).post(() -> notifyItemInserted(mModItems.length));
         mTaskInProgress = new SelfReferencingFuture(new SearchApiTask(mSearchFilters, mCurrentResult))
                 .startOnExecutor(PojavApplication.sExecutorService);
     }
@@ -159,10 +224,13 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         private ModItem mModItem = null;
         private final TextView mTitle, mDescription;
         private final ImageView mIconView, mSourceView;
+        private final View mInstalledBadge;
         private View mExtendedLayout;
         private Spinner mExtendedSpinner;
         private Button mExtendedButton;
         private TextView mExtendedErrorTextView;
+        private TextView mExtendedCompatTextView;
+        private TextView mExtendedDepsTextView;
         private Future<?> mExtensionFuture;
         private Bitmap mThumbnailBitmap;
         private ImageReceiver mImageReceiver;
@@ -182,11 +250,21 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     mExtendedButton = mExtendedLayout.findViewById(R.id.mod_extended_select_version_button);
                     mExtendedSpinner = mExtendedLayout.findViewById(R.id.mod_extended_version_spinner);
                     mExtendedErrorTextView = mExtendedLayout.findViewById(R.id.mod_extended_error_textview);
+                    mExtendedCompatTextView = mExtendedLayout.findViewById(R.id.mod_extended_compat_textview);
+                    mExtendedDepsTextView = mExtendedLayout.findViewById(R.id.mod_extended_deps_textview);
 
-                    mExtendedButton.setOnClickListener(v1 -> mModpackApi.handleModpackInstallation(
-                            mExtendedButton.getContext().getApplicationContext(),
-                            mModDetail,
-                            mExtendedSpinner.getSelectedItemPosition()));
+                    mExtendedSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                        @Override
+                        public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                            updateVersionDetails(position);
+                        }
+
+                        @Override
+                        public void onNothingSelected(AdapterView<?> parent) {
+                        }
+                    });
+
+                    mExtendedButton.setOnClickListener(v1 -> onInstallClicked());
                     mExtendedSpinner.setAdapter(mLoadingAdapter);
                 } else {
                     if(isExtended()) closeDetailedView();
@@ -234,6 +312,7 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             mDescription = view.findViewById(R.id.mod_body_textview);
             mIconView = view.findViewById(R.id.mod_thumbnail_imageview);
             mSourceView = view.findViewById(R.id.mod_source_imageview);
+            mInstalledBadge = view.findViewById(R.id.mod_installed_badge);
         }
 
         /** Display basic info about the moditem */
@@ -268,6 +347,9 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             mSourceView.setImageResource(getSourceDrawable(item.apiSource));
             mTitle.setText(item.title);
             mDescription.setText(item.description);
+            if (mInstalledBadge != null) {
+                mInstalledBadge.setVisibility(isModInstalled(item) ? View.VISIBLE : View.GONE);
+            }
 
             if(hasExtended()){
                 closeDetailedView();
@@ -276,6 +358,9 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
         /** Display extended info/interaction about a modpack */
         private void setStateDetailed(ModDetail detailedItem) {
+            if (mInstalledBadge != null) {
+                mInstalledBadge.setVisibility(isModInstalled(detailedItem != null ? detailedItem : mModItem) ? View.VISIBLE : View.GONE);
+            }
             if(detailedItem != null) {
                 setInstallEnabled(true);
                 mExtendedErrorTextView.setVisibility(View.GONE);
@@ -285,6 +370,7 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 if (selectedIndex >= 0 && detailedItem.versionNames != null && selectedIndex < detailedItem.versionNames.length) {
                     mExtendedSpinner.setSelection(selectedIndex);
                 }
+                updateVersionDetails(selectedIndex);
             } else {
                 closeDetailedView();
                 setInstallEnabled(false);
@@ -294,16 +380,204 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             }
         }
 
-        private int findBestVersionIndex(ModDetail detailedItem) {
-            if (detailedItem == null || detailedItem.versionNames == null || detailedItem.versionNames.length == 0) {
+        private void refreshInstalledState() {
+            if (mInstalledBadge != null && mModItem != null) {
+                mInstalledBadge.setVisibility(isModInstalled(mModDetail != null ? mModDetail : mModItem) ? View.VISIBLE : View.GONE);
+            }
+            if (isExtended() && mModDetail != null && mExtendedSpinner != null) {
+                int pos = mExtendedSpinner.getSelectedItemPosition();
+                if (pos >= 0) {
+                    renderDepsAndButton(mModDetail, pos);
+                }
+            }
+        }
+
+        private void updateVersionDetails(int pos) {
+            if (mModDetail == null || pos < 0) return;
+
+            if (mExtendedCompatTextView != null) {
+                String mcStr = (mModDetail.mcVersionsPerVersion != null && pos < mModDetail.mcVersionsPerVersion.length)
+                        ? joinStrings(mModDetail.mcVersionsPerVersion[pos]) : "";
+                String loaderStr = (mModDetail.loadersPerVersion != null && pos < mModDetail.loadersPerVersion.length)
+                        ? joinStrings(mModDetail.loadersPerVersion[pos]) : "";
+                StringBuilder compat = new StringBuilder();
+                if (!mcStr.isEmpty()) {
+                    compat.append("MC: ").append(mcStr);
+                }
+                if (!loaderStr.isEmpty()) {
+                    if (compat.length() > 0) compat.append(" | ");
+                    compat.append("Loaders: ").append(loaderStr);
+                }
+                if (compat.length() == 0 && mModDetail.mcVersionNames != null && pos < mModDetail.mcVersionNames.length
+                        && mModDetail.mcVersionNames[pos] != null && !mModDetail.mcVersionNames[pos].isEmpty()) {
+                    compat.append("MC: ").append(mModDetail.mcVersionNames[pos]);
+                }
+                if (compat.length() > 0) {
+                    mExtendedCompatTextView.setText(compat.toString());
+                    mExtendedCompatTextView.setVisibility(View.VISIBLE);
+                } else {
+                    mExtendedCompatTextView.setVisibility(View.GONE);
+                }
+            }
+
+            List<ModDetail.ModDependency> requiredDeps = getRequiredDeps(mModDetail, pos);
+            if (!requiredDeps.isEmpty()) {
+                List<String> unresolvedIds = new ArrayList<>();
+                for (ModDetail.ModDependency dep : requiredDeps) {
+                    if (!mDepTitleCache.containsKey(dep.projectId)) {
+                        unresolvedIds.add(dep.projectId);
+                    }
+                }
+                if (!unresolvedIds.isEmpty()) {
+                    final ModDetail targetDetail = mModDetail;
+                    final int targetPos = pos;
+                    PojavApplication.sExecutorService.execute(() -> {
+                        for (String projectId : unresolvedIds) {
+                            if (!mDepTitleCache.containsKey(projectId)) {
+                                String title = mModpackApi.getModTitle(projectId);
+                                mDepTitleCache.put(projectId, title != null && !title.isEmpty() ? title : projectId);
+                            }
+                        }
+                        Tools.runOnUiThread(() -> {
+                            if (mModDetail == targetDetail && mExtendedSpinner != null && mExtendedSpinner.getSelectedItemPosition() == targetPos) {
+                                renderDepsAndButton(targetDetail, targetPos);
+                            }
+                        });
+                    });
+                }
+            }
+            renderDepsAndButton(mModDetail, pos);
+        }
+
+        private void renderDepsAndButton(ModDetail detail, int pos) {
+            List<ModDetail.ModDependency> requiredDeps = getRequiredDeps(detail, pos);
+            if (requiredDeps.isEmpty()) {
+                if (mExtendedDepsTextView != null) {
+                    mExtendedDepsTextView.setVisibility(View.GONE);
+                }
+                if (mExtendedButton != null) {
+                    mExtendedButton.setText("Install");
+                }
+                return;
+            }
+
+            StringBuilder depsBuilder = new StringBuilder("Required: ");
+            boolean hasMissing = false;
+            for (int i = 0; i < requiredDeps.size(); i++) {
+                ModDetail.ModDependency dep = requiredDeps.get(i);
+                String title = mDepTitleCache.get(dep.projectId);
+                if (title == null) title = dep.projectId;
+                boolean installed = isNameInstalled(title) || isNameInstalled(dep.projectId);
+                if (!installed) hasMissing = true;
+                if (i > 0) depsBuilder.append(", ");
+                depsBuilder.append(title).append(installed ? " (installed)" : " (missing)");
+            }
+            if (mExtendedDepsTextView != null) {
+                mExtendedDepsTextView.setText(depsBuilder.toString());
+                mExtendedDepsTextView.setVisibility(View.VISIBLE);
+            }
+            if (mExtendedButton != null) {
+                boolean canInstallDeps = hasMissing && !detail.isModpack && !"modpack".equals(detail.projectType);
+                mExtendedButton.setText(canInstallDeps ? "Install + Deps" : "Install");
+            }
+        }
+
+        private List<ModDetail.ModDependency> getRequiredDeps(ModDetail detail, int pos) {
+            List<ModDetail.ModDependency> required = new ArrayList<>();
+            if (detail != null && detail.dependenciesPerVersion != null && pos >= 0 && pos < detail.dependenciesPerVersion.length) {
+                List<ModDetail.ModDependency> deps = detail.dependenciesPerVersion[pos];
+                if (deps != null) {
+                    for (ModDetail.ModDependency dep : deps) {
+                        if (dep != null && dep.required && dep.projectId != null && !dep.projectId.isEmpty()) {
+                            required.add(dep);
+                        }
+                    }
+                }
+            }
+            return required;
+        }
+
+        private List<ModDetail.ModDependency> getMissingRequiredDeps(ModDetail detail, int pos) {
+            List<ModDetail.ModDependency> missing = new ArrayList<>();
+            for (ModDetail.ModDependency dep : getRequiredDeps(detail, pos)) {
+                String title = mDepTitleCache.get(dep.projectId);
+                if (!isNameInstalled(title) && !isNameInstalled(dep.projectId)) {
+                    missing.add(dep);
+                }
+            }
+            return missing;
+        }
+
+        private void onInstallClicked() {
+            if (mModDetail == null || mExtendedSpinner == null) return;
+            final ModDetail targetDetail = mModDetail;
+            final int pos = mExtendedSpinner.getSelectedItemPosition();
+            final Context appContext = mExtendedButton.getContext().getApplicationContext();
+            final List<ModDetail.ModDependency> missingDeps = getMissingRequiredDeps(targetDetail, pos);
+            final boolean shouldInstallDeps = !missingDeps.isEmpty()
+                    && !targetDetail.isModpack
+                    && !"modpack".equals(targetDetail.projectType);
+
+            if (shouldInstallDeps) {
+                ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, 0, R.string.global_waiting);
+                PojavApplication.sExecutorService.execute(() -> {
+                    try {
+                        for (ModDetail.ModDependency dep : missingDeps) {
+                            String depTitle = mDepTitleCache.get(dep.projectId);
+                            if (depTitle == null) {
+                                depTitle = mModpackApi.getModTitle(dep.projectId);
+                                if (depTitle == null || depTitle.isEmpty()) depTitle = dep.projectId;
+                                mDepTitleCache.put(dep.projectId, depTitle);
+                            }
+                            if (isNameInstalled(depTitle) || isNameInstalled(dep.projectId)) continue;
+                            ModItem depItem = new ModItem(targetDetail.apiSource, false, "mod", dep.projectId, depTitle, "", "");
+                            ModDetail depDetail = mModpackApi.getModDetails(depItem);
+                            if (depDetail != null && depDetail.versionNames != null && depDetail.versionNames.length > 0) {
+                                int depVersionIndex = findBestVersionIndex(depDetail);
+                                mModpackApi.installModpack(depDetail, depVersionIndex);
+                            }
+                        }
+                        mModpackApi.installModpack(targetDetail, pos);
+                        refreshInstalledFiles();
+                    } catch (IOException e) {
+                        Tools.showErrorRemote(appContext, R.string.modpack_install_download_failed, e);
+                    }
+                });
+            } else {
+                ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, 0, R.string.global_waiting);
+                PojavApplication.sExecutorService.execute(() -> {
+                    try {
+                        mModpackApi.installModpack(targetDetail, pos);
+                        refreshInstalledFiles();
+                    } catch (IOException e) {
+                        Tools.showErrorRemote(appContext, R.string.modpack_install_download_failed, e);
+                    }
+                });
+            }
+        }
+
+        private String joinStrings(String[] arr) {
+            if (arr == null || arr.length == 0) return "";
+            StringBuilder sb = new StringBuilder();
+            for (String s : arr) {
+                if (s != null && !s.isEmpty()) {
+                    if (sb.length() > 0) sb.append(", ");
+                    sb.append(s);
+                }
+            }
+            return sb.toString();
+        }
+
+        private int findBestVersionIndex(ModDetail detail) {
+            if (detail == null || detail.versionNames == null || detail.versionNames.length == 0) {
                 return 0;
             }
-            Instance instance = Instances.loadSelectedInstance();
-            if (instance == null) {
+            Instance inst = Instances.loadSelectedInstance();
+            if (inst == null) {
                 return 0;
             }
-            String targetMcVersion = instance.getMinecraftVersion();
-            String targetLoader = instance.getModLoaderType();
+            String targetMcVersion = inst.getMinecraftVersion();
+            String targetLoader = inst.getModLoaderType();
 
             if (targetMcVersion == null || targetMcVersion.isEmpty()) {
                 return 0;
@@ -311,41 +585,81 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
             int bestIndex = 0;
             int highestScore = -1;
+            String lowerTargetMc = targetMcVersion.toLowerCase();
 
-            for (int i = 0; i < detailedItem.versionNames.length; i++) {
+            for (int i = 0; i < detail.versionNames.length; i++) {
                 int score = 0;
-                String vName = detailedItem.versionNames[i] != null ? detailedItem.versionNames[i].toLowerCase() : "";
-                String mcName = detailedItem.mcVersionNames != null && i < detailedItem.mcVersionNames.length && detailedItem.mcVersionNames[i] != null
-                        ? detailedItem.mcVersionNames[i].toLowerCase() : "";
-                String fName = detailedItem.fileNames != null && i < detailedItem.fileNames.length && detailedItem.fileNames[i] != null
-                        ? detailedItem.fileNames[i].toLowerCase() : "";
+                String vName = detail.versionNames[i] != null ? detail.versionNames[i].toLowerCase() : "";
+                String mcName = detail.mcVersionNames != null && i < detail.mcVersionNames.length && detail.mcVersionNames[i] != null
+                        ? detail.mcVersionNames[i].toLowerCase() : "";
+                String fName = detail.fileNames != null && i < detail.fileNames.length && detail.fileNames[i] != null
+                        ? detail.fileNames[i].toLowerCase() : "";
 
-                String lowerTargetMc = targetMcVersion.toLowerCase();
-
-                // Check MC Version
-                if (mcName.equals(lowerTargetMc)) {
-                    score += 20;
-                } else if (vName.contains(lowerTargetMc) || fName.contains(lowerTargetMc)) {
-                    score += 15;
-                } else if (mcName.startsWith(lowerTargetMc) || (lowerTargetMc.contains(".") && mcName.contains(lowerTargetMc))) {
-                    score += 8;
+                // Check MC Version (prefer structured mcVersionsPerVersion[i] when available)
+                String[] mcVersions = detail.mcVersionsPerVersion != null && i < detail.mcVersionsPerVersion.length
+                        ? detail.mcVersionsPerVersion[i] : null;
+                if (mcVersions != null && mcVersions.length > 0) {
+                    boolean exactMc = false;
+                    boolean partialMc = false;
+                    for (String mc : mcVersions) {
+                        if (mc == null) continue;
+                        String lowerMc = mc.toLowerCase();
+                        if (lowerMc.equals(lowerTargetMc)) {
+                            exactMc = true;
+                            break;
+                        } else if (lowerMc.startsWith(lowerTargetMc) || (lowerTargetMc.contains(".") && lowerMc.contains(lowerTargetMc))) {
+                            partialMc = true;
+                        }
+                    }
+                    if (exactMc) {
+                        score += 25;
+                    } else if (partialMc) {
+                        score += 10;
+                    } else {
+                        score -= 10;
+                    }
+                } else {
+                    if (mcName.equals(lowerTargetMc)) {
+                        score += 20;
+                    } else if (vName.contains(lowerTargetMc) || fName.contains(lowerTargetMc)) {
+                        score += 15;
+                    } else if (mcName.startsWith(lowerTargetMc) || (lowerTargetMc.contains(".") && mcName.contains(lowerTargetMc))) {
+                        score += 8;
+                    }
                 }
 
-                // Check Loader compatibility
+                // Check Loader compatibility (prefer structured loadersPerVersion[i] when available)
                 if (targetLoader != null && !targetLoader.isEmpty()) {
                     String lowerLoader = targetLoader.toLowerCase();
-                    boolean hasLoaderMatch = vName.contains(lowerLoader) || fName.contains(lowerLoader);
-                    if (hasLoaderMatch) {
-                        score += 10;
-                    }
+                    String[] loaders = detail.loadersPerVersion != null && i < detail.loadersPerVersion.length
+                            ? detail.loadersPerVersion[i] : null;
+                    if (loaders != null && loaders.length > 0) {
+                        boolean exactLoader = false;
+                        for (String loader : loaders) {
+                            if (loader != null && loader.toLowerCase().equals(lowerLoader)) {
+                                exactLoader = true;
+                                break;
+                            }
+                        }
+                        if (exactLoader) {
+                            score += 15;
+                        } else {
+                            score -= 15;
+                        }
+                    } else {
+                        boolean hasLoaderMatch = containsLoader(vName, lowerLoader) || containsLoader(fName, lowerLoader);
+                        if (hasLoaderMatch) {
+                            score += 10;
+                        }
 
-                    // Check for mismatched loaders
-                    String[] otherLoaders = new String[]{"fabric", "forge", "neoforge", "quilt"};
-                    for (String other : otherLoaders) {
-                        if (!other.equals(lowerLoader)) {
-                            // If it mentions another loader and does NOT mention target loader
-                            if ((vName.contains(other) || fName.contains(other)) && !hasLoaderMatch) {
-                                score -= 12;
+                        // Check for mismatched loaders
+                        String[] otherLoaders = new String[]{"fabric", "forge", "neoforge", "quilt"};
+                        for (String other : otherLoaders) {
+                            if (!other.equals(lowerLoader)) {
+                                // If it mentions another loader and does NOT mention target loader
+                                if ((containsLoader(vName, other) || containsLoader(fName, other)) && !hasLoaderMatch) {
+                                    score -= 12;
+                                }
                             }
                         }
                     }
@@ -358,6 +672,14 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             }
 
             return highestScore > 0 ? bestIndex : 0;
+        }
+
+        private boolean containsLoader(String text, String loader) {
+            if (text == null || loader == null || loader.isEmpty()) return false;
+            if ("forge".equals(loader)) {
+                return text.replace("neoforge", "").contains("forge");
+            }
+            return text.contains(loader);
         }
 
         private void openDetailedView() {
@@ -380,6 +702,17 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             setInstallEnabled(false);
             mExtendedSpinner.setAdapter(mLoadingAdapter);
             mExtendedErrorTextView.setVisibility(View.GONE);
+            if (mExtendedCompatTextView != null) {
+                mExtendedCompatTextView.setVisibility(View.GONE);
+                mExtendedCompatTextView.setText("");
+            }
+            if (mExtendedDepsTextView != null) {
+                mExtendedDepsTextView.setVisibility(View.GONE);
+                mExtendedDepsTextView.setText("");
+            }
+            if (mExtendedButton != null) {
+                mExtendedButton.setText("Install");
+            }
             openDetailedView();
         }
 
@@ -447,6 +780,12 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 if(myFuture.isCancelled()) return;
                 mTaskInProgress = null;
                 if(finalModItems == null) {
+                    if(mPreviousResult != null) {
+                        mLastPage = true;
+                        notifyItemRemoved(mModItems.length);
+                        mSearchResultCallback.onSearchFinished();
+                        return;
+                    }
                     mModItems = MOD_ITEMS_EMPTY;
                     notifyDataSetChanged();
                     mSearchResultCallback.onSearchError(SearchResultCallback.ERROR_INTERNAL);
