@@ -18,6 +18,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -76,7 +77,8 @@ public final class LocalSkinManager {
     };
 
     private static final WeakHashMap<FragmentActivity, Boolean> sAttached = new WeakHashMap<>();
-
+    private static final WeakHashMap<FragmentActivity, ActivityResultLauncher<String>> sPickLaunchers = new WeakHashMap<>();
+    private static final WeakHashMap<FragmentActivity, Runnable> sPickCallbacks = new WeakHashMap<>();
     private LocalSkinManager() {}
 
     public static void attachToLauncher(@NonNull FragmentActivity activity) {
@@ -175,25 +177,34 @@ public final class LocalSkinManager {
     }
 
     static void launchSkinPicker(@NonNull FragmentActivity activity, @NonNull Runnable onUpdated) {
-        FragmentManager fm = activity.getSupportFragmentManager();
-        PickerFragment existing = (PickerFragment) fm.findFragmentByTag(PICKER_TAG);
-        if (existing == null) {
-            existing = new PickerFragment();
-            fm.beginTransaction().add(existing, PICKER_TAG).commitNowAllowingStateLoss();
-        }
-        existing.pick(uri -> {
-            if (uri == null) return;
-            if (installSkinFromUri(activity, uri)) {
-                onUpdated.run();
-                Toast.makeText(activity, "Skin saved. It applies when you launch the game.", Toast.LENGTH_SHORT).show();
+        try {
+            sPickCallbacks.put(activity, onUpdated);
+            ActivityResultLauncher<String> launcher = sPickLaunchers.get(activity);
+            if (launcher == null) {
+                launcher = activity.getActivityResultRegistry().register(
+                        PICKER_TAG,
+                        new ActivityResultContracts.GetContent(),
+                        uri -> {
+                            Runnable cb = sPickCallbacks.remove(activity);
+                            if (uri == null) return;
+                            if (installSkinFromUri(activity, uri)) {
+                                if (cb != null) cb.run();
+                                Toast.makeText(activity, "Skin saved. It applies when you launch the game.", Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                sPickLaunchers.put(activity, launcher);
             }
-        });
+            launcher.launch("image/*");
+        } catch (Throwable t) {
+            Log.w(TAG, "Failed to launch skin picker", t);
+            Toast.makeText(activity, "Could not open file picker: " + t.getMessage(), Toast.LENGTH_LONG).show();
+        }
     }
 
     private static boolean installSkinFromUri(@NonNull Context context, @NonNull Uri uri) {
         Bitmap bitmap = null;
         try (InputStream is = context.getContentResolver().openInputStream(uri)) {
-            if (is != null) bitmap = BitmapFactory.decodeStream(is);
+            if (is != null) { BitmapFactory.Options opts = new BitmapFactory.Options(); opts.inScaled = false; bitmap = BitmapFactory.decodeStream(is, null, opts); }
         } catch (Exception e) {
             Log.w(TAG, "Failed to read skin URI", e);
         }
@@ -684,26 +695,5 @@ public final class LocalSkinManager {
 
     private static int dp(@NonNull Context context, int value) {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
-    }
-
-    public interface UriCallback {
-        void onUri(@Nullable Uri uri);
-    }
-
-    public static final class PickerFragment extends Fragment {
-        private UriCallback mCallback;
-        private final ActivityResultLauncher<String[]> mLauncher =
-                registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
-                    if (mCallback != null) {
-                        UriCallback cb = mCallback;
-                        mCallback = null;
-                        cb.onUri(uri);
-                    }
-                });
-
-        public void pick(@NonNull UriCallback callback) {
-            mCallback = callback;
-            mLauncher.launch(new String[]{"image/png", "image/*"});
-        }
     }
 }
