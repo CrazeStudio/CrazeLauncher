@@ -7,279 +7,178 @@
     android:orientation="horizontal"
     android:padding="10dp">
 
-    <!-- Left fixed sidebar: Search, Filters, Categories & Fixed Import Button -->
+    <!-- Left slim action rail -->
     <LinearLayout
-        android:id="@+id/search_mod_overlay"
-        android:layout_width="232dp"
+        android:layout_width="56dp"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_landscape_panel"
+        android:layout_marginEnd="10dp"
+        android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="10dp">
+        android:paddingVertical="6dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="38dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <EditText
-                android:id="@+id/search_mod_edittext"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/bg_craze_input"
-                android:hint="@string/hint_search_content"
-                android:imeOptions="flagNoExtractUi|actionSearch"
-                android:inputType="text"
-                android:paddingHorizontal="10dp"
-                android:singleLine="true"
-                android:textColor="@color/craze_text_primary"
-                android:textColorHint="@color/craze_text_muted"
-                android:textSize="12.5sp" />
-
-            <ImageButton
-                android:id="@+id/search_mod_filter"
-                android:layout_width="38dp"
-                android:layout_height="match_parent"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_craze_edit_btn"
-                android:contentDescription="Filters"
-                android:padding="9dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_filter"
-                app:tint="@color/craze_accent" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/search_mod_filter_row"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/bg_craze_card_dark"
-            android:gravity="center_vertical"
-            android:minHeight="28dp"
-            android:orientation="horizontal"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp">
-
-            <ImageView
-                android:layout_width="12dp"
-                android:layout_height="12dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_px_sliders"
-                app:tint="@color/craze_accent" />
-
-            <TextView
-                android:id="@+id/search_mod_filter_badge"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="All MC Versions"
-                android:textColor="@color/craze_text_secondary"
-                android:textSize="11sp" />
-
-            <TextView
-                android:id="@+id/search_mod_filter_clear"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_craze_chip_unselected"
-                android:clickable="true"
-                android:focusable="true"
-                android:paddingHorizontal="6dp"
-                android:paddingVertical="2dp"
-                android:text="Clear"
-                android:textColor="@color/craze_text_secondary"
-                android:textSize="10.5sp"
-                android:visibility="gone" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="8dp"
-            android:background="@color/craze_border" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:letterSpacing="0.08"
-            android:text="CATEGORIES"
-            android:textColor="@color/craze_text_muted"
-            android:textSize="9.5sp"
+        <com.kdt.mcgui.MineButton
+            android:id="@+id/mineButton_import_local_modpack"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_craze_play_btn"
+            android:enabled="false"
+            android:gravity="center"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="0dp"
+            android:text="+"
+            android:textColor="#0B0E14"
+            android:textSize="20sp"
             android:textStyle="bold" />
 
-        <ScrollView
+        <ImageButton
+            android:id="@+id/search_mod_refresh_btn"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:layout_marginBottom="10dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Refresh"
+            android:src="@android:drawable/ic_popup_sync"
+            app:tint="#CBD5E1" />
+
+        <ImageButton
+            android:id="@+id/search_mod_filter"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Filters"
+            android:src="@android:drawable/ic_menu_sort_by_size"
+            app:tint="#00E5A0" />
+    </LinearLayout>
+
+    <!-- Center main panel -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="10dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_craze_home_panel"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <HorizontalScrollView
             android:id="@+id/category_scroll_view"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="6dp"
-            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
             android:overScrollMode="ifContentScrolls"
             android:scrollbars="none">
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/chip_type_modpack"
-                    android:layout_width="match_parent"
-                    android:layout_height="34dp"
-                    android:layout_marginBottom="4dp"
-                    android:background="@drawable/bg_craze_chip_selected"
-                    android:clickable="true"
-                    android:drawableStart="@drawable/ic_craze_cube"
-                    android:drawablePadding="8dp"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:paddingHorizontal="10dp"
-                    android:text="Modpacks"
-                    android:textColor="@color/craze_text_primary"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/chip_type_mod"
-                    android:layout_width="match_parent"
-                    android:layout_height="34dp"
-                    android:layout_marginBottom="4dp"
-                    android:background="@drawable/bg_craze_chip_unselected"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
                     android:clickable="true"
-                    android:drawableStart="@drawable/ic_craze_layers"
-                    android:drawablePadding="8dp"
                     android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:paddingHorizontal="10dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="6dp"
                     android:text="Mods"
-                    android:textColor="@color/craze_text_secondary"
-                    android:textSize="12sp" />
+                    android:textColor="#8B95A5"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/chip_type_modpack"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="6dp"
+                    android:text="Modpacks"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/chip_type_resourcepack"
-                    android:layout_width="match_parent"
-                    android:layout_height="34dp"
-                    android:layout_marginBottom="4dp"
-                    android:background="@drawable/bg_craze_chip_unselected"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
                     android:clickable="true"
-                    android:drawableStart="@drawable/ic_craze_palette"
-                    android:drawablePadding="8dp"
                     android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:paddingHorizontal="10dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="6dp"
                     android:text="Resource Packs"
-                    android:textColor="@color/craze_text_secondary"
-                    android:textSize="12sp" />
+                    android:textColor="#8B95A5"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/chip_type_shader"
-                    android:layout_width="match_parent"
-                    android:layout_height="34dp"
-                    android:layout_marginBottom="4dp"
-                    android:background="@drawable/bg_craze_chip_unselected"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
                     android:clickable="true"
-                    android:drawableStart="@drawable/ic_craze_sparkle"
-                    android:drawablePadding="8dp"
                     android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:paddingHorizontal="10dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="6dp"
                     android:text="Shaders"
-                    android:textColor="@color/craze_text_secondary"
-                    android:textSize="12sp" />
+                    android:textColor="#8B95A5"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/chip_type_world"
-                    android:layout_width="match_parent"
-                    android:layout_height="34dp"
-                    android:background="@drawable/bg_craze_chip_unselected"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:clickable="true"
-                    android:drawableStart="@drawable/ic_craze_map"
-                    android:drawablePadding="8dp"
                     android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:paddingHorizontal="10dp"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="6dp"
                     android:text="Worlds &amp; Maps"
-                    android:textColor="@color/craze_text_secondary"
-                    android:textSize="12sp" />
+                    android:textColor="#8B95A5"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
             </LinearLayout>
-        </ScrollView>
+        </HorizontalScrollView>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginBottom="6dp"
-            android:background="@color/craze_border" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
-            android:text="Modrinth &amp; CurseForge"
-            android:textColor="@color/craze_text_muted"
-            android:textSize="9.5sp"
-            android:textStyle="bold" />
-
-        <com.kdt.mcgui.MineButton
-            android:id="@+id/mineButton_import_local_modpack"
+        <EditText
+            android:id="@+id/search_mod_edittext"
             android:layout_width="match_parent"
             android:layout_height="38dp"
-            android:ellipsize="end"
-            android:enabled="false"
-            android:maxLines="1"
-            android:minHeight="0dp"
-            android:paddingHorizontal="10dp"
-            android:text="@string/import_local_modpack" />
-    </LinearLayout>
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_craze_input"
+            android:hint="@string/hint_search_content"
+            android:imeOptions="flagNoExtractUi|actionSearch"
+            android:inputType="text"
+            android:paddingHorizontal="12dp"
+            android:singleLine="true"
+            android:textColor="@color/craze_text_primary"
+            android:textColorHint="@color/craze_text_muted"
+            android:textSize="13sp" />
 
-    <!-- Right pane: Header, Progress & Mod/Modpack Results -->
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_marginStart="10dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        <TextView
+            android:id="@+id/browse_header_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="28dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="4dp">
-
-            <TextView
-                android:id="@+id/browse_header_title"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:letterSpacing="0.05"
-                android:maxLines="1"
-                android:text="EXPLORE MODPACKS"
-                android:textColor="@color/craze_text_primary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/browse_header_subtitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Tap any item to view &amp; install"
-                android:textColor="@color/craze_text_muted"
-                android:textSize="11sp" />
-        </LinearLayout>
+        <TextView
+            android:id="@+id/browse_header_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
 
         <ProgressBar
             android:id="@+id/search_mod_progressbar"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
             android:layout_height="3dp"
-            android:layout_marginTop="2dp"
+            android:layout_marginBottom="6dp"
             android:indeterminate="true"
             android:progressDrawable="@drawable/bg_craze_progressbar"
             android:visibility="gone" />
@@ -287,7 +186,6 @@
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="4dp"
             android:layout_weight="1">
 
             <androidx.recyclerview.widget.RecyclerView
@@ -295,7 +193,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:paddingBottom="4dp" />
+                android:paddingBottom="6dp" />
 
             <TextView
                 android:id="@+id/search_mod_status_text"
@@ -307,5 +205,115 @@
                 android:textSize="13sp"
                 android:visibility="gone" />
         </FrameLayout>
+    </LinearLayout>
+
+    <!-- Right filter sidebar -->
+    <LinearLayout
+        android:layout_width="204dp"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_craze_home_panel"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_craze_input"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Source"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Modrinth &amp; CurseForge"
+                android:textColor="#9AA4B2"
+                android:textSize="11.5sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/search_mod_version_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_craze_input"
+            android:clickable="true"
+            android:focusable="true"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Game Version"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/search_mod_filter_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="All Versions"
+                android:textColor="#00E5A0"
+                android:textSize="11.5sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/search_mod_loader_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_craze_input"
+            android:clickable="true"
+            android:focusable="true"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Loader"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/search_mod_loader_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="All Loaders"
+                android:textColor="#CBD5E1"
+                android:textSize="11.5sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/search_mod_filter_clear"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:padding="8dp"
+            android:text="Reset Filters"
+            android:textColor="#00E5A0"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>
