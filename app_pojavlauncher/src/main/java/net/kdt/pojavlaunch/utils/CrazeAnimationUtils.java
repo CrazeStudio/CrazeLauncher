@@ -247,19 +247,6 @@ public final class CrazeAnimationUtils {
                     PropertyValuesHolder.ofFloat(View.ROTATION, -8f, 8f),
                     PropertyValuesHolder.ofFloat(View.ALPHA, 0.85f, 1f)));
         }
-        View sword = root.findViewById(R.id.hero_sword);
-        if (sword != null) {
-            loops.add(loop(sword, 2200, ease, 500,
-                    PropertyValuesHolder.ofFloat(View.ROTATION, -10f, 10f),
-                    PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, -dp(root, 3), dp(root, 3))));
-        }
-        View torch = root.findViewById(R.id.side_torch);
-        if (torch != null) {
-            loops.add(loop(torch, 380, ease, 0,
-                    PropertyValuesHolder.ofFloat(View.ALPHA, 0.78f, 1f),
-                    PropertyValuesHolder.ofFloat(View.SCALE_X, 0.96f, 1.05f),
-                    PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.96f, 1.05f)));
-        }
         // Nudge the play arrow (not the button itself: the button already has press-scale feedback).
         View play = root.findViewById(R.id.play_button);
         if (play instanceof ViewGroup && ((ViewGroup) play).getChildCount() > 0) {
