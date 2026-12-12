@@ -2,6 +2,7 @@ package net.kdt.pojavlaunch.modloaders.modpacks;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.os.Handler;
@@ -20,6 +21,7 @@ import androidx.annotation.NonNull;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.graphics.drawable.RoundedBitmapDrawable;
 import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory;
+import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.kdt.SimpleArrayAdapter;
@@ -28,6 +30,7 @@ import com.kdt.mcgui.ProgressLayout;
 import net.kdt.pojavlaunch.PojavApplication;
 import git.artdeell.mojo.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.fragments.ModInstallFragment;
 import net.kdt.pojavlaunch.instances.Instance;
 import net.kdt.pojavlaunch.instances.Instances;
 import net.kdt.pojavlaunch.modloaders.modpacks.api.CommonApi;
@@ -138,6 +141,28 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         return false;
     }
 
+    /**
+     * Opens the dedicated install page (version picker with auto-detection) for the tapped item.
+     * @return true if the page was opened (or the screen is busy saving state), false if the
+     * caller should fall back to the old inline expansion.
+     */
+    private boolean openInstallPage(View anchor, ModItem item) {
+        try {
+            Context ctx = anchor.getContext();
+            while (ctx instanceof ContextWrapper && !(ctx instanceof FragmentActivity)) {
+                ctx = ((ContextWrapper) ctx).getBaseContext();
+            }
+            if (!(ctx instanceof FragmentActivity)) return false;
+            FragmentActivity activity = (FragmentActivity) ctx;
+            if (activity.getSupportFragmentManager().isStateSaved()) return true;
+            Tools.swapFragment(activity, ModInstallFragment.class, ModInstallFragment.TAG,
+                    ModInstallFragment.createArgs(item));
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     public void performSearchQuery(SearchFilters searchFilters) {
         if(mTaskInProgress != null) {
             mTaskInProgress.cancel(true);
@@ -245,6 +270,9 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             mViewHolderSet.add(this);
             CrazeAnimationUtils.attachTouchFeedback(view);
             view.setOnClickListener(v -> {
+                // Tapping an item opens the dedicated install page instead of expanding inline.
+                // The inline expansion below stays as a fallback if the page cannot be opened.
+                if (mModItem != null && openInstallPage(v, mModItem)) return;
                 if(!hasExtended()){
                     // Inflate the ViewStub
                     mExtendedLayout = ((ViewStub)v.findViewById(R.id.mod_limited_state_stub)).inflate();
