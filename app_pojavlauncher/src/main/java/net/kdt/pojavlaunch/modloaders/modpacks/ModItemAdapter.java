@@ -30,6 +30,7 @@ import git.artdeell.mojo.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.instances.Instance;
 import net.kdt.pojavlaunch.instances.Instances;
+import net.kdt.pojavlaunch.modloaders.modpacks.api.CommonApi;
 import net.kdt.pojavlaunch.modloaders.modpacks.api.ModpackApi;
 import net.kdt.pojavlaunch.utils.CrazeAnimationUtils;
 import net.kdt.pojavlaunch.modloaders.modpacks.imagecache.ImageReceiver;
@@ -434,8 +435,8 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     PojavApplication.sExecutorService.execute(() -> {
                         for (String projectId : unresolvedIds) {
                             if (!mDepTitleCache.containsKey(projectId)) {
-                                String title = mModpackApi.getModTitle(projectId);
-                                mDepTitleCache.put(projectId, title != null && !title.isEmpty() ? title : projectId);
+                                String title = (mModpackApi instanceof CommonApi) ? ((CommonApi) mModpackApi).getModTitle(targetDetail.apiSource, projectId) : mModpackApi.getModTitle(projectId);
+                                if (title != null && !title.isEmpty() && !title.equals(projectId)) mDepTitleCache.put(projectId, title);
                             }
                         }
                         Tools.runOnUiThread(() -> {
@@ -525,9 +526,9 @@ public class ModItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                         for (ModDetail.ModDependency dep : missingDeps) {
                             String depTitle = mDepTitleCache.get(dep.projectId);
                             if (depTitle == null) {
-                                depTitle = mModpackApi.getModTitle(dep.projectId);
+                                depTitle = (mModpackApi instanceof CommonApi) ? ((CommonApi) mModpackApi).getModTitle(targetDetail.apiSource, dep.projectId) : mModpackApi.getModTitle(dep.projectId);
                                 if (depTitle == null || depTitle.isEmpty()) depTitle = dep.projectId;
-                                mDepTitleCache.put(dep.projectId, depTitle);
+                                if (!depTitle.equals(dep.projectId)) mDepTitleCache.put(dep.projectId, depTitle);
                             }
                             if (isNameInstalled(depTitle) || isNameInstalled(dep.projectId)) continue;
                             ModItem depItem = new ModItem(targetDetail.apiSource, false, "mod", dep.projectId, depTitle, "", "");
