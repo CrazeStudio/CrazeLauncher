@@ -28,6 +28,7 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
 
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.fragments.LocalLoginFragment;
 import net.kdt.pojavlaunch.fragments.MainMenuFragment;
 import net.kdt.pojavlaunch.instances.Instance;
@@ -59,10 +60,6 @@ public final class LocalSkinManager {
     private static final String SKIN_DIR = "local_skins";
     private static final String SKIN_FILE = "current_skin.png";
     private static final String PACK_NAME = "CrazeLocalSkin";
-    // Version-independent: old versions ignore the new keys and new versions ignore what they replaced.
-    private static final String PACK_MCMETA = "{\n \"pack\": {\n   \"pack_format\": 15,\n"
-            + "   \"supported_formats\": [1, 999],\n   \"min_format\": 1,\n   \"max_format\": 999,\n"
-            + "   \"description\": \"CrazeLauncher Local Offline Skin\"\n }\n}\n";
     private static final String[] DEFAULT_SKIN_NAMES = {
             "steve", "alex", "ari", "efe", "kai", "makena", "noor", "sunny", "zuri"
     };
@@ -228,8 +225,11 @@ public final class LocalSkinManager {
             }
             // Apply it now to the selected instance too (this also creates its default options.txt
             // first, because a bare options.txt would block the real defaults).
-            File instDir = selectedInstanceDir();
-            if (instDir != null) AsyncAssetManager.extractDefaultSettings(context, instDir);
+            final Context appCtx = context.getApplicationContext();
+            final File instDir = selectedInstanceDir();
+            if (instDir != null) {
+                PojavApplication.sExecutorService.execute(() -> AsyncAssetManager.extractDefaultSettings(appCtx, instDir));
+            }
             return true;
         } catch (Exception e) {
             Log.w(TAG, "Failed to save local skin", e);
@@ -273,6 +273,80 @@ public final class LocalSkinManager {
         return null;
     }
 
+    @Nullable
+    private static String selectedMcVersion() {
+        try {
+            Instance selected = Instances.loadSelectedInstance();
+            if (selected != null) return selected.getMinecraftVersion();
+        } catch (Throwable t) {
+            Log.w(TAG, "Failed to resolve selected instance MC version", t);
+        }
+        return null;
+    }
+
+    @NonNull
+    private static String buildPackMcmeta(int packFormat) {
+        return "{\n \"pack\": {\n   \"pack_format\": " + packFormat + ",\n"
+                + "   \"supported_formats\": [1, 999],\n   \"min_format\": 1,\n   \"max_format\": 999,\n"
+                + "   \"description\": \"CrazeLauncher Local Offline Skin\"\n }\n}\n";
+    }
+
+    private static int resolvePackFormat(@Nullable String mcVersion) {
+        if (mcVersion == null || mcVersion.isEmpty()) return 15;
+        int[] v = parseMcVersion(mcVersion);
+        if (v == null) return 15;
+        int major = v[0], minor = v[1], patch = v[2];
+        if (major >= 26) return 75;
+        if (major > 1) return 64;
+        if (minor <= 8) return 1;
+        if (minor <= 10) return 2;
+        if (minor <= 12) return 3;
+        if (minor <= 14) return 4;
+        if (minor == 15 || (minor == 16 && patch <= 1)) return 5;
+        if (minor == 16) return 6;
+        if (minor == 17) return 7;
+        if (minor == 18) return 8;
+        if (minor == 19) {
+            if (patch <= 2) return 9;
+            if (patch == 3) return 12;
+            return 13;
+        }
+        if (minor == 20) {
+            if (patch <= 1) return 15;
+            if (patch == 2) return 18;
+            if (patch <= 4) return 22;
+            return 32;
+        }
+        if (minor == 21) {
+            if (patch <= 1) return 34;
+            if (patch <= 3) return 42;
+            if (patch == 4) return 46;
+            if (patch == 5) return 55;
+            return 63;
+        }
+        return 64;
+    }
+
+    private static boolean isLegacy2x1SkinVersion(@Nullable String mcVersion) {
+        int[] v = parseMcVersion(mcVersion);
+        return v != null && (v[0] < 1 || (v[0] == 1 && v[1] <= 7));
+    }
+
+    @Nullable
+    private static int[] parseMcVersion(@Nullable String mcVersion) {
+        if (mcVersion == null || mcVersion.isEmpty()) return null;
+        String[] parts = mcVersion.split("\\.");
+        if (parts.length < 2) return null;
+        try {
+            int major = Integer.parseInt(parts[0]);
+            int minor = Integer.parseInt(parts[1]);
+            int patch = parts.length >= 3 ? Integer.parseInt(parts[2]) : 0;
+            return new int[]{major, minor, patch};
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     @NonNull
     private static List<File> collectGameDirectories() {
         List<File> dirs = new ArrayList<>();
@@ -290,12 +364,15 @@ public final class LocalSkinManager {
 
     private static void writePackAt(@NonNull File packDir, @NonNull File skinFile) throws Exception {
         if (!packDir.exists()) packDir.mkdirs();
+        String mcVersion = selectedMcVersion();
+        int packFormat = resolvePackFormat(mcVersion);
         try (FileOutputStream fos = new FileOutputStream(new File(packDir, "pack.mcmeta"))) {
-            fos.write(PACK_MCMETA.getBytes(StandardCharsets.UTF_8));
+            fos.write(buildPackMcmeta(packFormat).getBytes(StandardCharsets.UTF_8));
         }
         File wideFile = skinFile;
         File slimFile = skinFile;
         File tempVariant = null;
+        boolean wroteLegacySteve = false;
         Bitmap src = BitmapFactory.decodeFile(skinFile.getAbsolutePath());
         try {
             if (src != null && src.getWidth() >= 64 && src.getWidth() == src.getHeight() && src.getWidth() % 64 == 0) {
@@ -309,13 +386,30 @@ public final class LocalSkinManager {
                 }
                 if (slim) wideFile = tempVariant; else slimFile = tempVariant;
             }
+            if (isLegacy2x1SkinVersion(mcVersion) && src != null && src.getWidth() >= 64 && src.getHeight() >= src.getWidth() / 2) {
+                int w = src.getWidth();
+                Bitmap legacyBmp = Bitmap.createBitmap(src, 0, 0, w, w / 2);
+                try {
+                    File steveOut = new File(packDir, "assets/minecraft/textures/entity/steve.png");
+                    File parent = steveOut.getParentFile();
+                    if (parent != null && !parent.exists()) parent.mkdirs();
+                    try (FileOutputStream fos = new FileOutputStream(steveOut)) {
+                        legacyBmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
+                    }
+                    wroteLegacySteve = true;
+                } finally {
+                    legacyBmp.recycle();
+                }
+            }
         } finally {
             if (src != null) src.recycle();
         }
 
         try {
             // Legacy 1.8 - 1.19.2 paths
-            writeSkinTarget(packDir, "assets/minecraft/textures/entity/steve.png", wideFile);
+            if (!wroteLegacySteve) {
+                writeSkinTarget(packDir, "assets/minecraft/textures/entity/steve.png", wideFile);
+            }
             writeSkinTarget(packDir, "assets/minecraft/textures/entity/alex.png", slimFile);
             // Modern 1.19.3 - 26.x wide & slim default skin paths
             for (String name : DEFAULT_SKIN_NAMES) {
@@ -440,6 +534,10 @@ public final class LocalSkinManager {
                             line = base + sep + modern + "," + legacy + "]";
                             updated = true;
                         }
+                    } else if (line.startsWith("incompatibleResourcePacks:")
+                            && (line.contains(modern) || line.contains(legacy))) {
+                        line = removeEntries(line, modern, legacy);
+                        updated = true;
                     }
                     sb.append(line).append('\n');
                 }
