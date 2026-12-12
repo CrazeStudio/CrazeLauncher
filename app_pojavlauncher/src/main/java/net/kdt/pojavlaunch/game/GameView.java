@@ -31,7 +31,8 @@ import net.kdt.pojavlaunch.customcontrols.gamepad.Gamepad;
 import net.kdt.pojavlaunch.customcontrols.mouse.AndroidPointerCapture;
 import net.kdt.pojavlaunch.game.platform.input.PlatformGrabListener;
 import net.kdt.pojavlaunch.game.platform.Platform;
-
+import net.kdt.pojavlaunch.instances.Instance;
+import net.kdt.pojavlaunch.instances.Instances;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.render.SurfaceProvider;
 import net.kdt.pojavlaunch.render.SurfaceViewSurfaceProvider;
@@ -299,10 +300,14 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         refreshSize(true);
 
         //Load Minecraft options:
-        MCOptionUtils.set("fullscreen", "false");
-        MCOptionUtils.set("overrideWidth", String.valueOf(windowWidth));
-        MCOptionUtils.set("overrideHeight", String.valueOf(windowHeight));
-        PojavApplication.sExecutorService.execute(MCOptionUtils::save);
+       PojavApplication.sExecutorService.execute(() -> {
+           Instance inst = Instances.loadSelectedInstance();
+           if (inst != null) MCOptionUtils.load(inst.getGameDirectory().getAbsolutePath());
+           MCOptionUtils.set("fullscreen", "false");
+           MCOptionUtils.set("overrideWidth", String.valueOf(windowWidth));
+           MCOptionUtils.set("overrideHeight", String.valueOf(windowHeight));
+           MCOptionUtils.save();
+           });
         getMcScale();
 
         new Thread(() -> {
