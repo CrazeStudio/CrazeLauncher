@@ -11,6 +11,7 @@ import net.kdt.pojavlaunch.utils.JSONUtils;
 
 import java.io.*;
 import java.net.URL;
+import java.net.URLConnection;
 
 import android.graphics.Bitmap;
 
@@ -31,7 +32,7 @@ public class Account {
     public String refreshToken = "0";
     public String xuid;
     public long expiresAt;
-    private transient Bitmap mFaceCache;
+    private transient volatile Bitmap mFaceCache;
 
     protected Account() {}
 
@@ -43,15 +44,25 @@ public class Account {
             Log.i("SkinLoader", "Updating skin face...");
             File skinFile = getSkinFaceFile();
             // Streaming it directly breaks on some devices
-            byte[] skinBytes = IOUtils.toByteArray(new URL(skinFaceUrl));
+            URLConnection connection = new URL(skinFaceUrl).openConnection();
+            connection.setConnectTimeout(10000);
+            connection.setReadTimeout(10000);
+            byte[] skinBytes;
+            try(InputStream input = connection.getInputStream()) {
+                skinBytes = IOUtils.toByteArray(input);
+            }
             Bitmap skinBitmap = BitmapFactory.decodeByteArray(skinBytes, 0, skinBytes.length);
             if(skinBitmap == null) return;
             Bitmap skinFace = new SkinHeadRenderer().render(100, skinBitmap);
             skinBitmap.recycle();
             if(skinFace == null) return;
+            FileUtils.ensureParentDirectory(skinFile);
+            // PNG keeps the pixel art sharp; lossy compression blurred it
             try(FileOutputStream fileOutputStream = new FileOutputStream(skinFile)) {
-                skinFace.compress(Bitmap.CompressFormat.WEBP, 90, fileOutputStream);
+                skinFace.compress(Bitmap.CompressFormat.PNG, 100, fileOutputStream);
             }
+            // Show the new skin now instead of the previously cached one
+            mFaceCache = skinFace;
             Log.i("SkinLoader", "Update skin face success");
         } catch (IOException e) {
             // Skin refresh limit, no internet connection, etc...
