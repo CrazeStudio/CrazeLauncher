@@ -11,7 +11,7 @@ import android.widget.TextView;
 
 import git.artdeell.mojo.R;
 
-/** Minecraft scene that pops in again whenever the selected instance changes. */
+/** Minecraft scene that reacts to taps and to the selected instance changing. */
 public class InstanceSceneView extends FrameLayout {
     private TextView mPicker;
     private String mLast = "";
@@ -32,13 +32,17 @@ public class InstanceSceneView extends FrameLayout {
     public InstanceSceneView(Context context, AttributeSet attrs) {
         super(context, attrs);
         setClipToOutline(true);
+        setOnClickListener(v -> burst());
+    }
+
+    private float dp(float value) {
+        return value * getResources().getDisplayMetrics().density;
     }
 
     private void play() {
-        float dx = 40 * getResources().getDisplayMetrics().density;
         animate().cancel();
         setAlpha(0f);
-        setTranslationX(dx);
+        setTranslationX(dp(40));
         setScaleX(0.94f);
         setScaleY(0.94f);
         animate().alpha(1f).translationX(0f).scaleX(1f).scaleY(1f)
@@ -47,6 +51,27 @@ public class InstanceSceneView extends FrameLayout {
         mPicker.animate().cancel();
         mPicker.setAlpha(0.2f);
         mPicker.animate().alpha(1f).setDuration(300).start();
+        burst();
+    }
+
+    /** Block and diamond flip, creeper hops. Uses properties the idle loops leave alone. */
+    private void burst() {
+        flip(findViewById(R.id.hero_block), 0);
+        flip(findViewById(R.id.hero_diamond), 120);
+        View creeper = findViewById(R.id.hero_creeper);
+        if (creeper == null) return;
+        creeper.animate().cancel();
+        creeper.setScaleX(1.2f);
+        creeper.setScaleY(0.75f);
+        creeper.animate().scaleX(1f).scaleY(1f).setDuration(480)
+                .setInterpolator(new OvershootInterpolator(3f)).start();
+    }
+
+    private void flip(View view, long delay) {
+        if (view == null) return;
+        view.animate().cancel();
+        view.setRotationY(0f);
+        view.animate().rotationY(360f).setStartDelay(delay).setDuration(600).start();
     }
 
     @Override
