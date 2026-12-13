@@ -18,6 +18,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -25,7 +26,29 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.graphics.drawable.RoundedBitmapDrawable;
+import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory;
 import androidx.fragment.app.Fragment;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.xmlpull.v1.XmlPullParser;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.InputStream;
+import java.lang.ref.WeakReference;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import git.artdeell.mojo.R;
 import net.kdt.pojavlaunch.PojavApplication;
@@ -37,34 +60,19 @@ import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
 import net.kdt.pojavlaunch.utils.CrazeAnimationUtils;
 import net.kdt.pojavlaunch.utils.FileUtils;
 
-import org.xmlpull.v1.XmlPullParser;
-
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.InputStream;
-import java.lang.ref.WeakReference;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 public class MoreFragment extends Fragment {
     public static final String TAG = "MoreFragment";
 
-    private static final String NEWS_FEED_URL = "https://www.minecraft.net/en-us/feeds/community-content/rss";
-    private static final int MAX_ARTICLES = 10;
+    private static final String LAUNCHER_NEWS_V2_URL = "https://launchercontent.mojang.com/v2/news.json";
+    private static final String LAUNCHER_NEWS_V1_URL = "https://launchercontent.mojang.com/news.json";
+    private static final String LAUNCHER_CONTENT_BASE = "https://launchercontent.mojang.com";
+    private static final String NEWS_RSS_FALLBACK_URL = "https://www.minecraft.net/en-us/feeds/community-content/rss";
+    private static final int MAX_ARTICLES = 12;
     private static final int MAX_FEED_EVENTS = 50_000;
     private static final int MAX_IMAGE_BYTES = 3_000_000;
     private static final long NEWS_CACHE_TTL_MS = 5 * 60 * 1000L;
     private static final Pattern IMAGE_TAG_PATTERN = Pattern.compile("(?i)<img[^>]+(?:src|data-src)\\s*=\\s*['\"]([^'\"]+)['\"]");
-    private static final Pattern META_TAG_PATTERN = Pattern.compile("(?is)<meta\\b[^>]*>");
-    private static final Pattern META_ATTRIBUTE_PATTERN = Pattern.compile("(?is)([\\w:-]+)\\s*=\\s*(['\"])(.*?)\\2");
+
     private static final LruCache<String, Bitmap> IMAGE_CACHE = new LruCache<String, Bitmap>(6 * 1024 * 1024) {
         @Override
         protected int sizeOf(@NonNull String key, @NonNull Bitmap bitmap) {
@@ -82,6 +90,7 @@ public class MoreFragment extends Fragment {
 
     private LinearLayout mNewsList;
     private TextView mNewsStatus;
+    private ProgressBar mNewsProgress;
     private int mNewsRequestId;
 
     public MoreFragment() {
@@ -94,6 +103,7 @@ public class MoreFragment extends Fragment {
 
         mNewsList = view.findViewById(R.id.more_news_list);
         mNewsStatus = view.findViewById(R.id.more_news_status);
+        mNewsProgress = view.findViewById(R.id.more_news_progress);
         View refreshButton = view.findViewById(R.id.more_news_refresh);
         if (refreshButton != null) {
             CrazeAnimationUtils.attachTouchFeedback(refreshButton);
@@ -111,6 +121,7 @@ public class MoreFragment extends Fragment {
         mNewsRequestId++;
         mNewsList = null;
         mNewsStatus = null;
+        mNewsProgress = null;
         super.onDestroyView();
     }
 
@@ -120,10 +131,13 @@ public class MoreFragment extends Fragment {
         List<NewsItem> cached = sNewsCache;
         if (!forceRefresh && cached != null && !cached.isEmpty()
                 && System.currentTimeMillis() - sNewsCacheTimestamp < NEWS_CACHE_TTL_MS) {
-            showNews(cached, requestId, "Latest articles from the official Minecraft.net RSS feed");
+            if (mNewsProgress != null) mNewsProgress.setVisibility(View.GONE);
+            showNews(cached, requestId, "Official Minecraft Launcher news");
             return;
         }
-        mNewsStatus.setText("Loading latest news from Minecraft.net…");
+        mNewsStatus.setText("Loading latest Minecraft news\u2026");
+        if (mNewsProgress != null) mNewsProgress.setVisibility(View.VISIBLE);
+
         PojavApplication.sExecutorService.execute(() -> {
             List<NewsItem> articles = null;
             Exception failure = null;
@@ -137,20 +151,21 @@ public class MoreFragment extends Fragment {
             final Exception error = failure;
             mMainHandler.post(() -> {
                 if (requestId != mNewsRequestId || !isAdded() || mNewsList == null || mNewsStatus == null) return;
+                if (mNewsProgress != null) mNewsProgress.setVisibility(View.GONE);
                 if (error != null || result == null || result.isEmpty()) {
                     List<NewsItem> previous = sNewsCache;
                     if (previous != null && !previous.isEmpty()) {
-                        showNews(previous, requestId, "Couldn't refresh. Showing previously loaded Minecraft news.");
+                        showNews(previous, requestId, "Offline \u2014 showing cached Minecraft news");
                     } else {
                         mNewsList.removeAllViews();
-                        mNewsStatus.setText("Couldn't load Minecraft news. Check your connection and try again.");
+                        mNewsStatus.setText("Couldn't load Minecraft news. Check your connection and tap Refresh.");
                     }
                     return;
                 }
 
                 sNewsCache = result;
                 sNewsCacheTimestamp = System.currentTimeMillis();
-                showNews(result, requestId, "Latest articles from the official Minecraft.net RSS feed");
+                showNews(result, requestId, "Official Minecraft Launcher news");
             });
         });
     }
@@ -160,47 +175,125 @@ public class MoreFragment extends Fragment {
         mNewsStatus.setText(status);
         mNewsList.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
-        for (int i = 0; i < articles.size(); i++) {
-            NewsItem article = articles.get(i);
+        for (NewsItem article : articles) {
             View card = inflater.inflate(R.layout.item_minecraft_news, mNewsList, false);
             ImageView image = card.findViewById(R.id.minecraft_news_image);
+            TextView category = card.findViewById(R.id.minecraft_news_category);
             TextView date = card.findViewById(R.id.minecraft_news_date);
             TextView title = card.findViewById(R.id.minecraft_news_title);
             TextView summary = card.findViewById(R.id.minecraft_news_summary);
+            if (category != null) {
+                if (article.category != null && !article.category.isEmpty()) {
+                    category.setText(article.category.toUpperCase(Locale.US));
+                    category.setVisibility(View.VISIBLE);
+                } else {
+                    category.setVisibility(View.GONE);
+                }
+            }
             title.setText(article.title);
             date.setText(article.date);
             summary.setText(article.summary);
             loadThumbnail(image, article.imageUrl, requestId);
-            if ((article.imageUrl == null || article.imageUrl.isEmpty()) && i < 3) {
-                loadArticleThumbnailFallback(article, image, requestId);
-            }
+            CrazeAnimationUtils.attachTouchFeedback(card);
             card.setOnClickListener(v -> openArticle(article.link));
             mNewsList.addView(card);
         }
     }
 
     private List<NewsItem> fetchNews() throws Exception {
-        HttpURLConnection connection = (HttpURLConnection) new URL(NEWS_FEED_URL).openConnection();
+        Exception lastError = null;
+        for (String jsonUrl : new String[]{LAUNCHER_NEWS_V2_URL, LAUNCHER_NEWS_V1_URL}) {
+            try {
+                List<NewsItem> items = fetchLauncherJsonNews(jsonUrl);
+                if (!items.isEmpty()) return items;
+            } catch (Exception e) {
+                lastError = e;
+            }
+        }
+        try {
+            List<NewsItem> rssItems = fetchRssNews();
+            if (!rssItems.isEmpty()) return rssItems;
+        } catch (Exception e) {
+            lastError = e;
+        }
+        if (lastError != null) throw lastError;
+        return new ArrayList<>();
+    }
+
+    private List<NewsItem> fetchLauncherJsonNews(String feedUrl) throws Exception {
+        HttpURLConnection connection = (HttpURLConnection) new URL(feedUrl).openConnection();
+        connection.setConnectTimeout(8000);
+        connection.setReadTimeout(8000);
+        connection.setRequestProperty("Accept", "application/json");
+        connection.setRequestProperty("User-Agent", "CrazeLauncher/1.0");
+        connection.setInstanceFollowRedirects(true);
+        try {
+            int code = connection.getResponseCode();
+            if (code < 200 || code >= 300) {
+                throw new IllegalStateException("HTTP " + code);
+            }
+            String jsonStr;
+            try (InputStream input = connection.getInputStream()) {
+                jsonStr = Tools.read(input);
+            }
+            JSONObject root = new JSONObject(jsonStr);
+            JSONArray entries = root.optJSONArray("entries");
+            List<NewsItem> articles = new ArrayList<>();
+            if (entries == null) return articles;
+
+            for (int i = 0; i < entries.length() && articles.size() < MAX_ARTICLES; i++) {
+                JSONObject entry = entries.optJSONObject(i);
+                if (entry == null) continue;
+                String title = entry.optString("title", "").trim();
+                String link = entry.optString("readMoreLink", "").trim();
+                if (link.isEmpty()) link = entry.optString("link", "").trim();
+                if (title.isEmpty() || !isMinecraftUrl(link)) continue;
+
+                NewsItem item = new NewsItem();
+                item.title = title;
+                item.link = link;
+                item.category = entry.optString("category", "").trim();
+                item.rawDate = entry.optString("date", "").trim();
+                item.summary = plainText(entry.optString("text", ""));
+
+                JSONObject imgObj = entry.optJSONObject("newsPageImage");
+                if (imgObj == null) imgObj = entry.optJSONObject("playPageImage");
+                if (imgObj != null) {
+                    String rawImg = imgObj.optString("url", "").trim();
+                    if (!rawImg.isEmpty()) {
+                        item.imageUrl = normalizeLauncherImageUrl(rawImg);
+                    }
+                }
+                item.finish();
+                articles.add(item);
+            }
+            return articles;
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    private List<NewsItem> fetchRssNews() throws Exception {
+        HttpURLConnection connection = (HttpURLConnection) new URL(NEWS_RSS_FALLBACK_URL).openConnection();
         connection.setConnectTimeout(7000);
         connection.setReadTimeout(7000);
         connection.setRequestProperty("Accept", "application/rss+xml, application/xml, text/xml");
-        connection.setRequestProperty("User-Agent", "CrazeLauncher/1.0 (Minecraft community news reader)");
+        connection.setRequestProperty("User-Agent", "CrazeLauncher/1.0");
         connection.setInstanceFollowRedirects(true);
-
         try {
             int responseCode = connection.getResponseCode();
             if (responseCode < 200 || responseCode >= 300) {
-                throw new IllegalStateException("Minecraft news feed returned HTTP " + responseCode);
+                throw new IllegalStateException("Minecraft news RSS returned HTTP " + responseCode);
             }
             try (InputStream input = connection.getInputStream()) {
-                return parseNews(input);
+                return parseRssNews(input);
             }
         } finally {
             connection.disconnect();
         }
     }
 
-    private List<NewsItem> parseNews(InputStream input) throws Exception {
+    private List<NewsItem> parseRssNews(InputStream input) throws Exception {
         XmlPullParser parser = Xml.newPullParser();
         parser.setInput(input, "UTF-8");
         List<NewsItem> articles = new ArrayList<>();
@@ -231,7 +324,6 @@ public class MoreFragment extends Fragment {
                             if (href != null) current.link = href;
                         }
                     }
-
                     if ("thumbnail".equals(localTag) || "content".equals(localTag) || "enclosure".equals(localTag) || "img".equals(localTag)) {
                         String imageUrl = firstNonEmpty(getAttribute(parser, "url"), getAttribute(parser, "src"), getAttribute(parser, "data-src"));
                         if (imageUrl != null && current.imageUrl == null) current.imageUrl = normalizeImageUrl(imageUrl);
@@ -295,8 +387,17 @@ public class MoreFragment extends Fragment {
     }
 
     private static String plainText(String value) {
+        if (value == null || value.isEmpty()) return "";
         String text = android.text.Html.fromHtml(value).toString();
         return text.replaceAll("\\s+", " ").trim();
+    }
+
+    private static String normalizeLauncherImageUrl(String value) {
+        if (value == null || value.isEmpty()) return null;
+        if (value.startsWith("http://") || value.startsWith("https://")) return value;
+        if (value.startsWith("//")) return "https:" + value;
+        if (value.startsWith("/")) return LAUNCHER_CONTENT_BASE + value;
+        return LAUNCHER_CONTENT_BASE + "/" + value;
     }
 
     private static String normalizeImageUrl(String value) {
@@ -314,12 +415,14 @@ public class MoreFragment extends Fragment {
     }
 
     private static boolean isMinecraftUrl(String value) {
-        if (value == null) return false;
+        if (value == null || value.isEmpty()) return false;
         try {
             Uri uri = Uri.parse(value);
             String host = uri.getHost();
             return "https".equalsIgnoreCase(uri.getScheme()) && host != null
-                    && ("minecraft.net".equalsIgnoreCase(host) || host.toLowerCase(Locale.US).endsWith(".minecraft.net"));
+                    && ("minecraft.net".equalsIgnoreCase(host)
+                    || host.toLowerCase(Locale.US).endsWith(".minecraft.net")
+                    || "feedback.minecraft.net".equalsIgnoreCase(host));
         } catch (Exception ignored) {
             return false;
         }
@@ -339,8 +442,7 @@ public class MoreFragment extends Fragment {
         imageView.setTag(imageUrl);
         Bitmap cached = IMAGE_CACHE.get(imageUrl);
         if (cached != null) {
-            imageView.setColorFilter((android.graphics.ColorFilter) null);
-            imageView.setImageBitmap(cached);
+            setRoundedThumbnail(imageView, cached);
             return;
         }
 
@@ -356,79 +458,21 @@ public class MoreFragment extends Fragment {
                 ImageView target = imageReference.get();
                 if (fragment != null && target != null && requestId == fragment.mNewsRequestId
                         && fragment.mNewsList != null && imageUrl.equals(target.getTag())) {
-                    target.setColorFilter((android.graphics.ColorFilter) null);
-                    target.setImageBitmap(bitmap);
+                    fragment.setRoundedThumbnail(target, bitmap);
                 }
             });
         });
     }
 
-    private void loadArticleThumbnailFallback(NewsItem article, ImageView imageView, int requestId) {
-        WeakReference<MoreFragment> fragmentReference = new WeakReference<>(this);
-        WeakReference<ImageView> imageReference = new WeakReference<>(imageView);
-        Handler mainHandler = mMainHandler;
-        PojavApplication.sExecutorService.execute(() -> {
-            String imageUrl = fetchArticleImage(article.link);
-            if (imageUrl == null) return;
-            article.imageUrl = imageUrl;
-            mainHandler.post(() -> {
-                MoreFragment fragment = fragmentReference.get();
-                ImageView target = imageReference.get();
-                if (fragment != null && target != null && requestId == fragment.mNewsRequestId
-                        && fragment.mNewsList != null) {
-                    fragment.loadThumbnail(target, imageUrl, requestId);
-                }
-            });
-        });
-    }
-
-    private static String fetchArticleImage(String articleUrl) {
-        if (!isMinecraftUrl(articleUrl)) return null;
-        HttpURLConnection connection = null;
-        try {
-            connection = (HttpURLConnection) new URL(articleUrl).openConnection();
-            connection.setConnectTimeout(5000);
-            connection.setReadTimeout(5000);
-            connection.setRequestProperty("Accept", "text/html");
-            connection.setRequestProperty("User-Agent", "CrazeLauncher/1.0");
-            int response = connection.getResponseCode();
-            if (response < 200 || response >= 300) return null;
-
-            try (InputStream input = connection.getInputStream(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-                byte[] buffer = new byte[8192];
-                int total = 0;
-                int read;
-                while ((read = input.read(buffer)) != -1 && total < 500_000) {
-                    int allowed = Math.min(read, 500_000 - total);
-                    output.write(buffer, 0, allowed);
-                    total += allowed;
-                    if (total >= 500_000) break;
-                }
-                String html = new String(output.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
-                Matcher tags = META_TAG_PATTERN.matcher(html);
-                while (tags.find()) {
-                    String tag = tags.group();
-                    String property = firstNonEmpty(readMetaAttribute(tag, "property"), readMetaAttribute(tag, "name"), null);
-                    if (property != null && "og:image".equalsIgnoreCase(property.trim())) {
-                        String image = readMetaAttribute(tag, "content");
-                        if (image != null) return normalizeImageUrl(image);
-                    }
-                }
-            }
-        } catch (Exception ignored) {
-            return null;
-        } finally {
-            if (connection != null) connection.disconnect();
+    private void setRoundedThumbnail(ImageView imageView, Bitmap bitmap) {
+        imageView.setColorFilter((android.graphics.ColorFilter) null);
+        if (isAdded()) {
+            RoundedBitmapDrawable rounded = RoundedBitmapDrawableFactory.create(getResources(), bitmap);
+            rounded.setCornerRadius(dp(10));
+            imageView.setImageDrawable(rounded);
+        } else {
+            imageView.setImageBitmap(bitmap);
         }
-        return null;
-    }
-
-    private static String readMetaAttribute(String metaTag, String targetName) {
-        Matcher attributes = META_ATTRIBUTE_PATTERN.matcher(metaTag);
-        while (attributes.find()) {
-            if (targetName.equalsIgnoreCase(attributes.group(1))) return attributes.group(3);
-        }
-        return null;
     }
 
     private static Bitmap downloadThumbnail(String imageUrl) {
@@ -473,14 +517,12 @@ public class MoreFragment extends Fragment {
 
     private static String formatDate(String rawDate) {
         if (rawDate == null || rawDate.isEmpty()) return "MINECRAFT.NET";
-        String[] patterns = {"EEE, dd MMM yyyy HH:mm:ss zzz", "yyyy-MM-dd'T'HH:mm:ss'Z'"};
+        String[] patterns = {"yyyy-MM-dd", "EEE, dd MMM yyyy HH:mm:ss zzz", "yyyy-MM-dd'T'HH:mm:ss'Z'"};
         for (String pattern : patterns) {
             try {
                 Date date = new SimpleDateFormat(pattern, Locale.US).parse(rawDate);
                 if (date != null) return new SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(date);
-            } catch (ParseException ignored) {
-                // Try the next known RSS date format.
-            }
+            } catch (ParseException ignored) {}
         }
         return rawDate;
     }
@@ -489,13 +531,14 @@ public class MoreFragment extends Fragment {
         String title;
         String link;
         String summary;
+        String category;
         String imageUrl;
         String rawDate;
         String date;
 
         void finish() {
             if (summary == null || summary.isEmpty()) summary = title == null ? "" : title;
-            if (summary.length() > 240) summary = summary.substring(0, 237).trim() + "…";
+            if (summary.length() > 220) summary = summary.substring(0, 217).trim() + "\u2026";
             date = formatDate(rawDate);
         }
     }
@@ -515,18 +558,18 @@ public class MoreFragment extends Fragment {
         LinearLayout row = new LinearLayout(requireContext());
         row.setOrientation(LinearLayout.HORIZONTAL);
         View first = createActionCard(firstTitle, firstClick);
-        LinearLayout.LayoutParams firstParams = new LinearLayout.LayoutParams(0, dp(50), 1f);
-        firstParams.setMargins(0, 0, dp(6), dp(8));
+        LinearLayout.LayoutParams firstParams = new LinearLayout.LayoutParams(0, dp(46), 1f);
+        firstParams.setMargins(0, 0, dp(5), dp(7));
         row.addView(first, firstParams);
 
         if (secondTitle != null) {
             View second = createActionCard(secondTitle, secondClick);
-            LinearLayout.LayoutParams secondParams = new LinearLayout.LayoutParams(0, dp(50), 1f);
-            secondParams.setMargins(dp(6), 0, 0, dp(8));
+            LinearLayout.LayoutParams secondParams = new LinearLayout.LayoutParams(0, dp(46), 1f);
+            secondParams.setMargins(dp(5), 0, 0, dp(7));
             row.addView(second, secondParams);
         } else {
             View spacer = new View(requireContext());
-            row.addView(spacer, new LinearLayout.LayoutParams(0, dp(50), 1f));
+            row.addView(spacer, new LinearLayout.LayoutParams(0, dp(46), 1f));
         }
         parent.addView(row, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }

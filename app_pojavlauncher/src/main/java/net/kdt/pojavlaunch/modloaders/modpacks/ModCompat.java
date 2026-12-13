@@ -11,15 +11,9 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Works out which published versions of a mod / resource pack / shader fit the instance the user
- * currently has selected (Minecraft version + mod loader). Works on the data both Modrinth and
- * CurseForge already give us (game versions and loaders per version), so it is source agnostic.
- */
 public final class ModCompat {
     private ModCompat() {}
 
-    /** Nothing to judge (modpacks, worlds, no instance). */
     public static final int LEVEL_UNKNOWN = -1;
     public static final int LEVEL_NONE = 0;
     public static final int LEVEL_PARTIAL = 1;
@@ -34,13 +28,10 @@ public final class ModCompat {
     private static final Pattern ALPHA = Pattern.compile("(?<![a-z])alpha(?![a-z])", Pattern.CASE_INSENSITIVE);
     private static final Pattern BETA = Pattern.compile("(?<![a-z])(beta|rc|pre|snapshot)(?![a-z])", Pattern.CASE_INSENSITIVE);
 
-    /** What the selected instance runs. */
     public static final class Target {
         public final boolean hasInstance;
         @Nullable public final String instanceName;
-        /** Minecraft version of the instance, e.g. 1.20.1, or null if it could not be detected. */
         @Nullable public final String mcVersion;
-        /** fabric / forge / neoforge / quilt, or null for vanilla (and OptiFine-only) instances. */
         @Nullable public final String loader;
         @Nullable public final String rawLoader;
 
@@ -57,7 +48,6 @@ public final class ModCompat {
             return mcVersion != null && !mcVersion.isEmpty();
         }
 
-        /** Human readable, e.g. "Minecraft 1.20.1 • Fabric". */
         public String describe() {
             String loaderText;
             if (loader != null) loaderText = loaderLabel(loader);
@@ -67,7 +57,6 @@ public final class ModCompat {
         }
     }
 
-    /** Result of checking one version against the target. */
     public static final class Verdict {
         public final int level;
         @NonNull public final String label;
@@ -80,9 +69,6 @@ public final class ModCompat {
 
     private static final Verdict UNKNOWN = new Verdict(LEVEL_UNKNOWN, "");
 
-    /**
-     * Reads the selected instance. This touches the disk (version json), so call it off the UI thread.
-     */
     @NonNull
     public static Target detectTarget() {
         Instance instance = null;
@@ -106,7 +92,7 @@ public final class ModCompat {
         String type = d.projectType != null ? d.projectType : "mod";
         boolean isMod = "mod".equals(type);
         boolean applies = isMod || "resourcepack".equals(type) || "shader".equals(type);
-        if (!applies || t == null || !t.hasMc()) return UNKNOWN;
+        if (!applies || t == null || !t.hasMc() || t.mcVersion == null) return UNKNOWN;
 
         String target = t.mcVersion.toLowerCase(Locale.ROOT).trim();
         String[] mcs = mcVersions(d, i);
@@ -128,7 +114,6 @@ public final class ModCompat {
         }
 
         if (!isMod) {
-            // Resource packs and shaders do not care about the mod loader.
             if (mcExact) return new Verdict(LEVEL_BEST, "Matches " + t.mcVersion);
             if (mcLine) return new Verdict(LEVEL_PARTIAL, "May work");
             if (noMcInfo) return new Verdict(LEVEL_PARTIAL, "Unverified");
@@ -136,7 +121,6 @@ public final class ModCompat {
         }
 
         if (t.loader == null) {
-            // Vanilla instance: we can only judge the Minecraft version.
             if (mcExact) return new Verdict(LEVEL_GOOD, "MC match");
             if (mcLine) return new Verdict(LEVEL_PARTIAL, "May work");
             if (noMcInfo) return new Verdict(LEVEL_PARTIAL, "Unverified");
@@ -161,10 +145,6 @@ public final class ModCompat {
         return new Verdict(LEVEL_NONE, "Other MC version");
     }
 
-    /**
-     * Picks the version to install automatically: best compatibility first, then release over
-     * beta over alpha, then whatever the source lists first (usually the newest).
-     */
     public static int bestIndex(@NonNull ModDetail d, @Nullable Target t) {
         int n = d.versionNames == null ? 0 : d.versionNames.length;
         int best = 0;
@@ -220,7 +200,6 @@ public final class ModCompat {
         return new String[0];
     }
 
-    /** The version name without the " (1.20.1)" suffix that ModDetail appends. */
     @NonNull
     public static String cleanTitle(@NonNull ModDetail d, int i) {
         String name = d.versionNames != null && i < d.versionNames.length && d.versionNames[i] != null
@@ -237,7 +216,6 @@ public final class ModCompat {
         return name.isEmpty() ? "Version " + (i + 1) : name;
     }
 
-    /** Short chip text for the supported Minecraft versions of one build. */
     @NonNull
     public static String summarizeMc(@Nullable String[] mcs, @Nullable String target) {
         if (mcs == null || mcs.length == 0) return "";
@@ -268,14 +246,17 @@ public final class ModCompat {
         if (versionLoader == null) return false;
         String v = versionLoader.toLowerCase(Locale.ROOT).trim();
         if (v.equals(targetLoader)) return true;
-        // Quilt can run Fabric mods.
         return "quilt".equals(targetLoader) && "fabric".equals(v);
     }
 
     private static boolean sameLine(String a, String b) {
         Matcher ma = MC_LINE.matcher(a);
         Matcher mb = MC_LINE.matcher(b);
-        return ma.find() && mb.find() && ma.group(1).equals(mb.group(1)) && ma.group(2).equals(mb.group(2));
+        if (!ma.find() || !mb.find()) return false;
+        if (!ma.group(1).equals(mb.group(1))) return false;
+        // For modern year-based versions (26.x), match major year; for 1.x, match 1.minor
+        if (!"1".equals(ma.group(1))) return true;
+        return ma.group(2).equals(mb.group(2));
     }
 
     private static String haystack(ModDetail d, int i) {

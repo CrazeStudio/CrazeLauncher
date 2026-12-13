@@ -4,14 +4,14 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background_app"
-    android:paddingBottom="24dp">
+    android:paddingBottom="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="24dp"
-        android:paddingTop="16dp">
+        android:paddingHorizontal="20dp"
+        android:paddingTop="12dp">
 
         <!-- Header -->
         <LinearLayout
@@ -19,15 +19,15 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="12dp">
 
             <ImageView
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:src="@drawable/ic_craze_add"
-                app:tint="@color/primary_text"
+                app:tint="@color/craze_accent"
                 android:contentDescription="@null"
-                android:layout_marginEnd="12dp"/>
+                android:layout_marginEnd="10dp"/>
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -40,7 +40,7 @@
                     android:layout_height="wrap_content"
                     android:text="Create New Instance"
                     android:textColor="@color/primary_text"
-                    android:textSize="20sp"
+                    android:textSize="18sp"
                     android:textStyle="bold"
                     android:fontFamily="sans-serif-medium"/>
 
@@ -49,38 +49,36 @@
                     android:layout_height="wrap_content"
                     android:text="Select instance type and modloader ecosystem"
                     android:textColor="@color/secondary_text"
-                    android:textSize="13sp"/>
+                    android:textSize="12sp"/>
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Landscape Grid Rows (2 Cards per Row) -->
-        
         <!-- Row 1: Vanilla & Optifine -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="12dp">
+            android:layout_marginBottom="10dp">
 
             <LinearLayout
                 android:id="@+id/vanilla_profile"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="6dp"
                 android:orientation="horizontal"
                 android:background="@drawable/bg_craze_card_clickable"
                 android:clickable="true"
                 android:focusable="true"
-                android:padding="14dp"
+                android:padding="12dp"
                 android:gravity="center_vertical">
 
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
                     android:src="@drawable/ic_craze_logo"
                     android:contentDescription="@null"
-                    android:layout_marginEnd="12dp"/>
+                    android:layout_marginEnd="10dp"/>
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -93,7 +91,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/create_instance_vanilla"
                         android:textColor="@color/primary_text"
-                        android:textSize="15sp"
+                        android:textSize="14sp"
                         android:textStyle="bold"/>
 
                     <TextView
@@ -101,7 +99,7 @@
                         android:layout_height="wrap_content"
                         android:text="Pure official release"
                         android:textColor="@color/secondary_text"
-                        android:textSize="12sp"/>
+                        android:textSize="11.5sp"/>
                 </LinearLayout>
 
                 <ImageView
@@ -117,21 +115,21 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="6dp"
                 android:orientation="horizontal"
                 android:background="@drawable/bg_craze_card_clickable"
                 android:clickable="true"
                 android:focusable="true"
-                android:padding="14dp"
+                android:padding="12dp"
                 android:gravity="center_vertical">
 
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
                     android:src="@drawable/ic_px_zap"
                     app:tint="#A7A7A7"
                     android:contentDescription="@null"
-                    android:layout_marginEnd="12dp"/>
+                    android:layout_marginEnd="10dp"/>
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -144,7 +142,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/mod_dl_install_optifine"
                         android:textColor="@color/primary_text"
-                        android:textSize="15sp"
+                        android:textSize="14sp"
                         android:textStyle="bold"/>
 
                     <TextView
@@ -152,7 +150,7 @@
                         android:layout_height="wrap_content"
                         android:text="Shaders &amp; graphics boost"
                         android:textColor="@color/secondary_text"
-                        android:textSize="12sp"/>
+                        android:textSize="11.5sp"/>
                 </LinearLayout>
 
                 <ImageView
@@ -170,27 +168,27 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="12dp">
+            android:layout_marginBottom="10dp">
 
             <LinearLayout
                 android:id="@+id/modded_profile_fabric"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="6dp"
                 android:orientation="horizontal"
                 android:background="@drawable/bg_craze_card_clickable"
                 android:clickable="true"
                 android:focusable="true"
-                android:padding="14dp"
+                android:padding="12dp"
                 android:gravity="center_vertical">
 
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
                     android:src="@drawable/ic_fabric"
                     android:contentDescription="@null"
-                    android:layout_marginEnd="12dp"/>
+                    android:layout_marginEnd="10dp"/>
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -203,7 +201,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/modloader_dl_install_fabric_instance"
                         android:textColor="@color/primary_text"
-                        android:textSize="15sp"
+                        android:textSize="14sp"
                         android:textStyle="bold"/>
 
                     <TextView
@@ -211,7 +209,7 @@
                         android:layout_height="wrap_content"
                         android:text="Fast modern modloader"
                         android:textColor="@color/secondary_text"
-                        android:textSize="12sp"/>
+                        android:textSize="11.5sp"/>
                 </LinearLayout>
 
                 <ImageView
@@ -227,20 +225,20 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="6dp"
                 android:orientation="horizontal"
                 android:background="@drawable/bg_craze_card_clickable"
                 android:clickable="true"
                 android:focusable="true"
-                android:padding="14dp"
+                android:padding="12dp"
                 android:gravity="center_vertical">
 
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
                     android:src="@drawable/ic_forge"
                     android:contentDescription="@null"
-                    android:layout_marginEnd="12dp"/>
+                    android:layout_marginEnd="10dp"/>
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -253,7 +251,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/modloader_dl_install_forge_instance"
                         android:textColor="@color/primary_text"
-                        android:textSize="15sp"
+                        android:textSize="14sp"
                         android:textStyle="bold"/>
 
                     <TextView
@@ -261,7 +259,7 @@
                         android:layout_height="wrap_content"
                         android:text="Classic modding platform"
                         android:textColor="@color/secondary_text"
-                        android:textSize="12sp"/>
+                        android:textSize="11.5sp"/>
                 </LinearLayout>
 
                 <ImageView
@@ -279,27 +277,27 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="12dp">
+            android:layout_marginBottom="10dp">
 
             <LinearLayout
                 android:id="@+id/modded_profile_neoforge"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="6dp"
                 android:orientation="horizontal"
                 android:background="@drawable/bg_craze_card_clickable"
                 android:clickable="true"
                 android:focusable="true"
-                android:padding="14dp"
+                android:padding="12dp"
                 android:gravity="center_vertical">
 
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
                     android:src="@drawable/ic_neoforge"
                     android:contentDescription="@null"
-                    android:layout_marginEnd="12dp"/>
+                    android:layout_marginEnd="10dp"/>
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -312,7 +310,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/modloader_dl_install_neoforge_instance"
                         android:textColor="@color/primary_text"
-                        android:textSize="15sp"
+                        android:textSize="14sp"
                         android:textStyle="bold"/>
 
                     <TextView
@@ -320,7 +318,7 @@
                         android:layout_height="wrap_content"
                         android:text="Modern evolution of Forge"
                         android:textColor="@color/secondary_text"
-                        android:textSize="12sp"/>
+                        android:textSize="11.5sp"/>
                 </LinearLayout>
 
                 <ImageView
@@ -336,20 +334,20 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="6dp"
                 android:orientation="horizontal"
                 android:background="@drawable/bg_craze_card_clickable"
                 android:clickable="true"
                 android:focusable="true"
-                android:padding="14dp"
+                android:padding="12dp"
                 android:gravity="center_vertical">
 
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
                     android:src="@drawable/ic_quilt"
                     android:contentDescription="@null"
-                    android:layout_marginEnd="12dp"/>
+                    android:layout_marginEnd="10dp"/>
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -362,7 +360,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/modloader_dl_install_quilt_instance"
                         android:textColor="@color/primary_text"
-                        android:textSize="15sp"
+                        android:textSize="14sp"
                         android:textStyle="bold"/>
 
                     <TextView
@@ -370,7 +368,7 @@
                         android:layout_height="wrap_content"
                         android:text="Modular toolchain"
                         android:textColor="@color/secondary_text"
-                        android:textSize="12sp"/>
+                        android:textSize="11.5sp"/>
                 </LinearLayout>
 
                 <ImageView
@@ -383,30 +381,31 @@
 
         </LinearLayout>
 
-        <!-- Row 4: Legacy Fabric -->
+        <!-- Row 4: Legacy Fabric & BTA Overhaul -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="12dp">
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/modded_profile_legacy_fabric"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
                 android:orientation="horizontal"
                 android:background="@drawable/bg_craze_card_clickable"
                 android:clickable="true"
                 android:focusable="true"
-                android:padding="14dp"
+                android:padding="12dp"
                 android:gravity="center_vertical">
 
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
                     android:src="@drawable/ic_fabric"
                     android:contentDescription="@null"
-                    android:layout_marginEnd="12dp"/>
+                    android:layout_marginEnd="10dp"/>
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -419,7 +418,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/modloader_dl_install_legacy_fabric_instance"
                         android:textColor="@color/primary_text"
-                        android:textSize="15sp"
+                        android:textSize="14sp"
                         android:textStyle="bold"/>
 
                     <TextView
@@ -427,7 +426,7 @@
                         android:layout_height="wrap_content"
                         android:text="Fabric for older versions"
                         android:textColor="@color/secondary_text"
-                        android:textSize="12sp"/>
+                        android:textSize="11.5sp"/>
                 </LinearLayout>
 
                 <ImageView
@@ -438,33 +437,26 @@
                     android:contentDescription="@null"/>
             </LinearLayout>
 
-        </LinearLayout>
-
-        <!-- Row 5: BTA Overhaul -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
             <LinearLayout
                 android:id="@+id/modded_profile_bta"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:layout_marginStart="6dp"
                 android:orientation="horizontal"
                 android:background="@drawable/bg_craze_card_clickable"
                 android:clickable="true"
                 android:focusable="true"
-                android:padding="14dp"
+                android:padding="12dp"
                 android:gravity="center_vertical">
 
                 <ImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
                     android:src="@drawable/ic_px_volcano"
                     app:tint="#777777"
                     android:contentDescription="@null"
-                    android:layout_marginEnd="12dp"/>
+                    android:layout_marginEnd="10dp"/>
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -477,7 +469,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/create_bta_instance"
                         android:textColor="@color/primary_text"
-                        android:textSize="15sp"
+                        android:textSize="14sp"
                         android:textStyle="bold"/>
 
                     <TextView
@@ -485,7 +477,7 @@
                         android:layout_height="wrap_content"
                         android:text="Better Than Adventure overhaul"
                         android:textColor="@color/secondary_text"
-                        android:textSize="12sp"/>
+                        android:textSize="11.5sp"/>
                 </LinearLayout>
 
                 <ImageView
@@ -495,12 +487,6 @@
                     app:tint="@color/secondary_text"
                     android:contentDescription="@null"/>
             </LinearLayout>
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"/>
 
         </LinearLayout>
 

@@ -48,17 +48,10 @@ public class Instance extends DisplayInstance {
         }
     }
 
-    /**
-     * Write the current contents of the instance to persistent storage.
-     * @throws IOException in case of write errors
-     */
     public void write() throws IOException {
         JSONUtils.writeToFile(Instances.metadataLocation(mInstanceRoot), this);
     }
 
-    /**
-     * Try to write the contents of the instance, ignore any exceptions
-     */
     public void maybeWrite() {
         try {
             write();
@@ -67,21 +60,11 @@ public class Instance extends DisplayInstance {
         }
     }
 
-    /**
-     * Encode the Bitmap as the new profile icon with required encoding settings.
-     * @param bitmap the target bitmap
-     * @throws IOException in case of errors while storing the icon
-     */
     public void encodeNewIcon(Bitmap bitmap) throws IOException {
         try(FileOutputStream fileOutputStream = new FileOutputStream(getInstanceIconLocation())) {
             bitmap.compress(
                     Build.VERSION.SDK_INT < Build.VERSION_CODES.R ?
-                            // On Android < 30, there was no distinction between "lossy" and "lossless",
-                            // and the type is picked by the quality parameter. We set the quality to 60.
-                            // so it should be lossy,
                             Bitmap.CompressFormat.WEBP:
-                            // On Android >= 30, we can explicitly specify that we want lossy compression
-                            // with the visual quality of 60.
                             Bitmap.CompressFormat.WEBP_LOSSY,
                     60,
                     fileOutputStream
@@ -118,40 +101,56 @@ public class Instance extends DisplayInstance {
         return mInstanceRoot;
     }
 
-    private static final Pattern MC_VERSION_PATTERN = Pattern.compile("(?:^|[^0-9])(1\\.[0-9]+(?:\\.[0-9]+)?)");
+    private static final Pattern EXACT_MC_PATTERN = Pattern.compile("^(1\\.[0-9]+(?:\\.[0-9]+)?|2[0-9]\\.[0-9]+(?:\\.[0-9]+)?|[0-9]{2}w[0-9]{2}[a-z])$");
+    private static final Pattern FABRIC_QUILT_PATTERN = Pattern.compile("^(?:fabric|quilt|legacy-fabric)-loader-[^-]+-(.+)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern MC_VERSION_PATTERN = Pattern.compile("(?:^|[^0-9.])(1\\.[0-9]+(?:\\.[0-9]+)?|2[0-9]\\.[0-9]+(?:\\.[0-9]+)?|[0-9]{2}w[0-9]{2}[a-z])(?:$|[^0-9.])");
 
     public String getMinecraftVersion() {
         if (!Tools.isValidString(versionId)) return null;
         String normalized = MoJsonExtras.normalizeVersionId(versionId);
         if (!Tools.isValidString(normalized)) normalized = versionId;
 
-        // Try exact match or extraction from normalized versionId
-        String extracted = extractMcVersion(normalized);
-        if (extracted != null) return extracted;
-
-        // Try checking version JSON file if present
+        // 1. Check version JSON inheritsFrom first (most reliable for modded profiles)
         try {
             net.kdt.pojavlaunch.JVersionList.Version verInfo = Tools.getVersionInfo(normalized, true);
             if (verInfo != null) {
                 if (Tools.isValidString(verInfo.inheritsFrom)) {
-                    extracted = extractMcVersion(verInfo.inheritsFrom);
+                    String extracted = extractMcVersion(verInfo.inheritsFrom);
                     if (extracted != null) return extracted;
                 }
                 if (Tools.isValidString(verInfo.id)) {
-                    extracted = extractMcVersion(verInfo.id);
+                    String extracted = extractMcVersion(verInfo.id);
                     if (extracted != null) return extracted;
                 }
             }
         } catch (Throwable ignored) {}
 
+        // 2. Extract directly from normalized versionId or raw versionId
+        String extracted = extractMcVersion(normalized);
+        if (extracted != null) return extracted;
+
         return extractMcVersion(versionId);
     }
 
     private static String extractMcVersion(String str) {
-        if (str == null || str.isEmpty()) return null;
-        if (str.matches("1\\.[0-9]+(\\.[0-9]+)?")) {
+        if (str == null) return null;
+        str = str.trim();
+        if (str.isEmpty()) return null;
+
+        if (EXACT_MC_PATTERN.matcher(str).matches()) {
             return str;
         }
+
+        Matcher fqMatcher = FABRIC_QUILT_PATTERN.matcher(str);
+        if (fqMatcher.matches()) {
+            String tail = fqMatcher.group(1);
+            if (tail != null && !tail.isEmpty()) {
+                Matcher tailMatch = MC_VERSION_PATTERN.matcher(tail);
+                if (tailMatch.find()) return tailMatch.group(1);
+                return tail;
+            }
+        }
+
         Matcher matcher = MC_VERSION_PATTERN.matcher(str);
         if (matcher.find()) {
             return matcher.group(1);
@@ -165,8 +164,13 @@ public class Instance extends DisplayInstance {
             if (Tools.isValidString(versionId)) {
                 String normalized = MoJsonExtras.normalizeVersionId(versionId);
                 net.kdt.pojavlaunch.JVersionList.Version verInfo = Tools.getVersionInfo(normalized, true);
-                if (verInfo != null && Tools.isValidString(verInfo.inheritsFrom)) {
-                    full += " " + verInfo.inheritsFrom.toLowerCase();
+                if (verInfo != null) {
+                    if (Tools.isValidString(verInfo.inheritsFrom)) {
+                        full += " " + verInfo.inheritsFrom.toLowerCase();
+                    }
+                    if (Tools.isValidString(verInfo.id)) {
+                        full += " " + verInfo.id.toLowerCase();
+                    }
                 }
             }
         } catch (Throwable ignored) {}

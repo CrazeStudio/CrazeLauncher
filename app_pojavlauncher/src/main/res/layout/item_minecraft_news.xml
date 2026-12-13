@@ -12,10 +12,10 @@
 
     <ImageView
         android:id="@+id/minecraft_news_image"
-        android:layout_width="92dp"
-        android:layout_height="76dp"
+        android:layout_width="96dp"
+        android:layout_height="72dp"
         android:background="@drawable/bg_craze_card"
-        android:contentDescription=""
+        android:contentDescription="@null"
         android:scaleType="centerCrop" />
 
     <LinearLayout
@@ -25,12 +25,35 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/minecraft_news_date"
-            style="@style/CrazeText.Overline"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="9sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/minecraft_news_category"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_craze_chip_unselected"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="1dp"
+                android:textColor="@color/craze_accent"
+                android:textSize="8.5sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/minecraft_news_date"
+                style="@style/CrazeText.Overline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textSize="9sp" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/minecraft_news_title"
@@ -47,7 +70,7 @@
             android:id="@+id/minecraft_news_summary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="3dp"
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="@color/craze_text_muted"
