@@ -11,6 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -217,14 +218,13 @@ final class SkinMarketplaceDialog {
             listContainer.removeAllViews();
             for (MarketItem item : currentItems) {
                 LinearLayout row = new LinearLayout(a);
-                row.setOrientation(LinearLayout.VERTICAL);
+               row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER_VERTICAL);
                 boolean isSel = selectedItem[0] == item;
                 row.setBackgroundResource(isSel ? R.drawable.bg_craze_chip_selected : R.drawable.bg_craze_chip_unselected);
                 row.setPadding(dp(a, 12), dp(a, 8), dp(a, 12), dp(a, 8));
                 LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(-1, -2);
                 rLp.bottomMargin = dp(a, 6);
-                row.addView(text(a, item.title, 12.5f, isSel ? ACCENT : primary, true));
-                row.addView(text(a, item.subtitle, 10.5f, muted, false));
+               addRowThumbnailAndText(a, row, item, isSel, primary, muted);
                 row.setOnClickListener(v -> {
                     selectedItem[0] = item;
                     selectedLabel.setText("Loading " + item.title + "...");
@@ -388,13 +388,13 @@ final class SkinMarketplaceDialog {
             if (!capeTab[0]) return;
             capeTab[0] = false;
             updateTabStyles.run();
-            loadDefaults.run();
+            loadDefaults.run(); preview.setCameraAngle(24f, -10f);
         });
         tabCapes.setOnClickListener(v -> {
             if (capeTab[0]) return;
             capeTab[0] = true;
             updateTabStyles.run();
-            loadDefaults.run();
+            loadDefaults.run(); preview.setCameraAngle(195f, -10f); if (listContainer.getChildCount() > 0) listContainer.getChildAt(0).performClick();
         });
         searchBtn.setOnClickListener(v -> runSearch.run());
         searchInput.setOnEditorActionListener((v, actionId, event) -> {
@@ -467,10 +467,14 @@ final class SkinMarketplaceDialog {
             if (conn != null) conn.disconnect();
         }
     }
-
+    private static void addRowThumbnailAndText(FragmentActivity a, LinearLayout row, MarketItem item, boolean isSel, int primary, int muted) { ImageView thumb = new ImageView(a); thumb.setScaleType(ImageView.ScaleType.FIT_CENTER); LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(dp(a, 28), dp(a, 40)); tLp.setMarginEnd(dp(a, 10));
+                                                                                                                                              if (item.isCape && item.fallbackColorA != 0) { Bitmap proc = createProceduralCape(item.fallbackColorA, item.fallbackColorB); thumb.setImageBitmap(LocalSkinManager.renderCapeFront(proc, dp(a, 28), dp(a, 40))); proc.recycle(); } else { thumb.setImageResource(R.drawable.ic_craze_palette); } if (item.imageUrl != null && !item.imageUrl.isEmpty()) { thumb.setTag(item.imageUrl); PojavApplication.sExecutorService.execute(() -> { Bitmap raw = downloadBitmap(item.imageUrl); if (raw == null) return; Bitmap bmp = item.isCape ? LocalSkinManager.renderCapeFront(raw, dp(a, 28), dp(a, 40)) : raw; if (item.isCape) raw.recycle(); Tools.runOnUiThread(() -> { if (!a.isFinishing() && !a.isDestroyed() && item.imageUrl.equals(thumb.getTag())) thumb.setImageBitmap(bmp); else bmp.recycle(); }); }); }
+                                                                                                                                              row.addView(thumb, tLp); LinearLayout textCol = new LinearLayout(a); textCol.setOrientation(LinearLayout.VERTICAL); textCol.addView(text(a, item.title, 12.5f, isSel ? ACCENT : primary, true)); textCol.addView(text(a, item.subtitle, 10.5f, muted, false)); row.addView(textCol, new LinearLayout.LayoutParams(0, -2, 1)); }
+    
     @Nullable
     private static Bitmap downloadBitmap(@Nullable String urlStr) {
         if (urlStr == null || urlStr.isEmpty()) return null;
+        if (urlStr.startsWith("https://api.capes.dev/load/")) { JSONObject j = fetchJson(urlStr); urlStr = j != null ? j.optString("imageUrl", "") : ""; if (urlStr.isEmpty()) return null; }
         HttpURLConnection conn = null;
         try {
             conn = (HttpURLConnection) new URL(urlStr).openConnection();
