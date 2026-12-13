@@ -29,6 +29,7 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -36,6 +37,7 @@ import java.util.Locale;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
@@ -246,8 +248,39 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             setTitle("MojoLauncher (" + version + ")");
 
             // Menu
-            gameActionArrayAdapter = new ArrayAdapter<>(this,
-                    android.R.layout.simple_list_item_1, getResources().getStringArray(R.array.menu_ingame));
+            navDrawer.setDivider(null);
+navDrawer.setDividerHeight(0);
+int pad = Math.round(Tools.dpToPx(8));
+navDrawer.setPadding(pad, pad, pad, pad);
+navDrawer.setBackgroundColor(0xF20B0E14);
+            String[] menuItems = getResources().getStringArray(R.array.menu_ingame);
+        gameActionArrayAdapter = new ArrayAdapter<String>(this,
+                R.layout.item_ingame_menu, R.id.ingame_menu_title, menuItems) {
+            @NonNull
+            @Override
+            public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
+                View row = super.getView(position, convertView, parent);
+                ImageView icon = row.findViewById(R.id.ingame_menu_icon);
+                TextView title = row.findViewById(R.id.ingame_menu_title);
+                int iconRes;
+                int tintColor;
+                String label;
+                switch (position) {
+                    case 0: iconRes = R.drawable.ic_craze_close; tintColor = 0xFFEF4444; label = "Force Close"; break;
+                    case 1: iconRes = R.drawable.ic_craze_log_doc; tintColor = 0xFF38BDF8; label = "Logs"; break;
+                    case 2: iconRes = R.drawable.ic_px_console; tintColor = 0xFF00E5A0; label = "Keycode"; break;
+                    case 3: iconRes = R.drawable.ic_px_sliders; tintColor = 0xFF00E5A0; label = "Settings"; break;
+                    case 4: iconRes = R.drawable.ic_craze_gamepad; tintColor = 0xFF00E5A0; label = "Controls"; break;
+                    case 5: iconRes = R.drawable.ic_crazerecorder; tintColor = 0xFFF43F5E; label = "Recorder"; break;
+                    case 6:
+                    default: iconRes = R.drawable.ic_craze_screenshot; tintColor = 0xFF00E5A0; label = "Screenshot"; break;
+                }
+                icon.setImageResource(iconRes);
+                icon.setColorFilter(tintColor);
+                title.setText(label);
+                return row;
+            }
+        };
             gameActionClickListener = (parent, view, position, id) -> {
                 switch(position) {
                      case 0: dialogForceClose(GameActivity.this); break;
