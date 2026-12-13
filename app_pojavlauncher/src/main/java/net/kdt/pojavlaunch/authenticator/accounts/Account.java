@@ -10,8 +10,11 @@ import net.kdt.pojavlaunch.utils.FileUtils;
 import net.kdt.pojavlaunch.utils.JSONUtils;
 
 import java.io.*;
+import java.net.HttpURLConnection;
 import java.net.URL;
-import java.net.URLConnection;
+import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.List;
 
 import android.graphics.Bitmap;
 
@@ -37,42 +40,73 @@ public class Account {
     protected Account() {}
 
     public void updateSkinFace() {
-        String skinFaceUrlTemplate = authType.skinUrl;
-        if(skinFaceUrlTemplate == null) return;
-        String skinFaceUrl = String.format(skinFaceUrlTemplate, username);
+        String skinFaceUrlTemplate = authType != null ? authType.skinUrl : null;
+        if (skinFaceUrlTemplate == null || username == null || username.trim().isEmpty()) return;
+
+        String encodedUsername;
         try {
-            Log.i("SkinLoader", "Updating skin face...");
-            File skinFile = getSkinFaceFile();
-            // Streaming it directly breaks on some devices
-            URLConnection connection = new URL(skinFaceUrl).openConnection();
-            connection.setConnectTimeout(10000);
-            connection.setReadTimeout(10000);
-            byte[] skinBytes;
-            try(InputStream input = connection.getInputStream()) {
-                skinBytes = IOUtils.toByteArray(input);
+            encodedUsername = URLEncoder.encode(username.trim(), "UTF-8").replace("+", "%20");
+        } catch (UnsupportedEncodingException e) {
+            encodedUsername = username.trim();
+        }
+
+        List<String> candidates = new ArrayList<>();
+        candidates.add(String.format(skinFaceUrlTemplate, encodedUsername));
+        if (authType == AuthType.ELY_BY) {
+            candidates.add("https://mineskin.eu/skin/" + encodedUsername);
+        } else if (authType == AuthType.MICROSOFT) {
+            candidates.add("https://mineskin.eu/skin/" + encodedUsername);
+            candidates.add("https://mc-heads.net/skin/" + encodedUsername);
+        }
+
+        Log.i("SkinLoader", "Updating skin face for " + username);
+        File skinFile = getSkinFaceFile();
+        for (String urlStr : candidates) {
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(urlStr).openConnection();
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(10000);
+                connection.setRequestProperty("User-Agent", "CrazeLauncher");
+                int code = connection.getResponseCode();
+                if (code < 200 || code >= 300) continue;
+
+                byte[] skinBytes;
+                try (InputStream input = connection.getInputStream()) {
+                    skinBytes = IOUtils.toByteArray(input);
+                }
+                Bitmap skinBitmap = BitmapFactory.decodeByteArray(skinBytes, 0, skinBytes.length);
+                if (skinBitmap == null) continue;
+                Bitmap skinFace = new SkinHeadRenderer().render(100, skinBitmap);
+                skinBitmap.recycle();
+                if (skinFace == null) continue;
+
+                FileUtils.ensureParentDirectory(skinFile);
+                // PNG keeps the pixel art sharp; lossy compression blurred it
+                try (FileOutputStream fileOutputStream = new FileOutputStream(skinFile)) {
+                    skinFace.compress(Bitmap.CompressFormat.PNG, 100, fileOutputStream);
+                }
+                mFaceCache = skinFace;
+                Log.i("SkinLoader", "Update skin face success from " + urlStr);
+                return;
+            } catch (IOException e) {
+                Log.w("SkinLoader", "Skin fetch failed for " + urlStr, e);
+            } finally {
+                if (connection != null) connection.disconnect();
             }
-            Bitmap skinBitmap = BitmapFactory.decodeByteArray(skinBytes, 0, skinBytes.length);
-            if(skinBitmap == null) return;
-            Bitmap skinFace = new SkinHeadRenderer().render(100, skinBitmap);
-            skinBitmap.recycle();
-            if(skinFace == null) return;
-            FileUtils.ensureParentDirectory(skinFile);
-            // PNG keeps the pixel art sharp; lossy compression blurred it
-            try(FileOutputStream fileOutputStream = new FileOutputStream(skinFile)) {
-                skinFace.compress(Bitmap.CompressFormat.PNG, 100, fileOutputStream);
-            }
-            // Show the new skin now instead of the previously cached one
-            mFaceCache = skinFace;
-            Log.i("SkinLoader", "Update skin face success");
-        } catch (IOException e) {
-            // Skin refresh limit, no internet connection, etc...
-            // Simply ignore updating skin face
-            Log.w("SkinLoader", "Could not update skin face", e);
         }
     }
 
     public boolean isLocal(){
-        return accessToken.equals("0");
+        return accessToken == null || accessToken.equals("0");
+    }
+
+    public boolean isMicrosoftAccount() {
+        return authType == AuthType.MICROSOFT && !isLocal();
+    }
+
+    public boolean isElyByAccount() {
+        return authType == AuthType.ELY_BY && !isLocal();
     }
 
     public Account toLocal() {
@@ -81,7 +115,7 @@ public class Account {
         localAccount.authType = AuthType.LOCAL;
         return localAccount;
     }
-    
+
     public void save() throws IOException {
         if(mSaveLocation == null) throw new RuntimeException("Not supposed to save ephemeral account");
         FileUtils.ensureParentDirectory(mSaveLocation);
@@ -97,7 +131,7 @@ public class Account {
         }catch (IOException | JsonParseException e) {
             return null;
         }
-     }
+    }
 
     public Bitmap getSkinFace(){
         if(isLocal()) return null;
@@ -110,6 +144,7 @@ public class Account {
     }
 
     private File getSkinFaceFile() {
-        return new File(Tools.DIR_CACHE,  "skin-face-" + profileId +"-"+authType.name() + ".webp");
+        String authName = authType != null ? authType.name() : "LOCAL";
+        return new File(Tools.DIR_CACHE, "skin-face-" + profileId + "-" + authName + ".webp");
     }
 }

@@ -19,9 +19,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Freeze-proof, hardware-accelerated Canvas 3D Minecraft character skin viewer.
+ * Freeze-proof, hardware-accelerated Canvas 3D Minecraft character skin and cape viewer.
  * Avoids GLSurfaceView/AlertDialog surface deadlocks while supporting 360-degree
- * touch-drag rotation, 64x64 skins (classic 4px & slim 3px), and outer overlay layers.
+ * touch-drag rotation, 64x64 skins (classic 4px & slim 3px), outer overlay layers, and capes.
  */
 public class Skin3DView extends View {
     private static final float PX = 1.0f / 16.0f;
@@ -68,6 +68,7 @@ public class Skin3DView extends View {
     private final Matrix polyMatrix = new Matrix();
 
     private Bitmap skinSheet;
+    private Bitmap capeSheet;
     private boolean slimModel;
     private float yawDeg = 24f;
     private float pitchDeg = -10f;
@@ -78,14 +79,27 @@ public class Skin3DView extends View {
 
     public Skin3DView(Context context) {
         super(context);
-        setSkinBitmap(null, false);
+        setSkinAndCape(null, false, null);
     }
 
     public void setSkinBitmap(@Nullable Bitmap bmp, boolean slim) {
-        recycleResources();
-        skinSheet = (bmp != null && !bmp.isRecycled())
-                ? bmp.copy(Bitmap.Config.ARGB_8888, false)
+        setSkinAndCape(bmp, slim, capeSheet);
+    }
+
+    public void setCapeBitmap(@Nullable Bitmap capeBmp) {
+        setSkinAndCape(skinSheet, slimModel, capeBmp);
+    }
+
+    public void setSkinAndCape(@Nullable Bitmap skinBmp, boolean slim, @Nullable Bitmap capeBmp) {
+        Bitmap nextSkin = (skinBmp != null && !skinBmp.isRecycled())
+                ? skinBmp.copy(Bitmap.Config.ARGB_8888, false)
                 : createDefaultSteveBitmap();
+        Bitmap nextCape = (capeBmp != null && !capeBmp.isRecycled())
+                ? capeBmp.copy(Bitmap.Config.ARGB_8888, false)
+                : null;
+        recycleResources();
+        skinSheet = nextSkin;
+        capeSheet = nextCape;
         slimModel = slim;
         rebuildFaces();
         invalidate();
@@ -102,6 +116,10 @@ public class Skin3DView extends View {
         if (skinSheet != null && !skinSheet.isRecycled()) {
             skinSheet.recycle();
             skinSheet = null;
+        }
+        if (capeSheet != null && !capeSheet.isRecycled()) {
+            capeSheet.recycle();
+            capeSheet = null;
         }
     }
 
@@ -245,6 +263,72 @@ public class Skin3DView extends View {
         addBox(armX, 2f * PX, 0f, armW * PX + infBody * 2f, 12f * PX + infBody * 2f, 4f * PX + infBody * 2f, 48, 48, armW, 12, 4, 1);
         addBox(-2f * PX, -10f * PX, 0f, 4f * PX + infBody * 2f, 12f * PX + infBody * 2f, 4f * PX + infBody * 2f, 0, 32, 4, 12, 4, 1);
         addBox(2f * PX, -10f * PX, 0f, 4f * PX + infBody * 2f, 12f * PX + infBody * 2f, 4f * PX + infBody * 2f, 0, 48, 4, 12, 4, 1);
+
+        if (capeSheet != null && !capeSheet.isRecycled()) {
+            addCapeFaces();
+        }
+    }
+
+    private void addCapeFaces() {
+        float w = 10f * PX;
+        float h = 16f * PX;
+        float d = 1f * PX;
+        float pivotY = 8f * PX;
+        float pivotZ = -2.2f * PX;
+        float tiltRad = (float) Math.toRadians(12.0);
+        float ct = (float) Math.cos(tiltRad);
+        float st = (float) Math.sin(tiltRad);
+
+        float x0 = -w * 0.5f, x1 = w * 0.5f;
+        float y0 = pivotY - h, y1 = pivotY;
+        float z0 = pivotZ - d, z1 = pivotZ;
+
+        // Outer back (-Z), inner front (+Z), left (-X), right (+X), top (+Y), bottom (-Y)
+        addTiltedCapeFace(x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0, 0, 0, -1, 1, 1, 10, 16, pivotY, pivotZ, ct, st);
+        addTiltedCapeFace(x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1, 0, 0, 1, 12, 1, 10, 16, pivotY, pivotZ, ct, st);
+        addTiltedCapeFace(x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1, -1, 0, 0, 0, 1, 1, 16, pivotY, pivotZ, ct, st);
+        addTiltedCapeFace(x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0, 1, 0, 0, 11, 1, 1, 16, pivotY, pivotZ, ct, st);
+        addTiltedCapeFace(x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0, 0, 1, 0, 1, 0, 10, 1, pivotY, pivotZ, ct, st);
+        addTiltedCapeFace(x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1, 0, -1, 0, 11, 0, 10, 1, pivotY, pivotZ, ct, st);
+    }
+
+    private void addTiltedCapeFace(
+            float x0, float y0, float z0,
+            float x1, float y1, float z1,
+            float x2, float y2, float z2,
+            float x3, float y3, float z3,
+            float nx, float ny, float nz,
+            int ux, int uy, int uw, int uh,
+            float pivotY, float pivotZ, float ct, float st) {
+        int scale = Math.max(1, capeSheet.getWidth() / 64);
+        int sx = ux * scale;
+        int sy = uy * scale;
+        int sw = uw * scale;
+        int sh = uh * scale;
+        if (sx + sw > capeSheet.getWidth() || sy + sh > capeSheet.getHeight()) return;
+
+        Bitmap slice = Bitmap.createBitmap(capeSheet, sx, sy, sw, sh);
+        float[] p0 = rotateAroundX(x0, y0, z0, pivotY, pivotZ, ct, st);
+        float[] p1 = rotateAroundX(x1, y1, z1, pivotY, pivotZ, ct, st);
+        float[] p2 = rotateAroundX(x2, y2, z2, pivotY, pivotZ, ct, st);
+        float[] p3 = rotateAroundX(x3, y3, z3, pivotY, pivotZ, ct, st);
+        float rny = ny * ct + nz * st;
+        float rnz = -ny * st + nz * ct;
+
+        faces.add(new Face(
+                p0[0], p0[1], p0[2],
+                p1[0], p1[1], p1[2],
+                p2[0], p2[1], p2[2],
+                p3[0], p3[1], p3[2],
+                nx, rny, rnz, slice, 0));
+    }
+
+    private static float[] rotateAroundX(float x, float y, float z, float py, float pz, float ct, float st) {
+        float dy = y - py;
+        float dz = z - pz;
+        float ry = py + dy * ct + dz * st;
+        float rz = pz - dy * st + dz * ct;
+        return new float[]{x, ry, rz};
     }
 
     private void addBox(float cx, float cy, float cz,
