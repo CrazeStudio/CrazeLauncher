@@ -262,22 +262,14 @@ navDrawer.setBackgroundColor(0xF20B0E14);
                 View row = super.getView(position, convertView, parent);
                 ImageView icon = row.findViewById(R.id.ingame_menu_icon);
                 TextView title = row.findViewById(R.id.ingame_menu_title);
-                int iconRes;
-                int tintColor;
-                String label;
-                switch (position) {
-                    case 0: iconRes = R.drawable.ic_craze_close; tintColor = 0xFFEF4444; label = "Force Close"; break;
-                    case 1: iconRes = R.drawable.ic_craze_log_doc; tintColor = 0xFF38BDF8; label = "Logs"; break;
-                    case 2: iconRes = R.drawable.ic_px_console; tintColor = 0xFF00E5A0; label = "Keycode"; break;
-                    case 3: iconRes = R.drawable.ic_px_sliders; tintColor = 0xFF00E5A0; label = "Settings"; break;
-                    case 4: iconRes = R.drawable.ic_craze_gamepad; tintColor = 0xFF00E5A0; label = "Controls"; break;
-                    case 5: iconRes = R.drawable.ic_crazerecorder; tintColor = 0xFFF43F5E; label = "Recorder"; break;
-                    case 6:
-                    default: iconRes = R.drawable.ic_craze_screenshot; tintColor = 0xFF00E5A0; label = "Screenshot"; break;
-                }
-                icon.setImageResource(iconRes);
-                icon.setColorFilter(tintColor);
-                title.setText(label);
+              int[] menuIcons = { R.drawable.ic_craze_close, R.drawable.ic_craze_log_doc, R.drawable.ic_px_console, R.drawable.ic_sharp_settings_24, R.drawable.ic_craze_gamepad, R.drawable.ic_craze_video_library, R.drawable.ic_craze_screenshot };
+                int[] menuColors = { 0xFF00E5A0, 0xFFFFFFFF, 0xFF00E5A0, 0xFFFFFFFF, 0xFF00E5A0, 0xFFFFFFFF, 0xFF00E5A0 };
+                String[] menuLabels = { "Force Close", "Logs", "Keycode", "Settings", "Controls", "Recorder", "Screenshot" };
+                int idx = Math.min(position, menuIcons.length - 1);
+                icon.setImageResource(menuIcons[idx]);
+                icon.setColorFilter(menuColors[idx]);
+                title.setText(menuLabels[idx]);
+                title.setTextColor(0xFFFFFFFF);
                 return row;
             }
         };
