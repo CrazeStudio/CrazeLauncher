@@ -72,6 +72,7 @@ public abstract class ModVersionListFragment<T> extends Fragment implements Runn
         try {
             T versions = loadVersionList();
             Tools.runOnUiThread(()->{
+                if (!isAdded() || getContext() == null) return;
                 if(versions != null) {
                     mExpandableListView.setAdapter(createAdapter(versions, mInflater));
                 }else{
@@ -116,6 +117,7 @@ public abstract class ModVersionListFragment<T> extends Fragment implements Runn
     @Override
     public void onDownloadFinished(File downloadedFile) {
         Tools.runOnUiThread(()->{
+            if (!isAdded() || getContext() == null) return;
             Context context = requireContext();
             getTaskProxy().detachListener();
             setTaskProxy(null);
@@ -129,6 +131,7 @@ public abstract class ModVersionListFragment<T> extends Fragment implements Runn
     @Override
     public void onDataNotAvailable() {
         Tools.runOnUiThread(()->{
+            if (!isAdded() || getContext() == null) return;
             Context context = requireContext();
             getTaskProxy().detachListener();
             setTaskProxy(null);
@@ -142,6 +145,7 @@ public abstract class ModVersionListFragment<T> extends Fragment implements Runn
     @Override
     public void onDownloadError(Exception e) {
         Tools.runOnUiThread(()->{
+            if (!isAdded() || getContext() == null) return;
             Context context = requireContext();
             getTaskProxy().detachListener();
             setTaskProxy(null);

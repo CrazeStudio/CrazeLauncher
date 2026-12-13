@@ -1,9 +1,12 @@
 package net.kdt.pojavlaunch.downloader;
 
 import java.io.IOException;
+import java.io.InterruptedIOException;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class DownloadFileTask extends DownloaderTask implements BytesCopiedListener {
+    /** While true, file download threads hold after their current chunk. */
+    public static volatile boolean sPaused;
     private final AtomicLong mBytesDownloaded = new AtomicLong();
     DownloadFileTask(TaskMetadata mMetadata, Downloader mHostDownloader) {
         super(mMetadata, mHostDownloader);
@@ -32,6 +35,8 @@ public class DownloadFileTask extends DownloaderTask implements BytesCopiedListe
                 rangeAllowed = mDownloader.tryContinueDownload(mMetadata.path, mMetadata.size, mMetadata.url, this);
                 if(!rangeAllowed) performRetry(attempt, false);
             }
+        }catch (InterruptedIOException e) {
+            throw e;
         }catch (IOException e) {
             if(attempt == 5) throw e;
             performRetry(attempt, rangeAllowed);
@@ -42,5 +47,10 @@ public class DownloadFileTask extends DownloaderTask implements BytesCopiedListe
     public void onBytesCopied(int nbytes) {
         mBytesDownloaded.getAndAdd(nbytes);
         mDownloader.addSize(nbytes);
+        try {
+            while (sPaused) Thread.sleep(200);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

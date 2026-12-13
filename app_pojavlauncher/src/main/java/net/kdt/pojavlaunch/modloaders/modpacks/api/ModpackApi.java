@@ -2,6 +2,7 @@ package net.kdt.pojavlaunch.modloaders.modpacks.api;
 
 
 import android.content.Context;
+import androidx.annotation.Nullable;
 
 import com.kdt.mcgui.ProgressLayout;
 
@@ -72,4 +73,6 @@ public interface ModpackApi {
      * @param selectedVersion The selected version
      */
     LoaderInstaller installModpack(ModDetail modDetail, int selectedVersion) throws IOException;
+
+    @Nullable default String getModTitle(String projectId) { return projectId; }
 }

@@ -42,6 +42,7 @@ import java.net.URL;
 import java.net.URLDecoder;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.regex.Pattern;
 import java.util.zip.ZipFile;
 
@@ -94,6 +95,26 @@ public class CurseforgeApi implements ModpackApi{
             params.put("gameVersion", searchFilters.mcVersion.trim());
         }
         params.put("index", curseforgeSearchResult != null ? curseforgeSearchResult.previousOffset : 0);
+        if (searchFilters.modLoader != null && !searchFilters.modLoader.trim().isEmpty()) {
+            Integer loaderId = null;
+            switch (searchFilters.modLoader.trim().toLowerCase()) {
+                case "forge":
+                    loaderId = 1;
+                    break;
+                case "fabric":
+                    loaderId = 4;
+                    break;
+                case "quilt":
+                    loaderId = 5;
+                    break;
+                case "neoforge":
+                    loaderId = 6;
+                    break;
+            }
+            if (loaderId != null) {
+                params.put("modLoaderType", loaderId);
+            }
+        }
 
         JsonObject response = mApiHandler.get("mods/search", params, JsonObject.class);
         if(response == null) return null;
@@ -143,6 +164,10 @@ public class CurseforgeApi implements ModpackApi{
         String[] versionUrls = new String[length];
         String[] hashes = new String[length];
         String[] fileNames = new String[length];
+        String[][] allMcVersions = new String[length][];
+        String[][] allLoaders = new String[length][];
+        @SuppressWarnings("unchecked")
+        List<ModDetail.ModDependency>[] allDeps = new List[length];
         for(int i = 0; i < allModDetails.size(); i++) {
             JsonObject modDetail = allModDetails.get(i);
             versionNames[i] = modDetail.has("displayName") && !modDetail.get("displayName").isJsonNull()
@@ -166,21 +191,69 @@ public class CurseforgeApi implements ModpackApi{
                 }
             }
 
+            List<String> mcList = new ArrayList<>();
+            List<String> loaderList = new ArrayList<>();
             JsonArray gameVersions = GsonJsonUtils.getJsonArraySafe(modDetail, "gameVersions");
             if (gameVersions != null) {
-                for(JsonElement jsonElement : gameVersions) {
+                for (JsonElement jsonElement : gameVersions) {
+                    if (jsonElement == null || jsonElement.isJsonNull()) continue;
                     String gameVersion = jsonElement.getAsString();
-                    if(!sMcVersionPattern.matcher(gameVersion).matches()) {
-                        continue;
+                    if (sMcVersionPattern.matcher(gameVersion).matches()) {
+                        mcList.add(gameVersion);
+                        if (mcVersionNames[i] == null) {
+                            mcVersionNames[i] = gameVersion;
+                        }
+                    } else if ("Forge".equalsIgnoreCase(gameVersion)) {
+                        if (!loaderList.contains("Forge")) loaderList.add("Forge");
+                    } else if ("Fabric".equalsIgnoreCase(gameVersion)) {
+                        if (!loaderList.contains("Fabric")) loaderList.add("Fabric");
+                    } else if ("NeoForge".equalsIgnoreCase(gameVersion)) {
+                        if (!loaderList.contains("NeoForge")) loaderList.add("NeoForge");
+                    } else if ("Quilt".equalsIgnoreCase(gameVersion)) {
+                        if (!loaderList.contains("Quilt")) loaderList.add("Quilt");
                     }
-                    mcVersionNames[i] = gameVersion;
-                    break;
                 }
             }
+            allMcVersions[i] = mcList.toArray(new String[0]);
+            allLoaders[i] = loaderList.toArray(new String[0]);
+
+            List<ModDetail.ModDependency> depList = new ArrayList<>();
+            JsonArray dependencies = GsonJsonUtils.getJsonArraySafe(modDetail, "dependencies");
+            if (dependencies != null) {
+                for (JsonElement depEl : dependencies) {
+                    if (depEl == null || !depEl.isJsonObject()) continue;
+                    JsonObject depObj = depEl.getAsJsonObject();
+                    if (depObj.has("relationType") && !depObj.get("relationType").isJsonNull()
+                            && depObj.get("relationType").getAsInt() == 3
+                            && depObj.has("modId") && !depObj.get("modId").isJsonNull()) {
+                        long modId = depObj.get("modId").getAsLong();
+                        depList.add(new ModDetail.ModDependency(String.valueOf(modId), null, true));
+                    }
+                }
+            }
+            allDeps[i] = depList;
 
             hashes[i] = getSha1FromModData(modDetail);
         }
-        return new ModDetail(item, versionNames, mcVersionNames, versionUrls, hashes, fileNames);
+        ModDetail detail = new ModDetail(item, versionNames, mcVersionNames, versionUrls, hashes, fileNames);
+        detail.mcVersionsPerVersion = allMcVersions;
+        detail.loadersPerVersion = allLoaders;
+        detail.dependenciesPerVersion = allDeps;
+        return detail;
+    }
+    @Override
+    public String getModTitle(String projectId) {
+        if (projectId == null) return null;
+        try {
+            JsonObject response = mApiHandler.get(String.format("mods/%s", projectId), JsonObject.class);
+            if (response != null && response.has("data") && !response.get("data").isJsonNull()) {
+                JsonObject data = response.getAsJsonObject("data");
+                if (data.has("name") && !data.get("name").isJsonNull()) {
+                    return data.get("name").getAsString();
+                }
+            }
+        } catch (Exception ignored) {}
+        return projectId;
     }
 
     @Override

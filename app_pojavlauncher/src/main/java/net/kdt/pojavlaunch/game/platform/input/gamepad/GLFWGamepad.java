@@ -5,6 +5,7 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 
 import net.kdt.pojavlaunch.game.platform.input.PlatformGamepad;
+import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 import fr.spse.gamepad_remapper.GamepadHandler;
 import fr.spse.gamepad_remapper.RemapperManager;
@@ -15,13 +16,32 @@ import git.artdeell.dnbootstrap.glfw.GamepadKeycodes;
  * GLFW Gamepad implementation
  */
 public class GLFWGamepad implements PlatformGamepad, GamepadHandler {
+    /** Base radial deadzone for the sticks, scaled by the user's deadzone preference. */
+    private static final float STICK_DEADZONE = 0.15f;
+
     private final RemapperManager mRemapperManager;
     private final Context mContext;
     private boolean gamepadConnected = false;
+    private float mLeftX, mLeftY, mRightX, mRightY;
     public GLFWGamepad(Context context, RemapperManager remapperManager){
         this.mContext = context;
         this.mRemapperManager = remapperManager;
     }
+
+    /**
+     * Games read these axes directly, so a stick that rests slightly off-centre would turn the
+     * camera on its own. Treat a stick inside the deadzone as centred.
+     */
+    private static void putStick(int axisX, int axisY, float x, float y) {
+        float deadzone = STICK_DEADZONE * LauncherPreferences.PREF_DEADZONE_SCALE;
+        if (Math.hypot(x, y) < deadzone) {
+            x = 0f;
+            y = 0f;
+        }
+        GLFW.gamepadAxisBuffer.put(axisX, x);
+        GLFW.gamepadAxisBuffer.put(axisY, y);
+    }
+
     public void handleGamepadInput(int keycode, float value) {
         if(!gamepadConnected) {
             GLFW.nativeNotifyGamepadConnected();
@@ -62,10 +82,22 @@ public class GLFWGamepad implements PlatformGamepad, GamepadHandler {
                 GLFW.gamepadButtonBuffer.put(GamepadKeycodes.BUTTON_DPAD_LEFT, GamepadKeycodes.GLFW_RELEASE);
                 GLFW.gamepadButtonBuffer.put(GamepadKeycodes.BUTTON_DPAD_RIGHT, GamepadKeycodes.GLFW_RELEASE);
                 return;
-            case MotionEvent.AXIS_X: gAxis = GamepadKeycodes.AXIS_LEFT_X; break;
-            case MotionEvent.AXIS_Y: gAxis = GamepadKeycodes.AXIS_LEFT_Y; break;
-            case MotionEvent.AXIS_Z: gAxis = GamepadKeycodes.AXIS_RIGHT_X; break;
-            case MotionEvent.AXIS_RZ: gAxis = GamepadKeycodes.AXIS_RIGHT_Y; break;
+            case MotionEvent.AXIS_X:
+                mLeftX = value;
+                putStick(GamepadKeycodes.AXIS_LEFT_X, GamepadKeycodes.AXIS_LEFT_Y, mLeftX, mLeftY);
+                return;
+            case MotionEvent.AXIS_Y:
+                mLeftY = value;
+                putStick(GamepadKeycodes.AXIS_LEFT_X, GamepadKeycodes.AXIS_LEFT_Y, mLeftX, mLeftY);
+                return;
+            case MotionEvent.AXIS_Z:
+                mRightX = value;
+                putStick(GamepadKeycodes.AXIS_RIGHT_X, GamepadKeycodes.AXIS_RIGHT_Y, mRightX, mRightY);
+                return;
+            case MotionEvent.AXIS_RZ:
+                mRightY = value;
+                putStick(GamepadKeycodes.AXIS_RIGHT_X, GamepadKeycodes.AXIS_RIGHT_Y, mRightX, mRightY);
+                return;
             case MotionEvent.AXIS_HAT_X:
                 GLFW.gamepadButtonBuffer.put(
                         GamepadKeycodes.BUTTON_DPAD_LEFT,
@@ -109,5 +141,9 @@ public class GLFWGamepad implements PlatformGamepad, GamepadHandler {
     @Override
     public void onDestroy() {
         gamepadConnected = false;
+        // Don't leave the last stick position behind for the game to keep reading.
+        mLeftX = mLeftY = mRightX = mRightY = 0f;
+        putStick(GamepadKeycodes.AXIS_LEFT_X, GamepadKeycodes.AXIS_LEFT_Y, 0f, 0f);
+        putStick(GamepadKeycodes.AXIS_RIGHT_X, GamepadKeycodes.AXIS_RIGHT_Y, 0f, 0f);
     }
 }

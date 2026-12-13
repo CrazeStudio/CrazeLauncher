@@ -109,7 +109,6 @@ public class SDLControllerManager
     static void detectDevices() {
         if(!mControllerEnabled){
             mControllerEnabled = true;
-            if(mEnabledCallback != null) mEnabledCallback.run();
         }
         mJoystickHandler.detectDevices();
     }
@@ -163,6 +162,13 @@ public class SDLControllerManager
         if (mHapticHandler != null) {
             mHapticHandler.stop(device_id);
         }
+    }
+
+    /**
+     * This method is called by SDL using JNI.
+     */
+    static void joystickOpen() {
+        if(mEnabledCallback != null) mEnabledCallback.run();
     }
 
     // Check if a given device is considered a possible SDL joystick

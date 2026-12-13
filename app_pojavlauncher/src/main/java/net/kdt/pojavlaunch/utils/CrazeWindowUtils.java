@@ -12,6 +12,7 @@ import android.view.WindowManager;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
+import androidx.fragment.app.FragmentActivity;
 
 /** Window helpers for the launcher screens. */
 public final class CrazeWindowUtils {
@@ -23,6 +24,12 @@ public final class CrazeWindowUtils {
      * strip is rendered as a black bar next to the UI.
      */
     public static void fillCutout(@NonNull Activity activity, @ColorInt int color) {
+        if ("LauncherActivity".equals(activity.getClass().getSimpleName())) {
+            UpdateChecker.checkForUpdates(activity);
+            if (activity instanceof FragmentActivity) {
+                LocalSkinManager.attachToLauncher((FragmentActivity) activity);
+            }
+        }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return;
         if (activity.isInMultiWindowMode()) return; // keep the default window-mode handling
 

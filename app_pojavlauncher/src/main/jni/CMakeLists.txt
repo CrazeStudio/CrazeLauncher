@@ -78,12 +78,12 @@ add_library(awt_xawt SHARED
 )
 target_link_libraries(awt_xawt PRIVATE awt_headless)
 
-add_library(shaderc SHARED
+add_library(shaderc_spv SHARED
         shaderc/shaderc_stub.cpp
 )
-target_link_libraries(shaderc PRIVATE log)
-target_compile_options(shaderc PRIVATE -std=c++17 -fvisibility=hidden)
-set_target_properties(shaderc PROPERTIES LINK_FLAGS "-static-libstdc++")
+target_link_libraries(shaderc_spv PRIVATE log)
+target_compile_options(shaderc_spv PRIVATE -std=c++17 -fvisibility=hidden)
+set_target_properties(shaderc_spv PROPERTIES LINK_FLAGS "-static-libstdc++")
 
 add_library(udev SHARED
         stubs/udev_stub.c

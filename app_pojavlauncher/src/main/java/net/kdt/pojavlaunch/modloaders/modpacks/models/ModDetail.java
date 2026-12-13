@@ -11,7 +11,10 @@ public class ModDetail extends ModItem {
     /* SHA 1 hashes, null if a hash is unavailable */
     public String[] versionHashes;
     public String[] fileNames;
-
+    public static class ModDependency {
+        public final String projectId; public final String versionId; public final boolean required; public ModDependency(String projectId, String versionId, boolean required) { this.projectId = projectId; this.versionId = versionId; this.required = required; } }
+        public String[][] mcVersionsPerVersion; public String[][] loadersPerVersion; public java.util.List<ModDependency>[] dependenciesPerVersion;
+    
     public ModDetail(ModItem item, String[] versionNames, String[] mcVersionNames, String[] versionUrls, String[] hashes) {
         this(item, versionNames, mcVersionNames, versionUrls, hashes, null);
     }

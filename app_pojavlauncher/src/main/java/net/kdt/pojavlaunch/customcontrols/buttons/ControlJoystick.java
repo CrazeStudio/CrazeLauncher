@@ -12,7 +12,9 @@ import static net.kdt.pojavlaunch.customcontrols.gamepad.GamepadJoystick.DIRECTI
 import static net.kdt.pojavlaunch.game.platform.Platform.PLATFORM;
 
 import android.annotation.SuppressLint;
+import android.os.SystemClock;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 
 import net.kdt.pojavlaunch.Tools;
@@ -76,6 +78,60 @@ public class ControlJoystick extends JoystickView implements ControlInterface {
                 sendInput(mDirectionForwardLock, isLocked);
             }
         });
+    }
+
+    /**
+     * The joystick library only lets go when it sees ACTION_UP. A cancelled touch (which is what
+     * the system sends when the joystick gets hidden or taken over mid-touch, for example when
+     * the game opens a menu) was ignored, so the library kept its polling thread running and the
+     * last direction key (usually W) stayed held: the player kept walking on its own.
+     * Treat a cancel as the finger being lifted.
+     */
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+            event.setAction(MotionEvent.ACTION_UP);
+            boolean handled = super.onTouchEvent(event);
+            releaseHeldKeys();
+            return handled;
+        }
+        return super.onTouchEvent(event);
+    }
+
+    /** Never leave a movement key held down when the joystick can no longer be used. */
+    @Override
+    public void setVisible(boolean isVisible) {
+        if (!isVisible) releaseJoystick();
+        ControlInterface.super.setVisible(isVisible);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        releaseJoystick();
+        super.onDetachedFromWindow();
+    }
+
+    /** Make the library think the finger lifted (stops its polling thread), then release the keys. */
+    private void releaseJoystick() {
+        if (mCurrentDirectionInt == DIRECTION_NONE) return;
+        long now = SystemClock.uptimeMillis();
+        MotionEvent up = MotionEvent.obtain(now, now, MotionEvent.ACTION_UP, getWidth() / 2f, getHeight() / 2f, 0);
+        try {
+            super.onTouchEvent(up);
+        } finally {
+            up.recycle();
+        }
+        releaseHeldKeys();
+    }
+
+    private void releaseHeldKeys() {
+        if (mCurrentDirectionInt != DIRECTION_NONE) {
+            sendDirectionalKeycode(mCurrentDirectionInt, false);
+            mLastDirectionInt = mCurrentDirectionInt;
+            mCurrentDirectionInt = DIRECTION_NONE;
+        }
+        // Also let go of forward lock (Ctrl), which is held while the lock is engaged.
+        sendInput(mDirectionForwardLock, false);
     }
 
     @Override

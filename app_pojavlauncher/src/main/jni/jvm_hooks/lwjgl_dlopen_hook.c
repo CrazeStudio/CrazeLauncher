@@ -55,6 +55,21 @@ static jlong ndlopen_bugfix(__attribute__((unused)) JNIEnv *env,
     int mode = (int)jmode;
     return (jlong) dlopen(filename, mode);
 }
+static void* g_spv_handle = NULL;
+static jlong ndlsym_bugfix(__attribute__((unused)) JNIEnv *env, __attribute__((unused)) jclass clazz, jlong handle, jlong name_ptr) {
+    const char* name = (const char*) name_ptr;
+    if (name == NULL) return 0;
+    void* sym = dlsym((void*) handle, name);
+    if (sym == NULL && strncmp(name, "spv", 3) == 0) {
+        if (g_spv_handle == NULL) {
+            g_spv_handle = dlopen("libshaderc_spv.so", RTLD_NOW | RTLD_LOCAL);
+        }
+        if (g_spv_handle != NULL) {
+            sym = dlsym(g_spv_handle, name);
+        }
+    }
+    return (jlong) sym;
+}
 
 /**
  * Install the LWJGL dlopen hook. This allows us to mitigate linker bugs and add custom library overrides.
@@ -72,6 +87,13 @@ void installLwjglDlopenHook(JNIEnv *env) {
     };
     if((*env)->RegisterNatives(env, dynamicLinkLoader, ndlopenMethod, 1) != 0) {
         LOGE("Failed to register the hooked method");
+        (*env)->ExceptionClear(env);
+    }
+    JNINativeMethod ndlsymMethod[] = {
+        {"ndlsym", "(JJ)J", &ndlsym_bugfix}
+    };
+    if((*env)->RegisterNatives(env, dynamicLinkLoader, ndlsymMethod, 1) != 0) {
+        LOGE("Failed to register the hooked ndlsym method");
         (*env)->ExceptionClear(env);
     }
 }

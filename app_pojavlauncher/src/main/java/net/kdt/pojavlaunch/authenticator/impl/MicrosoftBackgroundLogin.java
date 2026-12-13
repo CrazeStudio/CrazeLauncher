@@ -72,6 +72,9 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
         sExecutorService.execute(() -> {
             loginListener.setMaxLoginProgress(5);
             try {
+                if (code == null || code.trim().isEmpty() || (isRefresh && "0".equals(code))) {
+                    throw new IllegalStateException("Missing Microsoft authorization token. Please sign in again.");
+                }
                 notifyProgress(loginListener, 1);
                 String accessToken = acquireAccessToken(isRefresh, code);
                 notifyProgress(loginListener, 2);
@@ -100,7 +103,9 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
         acc.username = mcName;
         acc.profileId = mcUuid;
         acc.authType = AuthType.MICROSOFT;
-        acc.refreshToken = msRefreshToken;
+        if (msRefreshToken != null && !msRefreshToken.isEmpty()) {
+            acc.refreshToken = msRefreshToken;
+        }
         acc.expiresAt = expiresAt;
         acc.updateSkinFace();
     }
@@ -126,13 +131,13 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
 
     private String acquireAccessToken(boolean isRefresh, String code) throws IOException {
         URL url = new URL(authTokenUrl);
-        Log.i("MicrosoftLogin", "isRefresh=" + isRefresh + ", authCode= "+code);
+        Log.i("MicrosoftLogin", "isRefresh=" + isRefresh);
 
         String formData = CommonLoginUtils.convertToFormData(
                 "client_id", "00000000402b5328",
                 isRefresh ? "refresh_token" : "code", code,
                 "grant_type", isRefresh ? "refresh_token" : "authorization_code",
-                "redirect_url", "https://login.live.com/oauth20_desktop.srf",
+                "redirect_uri", "https://login.live.com/oauth20_desktop.srf",
                 "scope", "service::user.auth.xboxlive.com::MBI_SSL"
         );
 
@@ -161,14 +166,15 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
         try(OutputStream wr = conn.getOutputStream()) {
             wr.write(req.getBytes(StandardCharsets.UTF_8));
         }
-        if(conn.getResponseCode() >= 200 && conn.getResponseCode() < 300) {
-            JSONObject jo = new JSONObject(Tools.read(conn.getInputStream()));
+        try {
+            if(conn.getResponseCode() >= 200 && conn.getResponseCode() < 300) {
+                JSONObject jo = new JSONObject(Tools.read(conn.getInputStream()));
+                return jo.getString("Token");
+            }else{
+                throw CommonLoginUtils.getResponseThrowable(conn);
+            }
+        } finally {
             conn.disconnect();
-            Log.i("MicrosoftLogin","Xbl Token = "+jo.getString("Token"));
-            return jo.getString("Token");
-            //acquireXsts(jo.getString("Token"));
-        }else{
-            throw CommonLoginUtils.getResponseThrowable(conn);
         }
     }
 
@@ -185,35 +191,34 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
         data.put("TokenType", "JWT");
 
         String req = data.toString();
-        Log.i("MicroAuth", req);
         HttpURLConnection conn = (HttpURLConnection)url.openConnection();
         setCommonProperties(conn, req);
-        Log.i("MicroAuth", conn.getRequestMethod());
         conn.connect();
 
         try(OutputStream wr = conn.getOutputStream()) {
             wr.write(req.getBytes(StandardCharsets.UTF_8));
         }
 
-        if(conn.getResponseCode() >= 200 && conn.getResponseCode() < 300) {
-            JSONObject jo = new JSONObject(Tools.read(conn.getInputStream()));
-            String uhs = jo.getJSONObject("DisplayClaims").getJSONArray("xui").getJSONObject(0).getString("uhs");
-            String token = jo.getString("Token");
-            conn.disconnect();
-            Log.i("MicrosoftLogin","Xbl Xsts = " + token + "; Uhs = " + uhs);
-            return new String[]{uhs, token};
-            //acquireMinecraftToken(uhs,jo.getString("Token"));
-        }else if(conn.getResponseCode() == 401) {
-            String responseContents = Tools.read(conn.getErrorStream());
-            JSONObject jo = new JSONObject(responseContents);
-            long xerr = jo.optLong("XErr", -1);
-            Integer locale_id = XSTS_ERRORS.get(xerr);
-            if(locale_id != null) {
-                throw new PresentedException(new RuntimeException(responseContents), locale_id);
+        try {
+            if(conn.getResponseCode() >= 200 && conn.getResponseCode() < 300) {
+                JSONObject jo = new JSONObject(Tools.read(conn.getInputStream()));
+                String uhs = jo.getJSONObject("DisplayClaims").getJSONArray("xui").getJSONObject(0).getString("uhs");
+                String token = jo.getString("Token");
+                return new String[]{uhs, token};
+            }else if(conn.getResponseCode() == 401) {
+                String responseContents = Tools.read(conn.getErrorStream());
+                JSONObject jo = new JSONObject(responseContents);
+                long xerr = jo.optLong("XErr", -1);
+                Integer locale_id = XSTS_ERRORS.get(xerr);
+                if(locale_id != null) {
+                    throw new PresentedException(new RuntimeException(responseContents), locale_id);
+                }
+                throw new PresentedException(new RuntimeException(responseContents), R.string.xerr_unknown, xerr);
+            }else{
+                throw CommonLoginUtils.getResponseThrowable(conn);
             }
-            throw new PresentedException(new RuntimeException(responseContents), R.string.xerr_unknown, xerr);
-        }else{
-            throw CommonLoginUtils.getResponseThrowable(conn);
+        } finally {
+            conn.disconnect();
         }
     }
 
@@ -232,62 +237,69 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
             wr.write(req.getBytes(StandardCharsets.UTF_8));
         }
 
-        if(conn.getResponseCode() >= 200 && conn.getResponseCode() < 300) {
-            expiresAt = System.currentTimeMillis() + 86400000;
-            JSONObject jo = new JSONObject(Tools.read(conn.getInputStream()));
+        try {
+            if(conn.getResponseCode() >= 200 && conn.getResponseCode() < 300) {
+                expiresAt = System.currentTimeMillis() + 86400000;
+                JSONObject jo = new JSONObject(Tools.read(conn.getInputStream()));
+                mcToken = jo.getString("access_token");
+                return mcToken;
+            }else{
+                throw CommonLoginUtils.getResponseThrowable(conn);
+            }
+        } finally {
             conn.disconnect();
-            Log.i("MicrosoftLogin","MC token: "+jo.getString("access_token"));
-            mcToken = jo.getString("access_token");
-            //checkMcProfile(jo.getString("access_token"));
-            return jo.getString("access_token");
-        }else{
-            throw CommonLoginUtils.getResponseThrowable(conn);
         }
     }
 
-    private void fetchOwnedItems(String mcAccessToken) throws IOException {
-        URL url = new URL(mcStoreUrl);
-
-        HttpURLConnection conn = (HttpURLConnection)url.openConnection();
-        conn.setRequestProperty("Authorization", "Bearer " + mcAccessToken);
-        conn.setUseCaches(false);
-        conn.connect();
-        if(conn.getResponseCode() < 200 || conn.getResponseCode() >= 300) {
-            throw CommonLoginUtils.getResponseThrowable(conn);
+    private void fetchOwnedItems(String mcAccessToken) {
+        HttpURLConnection conn = null;
+        try {
+            URL url = new URL(mcStoreUrl);
+            conn = (HttpURLConnection)url.openConnection();
+            conn.setConnectTimeout(10000);
+            conn.setReadTimeout(10000);
+            conn.setRequestProperty("Authorization", "Bearer " + mcAccessToken);
+            conn.setUseCaches(false);
+            conn.connect();
+            if(conn.getResponseCode() < 200 || conn.getResponseCode() >= 300) {
+                Log.w("MicrosoftLogin", "mcstore returned " + conn.getResponseCode() + " (continuing to profile check)");
+            }
+        } catch (Exception e) {
+            Log.w("MicrosoftLogin", "mcstore request failed (continuing to profile check)", e);
+        } finally {
+            if (conn != null) conn.disconnect();
         }
-        // We don't need any data from this request, it just needs to happen in order for
-        // the MS servers to work properly. The data from this is practically useless
-        // as it does not indicate whether the user owns the game through Game Pass.
     }
 
     private void checkProfile(String mcAccessToken) throws IOException, JSONException {
         URL url = new URL(mcProfileUrl);
 
         HttpURLConnection conn = (HttpURLConnection)url.openConnection();
+        conn.setConnectTimeout(15000);
+        conn.setReadTimeout(15000);
         conn.setRequestProperty("Authorization", "Bearer " + mcAccessToken);
         conn.setUseCaches(false);
         conn.connect();
 
-        if(conn.getResponseCode() >= 200 && conn.getResponseCode() < 300) {
-            String s= Tools.read(conn.getInputStream());
+        try {
+            if(conn.getResponseCode() >= 200 && conn.getResponseCode() < 300) {
+                String s= Tools.read(conn.getInputStream());
+                JSONObject jsonObject = new JSONObject(s);
+                String name = (String) jsonObject.get("name");
+                String uuid = (String) jsonObject.get("id");
+                String uuidDashes = uuid.replaceFirst(
+                        "(\\p{XDigit}{8})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}+)", "$1-$2-$3-$4-$5"
+                );
+                doesOwnGame = true;
+                mcName=name;
+                mcUuid=uuidDashes;
+            }else{
+                Log.i("MicrosoftLogin","It seems that this Microsoft Account does not own the game.");
+                doesOwnGame = false;
+                throw new PresentedException(new RuntimeException(conn.getResponseMessage()), R.string.mc_not_owned);
+            }
+        } finally {
             conn.disconnect();
-            Log.i("MicrosoftLogin","profile:" + s);
-            JSONObject jsonObject = new JSONObject(s);
-            String name = (String) jsonObject.get("name");
-            String uuid = (String) jsonObject.get("id");
-            String uuidDashes = uuid.replaceFirst(
-                    "(\\p{XDigit}{8})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}{4})(\\p{XDigit}+)", "$1-$2-$3-$4-$5"
-            );
-            doesOwnGame = true;
-            Log.i("MicrosoftLogin","UserName = " + name);
-            Log.i("MicrosoftLogin","Uuid = " + uuidDashes);
-            mcName=name;
-            mcUuid=uuidDashes;
-        }else{
-            Log.i("MicrosoftLogin","It seems that this Microsoft Account does not own the game.");
-            doesOwnGame = false;
-            throw new PresentedException(new RuntimeException(conn.getResponseMessage()), R.string.mc_not_owned);
-            //throwResponseError(conn);
         }
     }
 
@@ -297,9 +309,10 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
         ProgressLayout.setProgress(ProgressLayout.AUTHENTICATE, step*20);
     }
 
-
     /** Set common properties for the connection. Given that all requests are POST, interactivity is always enabled */
     private static void setCommonProperties(HttpURLConnection conn, String formData) {
+        conn.setConnectTimeout(15000);
+        conn.setReadTimeout(15000);
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setRequestProperty("Accept", "application/json");
         conn.setRequestProperty("charset", "utf-8");

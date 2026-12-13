@@ -1,5 +1,6 @@
 package net.kdt.pojavlaunch.utils.jre;
 
+import android.content.Context;
 import android.util.ArrayMap;
 import android.util.Log;
 import android.widget.Toast;
@@ -9,14 +10,19 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import net.kdt.pojavlaunch.Architecture;
 import net.kdt.pojavlaunch.JVersionList;
+import net.kdt.pojavlaunch.Logger;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.authenticator.accounts.Account;
+import net.kdt.pojavlaunch.game.GameActivity;
 import net.kdt.pojavlaunch.instances.Instance;
 import net.kdt.pojavlaunch.lifecycle.LifecycleAwareAlertDialog;
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
 import net.kdt.pojavlaunch.multirt.Runtime;
+import net.kdt.pojavlaunch.plugins.LibraryPlugin;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.tasks.AsyncAssetManager;
 import net.kdt.pojavlaunch.utils.DateUtils;
+import net.kdt.pojavlaunch.utils.DownloadUtils;
 import net.kdt.pojavlaunch.utils.FileUtils;
 import net.kdt.pojavlaunch.utils.GLInfoUtils;
 import net.kdt.pojavlaunch.utils.GameOptionsUtils;
@@ -159,6 +165,9 @@ public class GameRunner {
 
     public static void launchGame(final AppCompatActivity activity, Account account,
                                   Instance instance, String versionId, File[] classpath, String rendererName) throws Throwable {
+        if(!performAuthPing(activity, account)) account = account.toLocal();
+
+        GameActivity.updateLoadingProgress(10, "Checking memory & graphics...");
         int freeDeviceMemory = Tools.getFreeDeviceMemory(activity);
         int localeString;
         int freeAddressSpace = Architecture.is32BitsDevice() ? Tools.getMaxContinuousAddressSpaceSize() : -1;
@@ -230,12 +239,16 @@ public class GameRunner {
             }
         }
 
+        GameActivity.updateLoadingProgress(25, "Preparing game options & skins...");
+        AsyncAssetManager.extractDefaultSettings(activity, gamedir);
+        MCOptionUtils.load(gamedir.getAbsolutePath());
         GameOptionsUtils.fixOptions(isLtw);
 
         if(isLtw && GLInfoUtils.getGlInfo().forcedMsaa) {
             if(showDialog(activity, R.string.ltw_4x_msaa_warning_msg)) return;
         }
-
+        GameActivity.updateLoadingProgress(45, "Selecting Java runtime...");
+        
         int requiredJavaVersion = 8;
         if(versionInfo.javaVersion != null) requiredJavaVersion = versionInfo.javaVersion.majorVersion;
 
@@ -247,7 +260,8 @@ public class GameRunner {
 
         // Select the appropriate openGL version
         OldVersionsUtils.selectOpenGlVersion(versionInfo);
-
+        GameActivity.updateLoadingProgress(60, "Verifying classpath & JNA natives...");
+        
         ArrayList<String> launchClassPath = new ArrayList<>(classpath.length);
         for(File classpathEntry : classpath) {
             String entryPath = classpathEntry.getAbsolutePath();
@@ -291,7 +305,8 @@ public class GameRunner {
 
         // Clean any stale incompatible (6.1.6) JNA native cache files from previous runs
         JnaNativeManager.cleanStaleJnaCache();
-
+        GameActivity.updateLoadingProgress(75, "Staging native libraries...");
+        
         // Unify built-in native libraries from Tools.NATIVE_LIB_DIR into versionSpecificNativesDir
         // so that versionSpecificNativesDir contains a SINGLE flat directory of all required .so files.
         File nativeLibDirFile = new File(Tools.NATIVE_LIB_DIR);
@@ -331,12 +346,28 @@ public class GameRunner {
                 ? android.os.Build.SUPPORTED_ABIS[0] : "arm64-v8a";
         JnaNativeManager.ensureJnaNative(versionSpecificNativesDir, versionId, expectedJnaVer, primaryAbi, activity);
 
+        // This allows some mods to use additional libs provided via plugin so we don't need to bloat our app with uncommon stuff
+        String additionalNativesDir;
+        LibraryPlugin natives;
+        if((natives = LibraryPlugin.discoverPlugin(activity, LibraryPlugin.ID_NATIVES_PLUGIN)) != null){
+            additionalNativesDir = natives.getLibraryPath();
+            File dir = new File(additionalNativesDir);
+            if(dir.isDirectory()){
+                String[] soFiles = dir.list((f, s) -> s.endsWith(".so"));
+                if(soFiles != null) {
+                    String overrides = String.join(" ", soFiles);
+                    JREUtils.setLibraryOverrides(additionalNativesDir, overrides);
+                }
+            }
+            additionalNativesDir = ':' + additionalNativesDir;
+        } else additionalNativesDir = "";
+
         String libPath = versionSpecificNativesDir.getAbsolutePath();
         javaArgList.add("-Djna.boot.library.path="+libPath);
         javaArgList.add("-Djna.nosys=true");
         javaArgList.add("-Djna.debug_load=true");
         javaArgList.add("-Djna.debug_load.jna=true");
-        javaArgList.add("-Djava.library.path="+libPath);
+        javaArgList.add("-Djava.library.path="+libPath+additionalNativesDir);
         // CRITICAL: Never pass colon-separated paths to LWJGL 2, use a single absolute directory path
         javaArgList.add("-Dorg.lwjgl.librarypath="+libPath);
 
@@ -384,6 +415,7 @@ public class GameRunner {
         Log.i("GameRunner", "Running with "+ launchArgs.toString());
 
         try {
+            GameActivity.updateLoadingProgress(90, "Booting JVM & Minecraft...");
             JavaRunner.nativeSetupExit(activity);
             JavaRunner.startJvm(runtime, javaArgList, launchClassPath, versionInfo.mainClass, launchArgs);
         }catch (VMLoadException e) {
@@ -418,6 +450,16 @@ public class GameRunner {
         } else {
             Log.w(Tools.APP_NAME, "Failed to create the configuration directory");
         }
+    }
+
+    private static boolean performAuthPing(Context context, Account account) {
+        String injectorUrl = account.authType.injectorUrl;
+        if(injectorUrl == null) return true;
+        Logger.appendToLog("Pinging authentication service...");
+        if(DownloadUtils.pingInjectorUrl(injectorUrl)) return true;
+        Logger.appendToLog("Authentication service did not respond, disabling");
+        Tools.runOnUiThread(()-> Toast.makeText(context, context.getString(R.string.warn_auth_type_missing, injectorUrl), Toast.LENGTH_SHORT).show());
+        return false;
     }
 
     private static void addAuthlibInjectorArgs(List<String> javaArgList, Account account) {

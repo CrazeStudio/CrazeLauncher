@@ -14,6 +14,7 @@ import android.util.Log;
 
 import net.kdt.pojavlaunch.*;
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
+import net.kdt.pojavlaunch.utils.GLInfoUtils;
 import net.kdt.pojavlaunch.utils.JREUtils;
 
 import java.io.IOException;
@@ -78,14 +79,15 @@ public class LauncherPreferences {
     public static boolean PREF_ALSOFT_FORCE_OPENSL = false;
     public static boolean PREF_SHOW_MEMORY_WARNING_DIALOG = true;
     public static short PREF_BUTTON_TRANSPARENCY = 100;
+    public static String PREF_VULKAN_DRIVER = null;
 
     // CrazeRecorder preferences
     public static boolean PREF_RECORDER_EXCLUDE_CONTROLS = true;
     public static int PREF_RECORDER_BUTTON_OPACITY = 0; // 0 (Clean/Invisible), 15 (Ghost Outline), 30, 50, 100
     public static boolean PREF_RECORDER_MIC_ENABLED = false;
-    public static int PREF_RECORDER_RESOLUTION = 1080; // 1080, 720, 0 (native)
-    public static int PREF_RECORDER_FPS = 60; // 60, 30
-    public static int PREF_RECORDER_BITRATE = 8000000; // 8 Mbps
+    public static int PREF_RECORDER_RESOLUTION =720 ; // 1080, 720, 0 (native)
+    public static int PREF_RECORDER_FPS = 30; // 60, 30
+    public static int PREF_RECORDER_BITRATE = 12000000; // 8 Mbps
     public static boolean PREF_RECORDER_SHOW_HUD = true;
 
     public static void loadPreferences(Context ctx) {
@@ -121,8 +123,8 @@ public class LauncherPreferences {
         PREF_BUTTON_ALL_CAPS = DEFAULT_PREF.getBoolean("buttonAllCaps", true);
         PREF_DUMP_SHADERS = DEFAULT_PREF.getBoolean("dump_shaders", false);
         PREF_DEADZONE_SCALE = ((float) DEFAULT_PREF.getInt("gamepad_deadzone_scale", 100))/100f;
-        PREF_BIG_CORE_AFFINITY = DEFAULT_PREF.getBoolean("bigCoreAffinity", false);
-        PREF_ZINK_PREFER_SYSTEM_DRIVER = DEFAULT_PREF.getBoolean("zinkPreferSystemDriver", false);
+        PREF_BIG_CORE_AFFINITY = DEFAULT_PREF.getBoolean("bigCoreAffinity", isDevicePowerful);
+        PREF_ZINK_PREFER_SYSTEM_DRIVER = DEFAULT_PREF.getBoolean("zinkPreferSystemDriver", !hasVulkanDrivers());
         PREF_DOWNLOAD_SOURCE = DEFAULT_PREF.getString("downloadSource", "default");
         PREF_VERIFY_MANIFEST = DEFAULT_PREF.getBoolean("verifyManifest", true);
         PREF_SKIP_NOTIFICATION_PERMISSION_CHECK = DEFAULT_PREF.getBoolean(PREF_KEY_SKIP_NOTIFICATION_CHECK, false);
@@ -136,13 +138,14 @@ public class LauncherPreferences {
         PREF_ALSOFT_FORCE_OPENSL = DEFAULT_PREF.getBoolean("alsoftForceOpenSL", false);
         PREF_SHOW_MEMORY_WARNING_DIALOG = DEFAULT_PREF.getBoolean("showMemoryWarning", true);
         PREF_BUTTON_TRANSPARENCY = (short) DEFAULT_PREF.getInt("buttonTransparency", 100);
+        PREF_VULKAN_DRIVER = DEFAULT_PREF.getString("customVulkanDriver", null);
 
         PREF_RECORDER_EXCLUDE_CONTROLS = DEFAULT_PREF.getBoolean("recorder_exclude_controls", true);
         PREF_RECORDER_BUTTON_OPACITY = DEFAULT_PREF.getInt("recorder_button_opacity", 0);
         PREF_RECORDER_MIC_ENABLED = DEFAULT_PREF.getBoolean("recorder_mic_enabled", false);
-        PREF_RECORDER_RESOLUTION = DEFAULT_PREF.getInt("recorder_resolution", 1080);
-        PREF_RECORDER_FPS = DEFAULT_PREF.getInt("recorder_fps", 60);
-        PREF_RECORDER_BITRATE = DEFAULT_PREF.getInt("recorder_bitrate", 8000000);
+        PREF_RECORDER_RESOLUTION = DEFAULT_PREF.getInt("recorder_resolution", 720);
+        PREF_RECORDER_FPS = DEFAULT_PREF.getInt("recorder_fps", 30);
+        PREF_RECORDER_BITRATE = DEFAULT_PREF.getInt("recorder_bitrate", 12000000);
         PREF_RECORDER_SHOW_HUD = DEFAULT_PREF.getBoolean("recorder_show_hud", true);
 
         String argLwjglLibname = "-Dorg.lwjgl.opengl.libname=";
@@ -243,5 +246,9 @@ public class LauncherPreferences {
             Log.i("NOTCH DETECTION", "No notch detected, or the device if in split screen mode");
             return false;
         }
+    }
+
+    public static boolean hasVulkanDrivers() {
+        return GLInfoUtils.getGlInfo().isAdreno();
     }
 }

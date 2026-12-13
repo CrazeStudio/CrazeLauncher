@@ -1,113 +1,118 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_app">
+    android:background="@color/background_app"
+    android:fillViewport="true"
+    android:scrollbars="none">
 
-    <ScrollView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:scrollbars="none">
+        android:padding="16dp">
 
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="580dp"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:gravity="center"
-            android:paddingHorizontal="24dp"
-            android:paddingVertical="16dp">
+            android:background="@drawable/bg_landscape_panel"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="20dp">
 
-            <!-- Authentication Card Container with landscape width constraint -->
             <LinearLayout
-                android:layout_width="480dp"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:background="@drawable/background_card"
+                android:layout_weight="2"
+                android:gravity="center"
                 android:orientation="vertical"
-                android:paddingHorizontal="28dp"
-                android:paddingVertical="24dp">
+                android:paddingEnd="8dp">
 
-                <!-- Header Icon -->
                 <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:layout_gravity="center_horizontal"
-                    android:src="@drawable/ic_craze_round_c"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:contentDescription="@null"
-                    android:layout_marginBottom="8dp" />
+                    android:src="@drawable/ic_craze_round_c" />
 
-                <!-- Title & Subtitle -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
                     android:text="@string/main_add_account"
-                    android:textColor="@color/primary_text"
-                    android:textSize="18sp"
+                    android:textColor="@color/craze_text_primary"
+                    android:textSize="17sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
                     android:text="Select an account type to sign in"
-                    android:textColor="@color/secondary_text"
-                    android:textSize="12sp"
-                    android:layout_marginTop="2dp"
-                    android:layout_marginBottom="20dp" />
+                    android:textColor="@color/craze_text_muted"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
 
-                <!-- Option 1: Microsoft Login -->
+            <View
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="16dp"
+                android:background="@color/craze_border" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="3"
+                android:orientation="vertical">
+
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/button_microsoft_authentication"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="46dp"
                     android:background="@drawable/bg_craze_card_clickable"
                     android:drawableStart="@drawable/ic_auth_ms"
-                    android:drawablePadding="14dp"
+                    android:drawablePadding="12dp"
                     android:gravity="start|center_vertical"
-                    android:paddingHorizontal="16dp"
+                    android:paddingHorizontal="14dp"
                     android:text="@string/auth_select_microsoft"
-                    android:textColor="@color/primary_text"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
                     android:textAllCaps="false"
-                    android:layout_marginBottom="10dp" />
+                    android:textColor="@color/craze_text_primary"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold" />
 
-                <!-- Option 2: Ely.by Login -->
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/button_elyby_authentication"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="8dp"
                     android:background="@drawable/bg_craze_card_clickable"
                     android:drawableStart="@drawable/ic_auth_elyby"
-                    android:drawablePadding="14dp"
+                    android:drawablePadding="12dp"
                     android:gravity="start|center_vertical"
-                    android:paddingHorizontal="16dp"
+                    android:paddingHorizontal="14dp"
                     android:text="@string/auth_select_elyby"
-                    android:textColor="@color/primary_text"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
                     android:textAllCaps="false"
-                    android:layout_marginBottom="10dp" />
+                    android:textColor="@color/craze_text_primary"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold" />
 
-                <!-- Option 3: Local / Offline Login -->
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/button_local_authentication"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="8dp"
                     android:background="@drawable/bg_craze_card_clickable"
                     android:drawableStart="@drawable/ic_auth_local"
-                    android:drawablePadding="14dp"
+                    android:drawablePadding="12dp"
                     android:gravity="start|center_vertical"
-                    android:paddingHorizontal="16dp"
+                    android:paddingHorizontal="14dp"
                     android:text="@string/auth_select_local"
-                    android:textColor="@color/primary_text"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:textAllCaps="false" />
-
+                    android:textAllCaps="false"
+                    android:textColor="@color/craze_text_primary"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
-    </ScrollView>
-</FrameLayout>
+    </FrameLayout>
+</ScrollView>

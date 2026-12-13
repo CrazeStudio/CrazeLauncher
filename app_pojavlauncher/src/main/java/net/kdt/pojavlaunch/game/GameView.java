@@ -24,13 +24,15 @@ import android.widget.FrameLayout;
 import androidx.annotation.RequiresApi;
 
 import net.kdt.pojavlaunch.CallbackBridge;
+import net.kdt.pojavlaunch.PojavApplication;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.customcontrols.ControlLayout;
 import net.kdt.pojavlaunch.customcontrols.gamepad.Gamepad;
 import net.kdt.pojavlaunch.customcontrols.mouse.AndroidPointerCapture;
 import net.kdt.pojavlaunch.game.platform.input.PlatformGrabListener;
 import net.kdt.pojavlaunch.game.platform.Platform;
-
+import net.kdt.pojavlaunch.instances.Instance;
+import net.kdt.pojavlaunch.instances.Instances;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.render.SurfaceProvider;
 import net.kdt.pojavlaunch.render.SurfaceViewSurfaceProvider;
@@ -102,6 +104,10 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         if (Tools.isAndroid8OrHigher()) setUpPointerCapture();
         mInGUIProcessor.setAbstractTouchpad(mCursorView);
         mRefreshOnly = isAlreadyRunning;
+        // Don't recreate the surface if one already exists (e.g., service reconnect).
+        // Destroying a surface while the game is rendering crashes the game; stacking
+        // multiple surfaces causes blinking and rendering conflicts.
+        if (mSurface != null) return;
         mSurface = mSurfaceProvider.create(getContext(), this);
         this.addView(mSurface);
         this.mCursorView.bringToFront();
@@ -180,10 +186,6 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
             break;
         }
         if(mouseCursorIndex == -1) return false; // we cant consoom that, theres no mice!
-
-        // Make sure we grabbed the mouse if necessary
-        // Avoid going through the JNI each time.
-        updateGrabState(Platform.isGrabbing());
 
         switch(event.getActionMasked()) {
             case MotionEvent.ACTION_HOVER_MOVE:
@@ -298,10 +300,14 @@ public class GameView extends FrameLayout implements PlatformGrabListener, Surfa
         refreshSize(true);
 
         //Load Minecraft options:
-        MCOptionUtils.set("fullscreen", "false");
-        MCOptionUtils.set("overrideWidth", String.valueOf(windowWidth));
-        MCOptionUtils.set("overrideHeight", String.valueOf(windowHeight));
-        MCOptionUtils.save();
+       PojavApplication.sExecutorService.execute(() -> {
+           Instance inst = Instances.loadSelectedInstance();
+           if (inst != null) MCOptionUtils.load(inst.getGameDirectory().getAbsolutePath());
+           MCOptionUtils.set("fullscreen", "false");
+           MCOptionUtils.set("overrideWidth", String.valueOf(windowWidth));
+           MCOptionUtils.set("overrideHeight", String.valueOf(windowHeight));
+           MCOptionUtils.save();
+           });
         getMcScale();
 
         new Thread(() -> {

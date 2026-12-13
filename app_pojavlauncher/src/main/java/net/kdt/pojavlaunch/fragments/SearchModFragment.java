@@ -1,18 +1,20 @@
 package net.kdt.pojavlaunch.fragments;
 
-import static net.kdt.pojavlaunch.Tools.runOnUiThread;
-
 import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -50,7 +52,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-
 public class SearchModFragment extends Fragment implements ModItemAdapter.SearchResultCallback {
 
     public static final String TAG = "SearchModFragment";
@@ -75,6 +76,10 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
 
     private Button mImportButton;
     private TextView mFilterBadge;
+    private TextView mLoaderBadge;
+    private View mVersionCard;
+    private View mLoaderCard;
+    private View mRefreshBtn;
     private View mFilterClear;
     private TextView mBrowseHeaderTitle;
     private TextView mBrowseHeaderSubtitle;
@@ -87,34 +92,32 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
                 Context context = getContext();
                 if (context == null) return;
                 ContentResolver contentResolver = context.getContentResolver();
-                PojavApplication.sExecutorService.execute(() -> {
-                    performLocalInstall(uri, context, contentResolver);
-                });
+                PojavApplication.sExecutorService.execute(() -> performLocalInstall(uri, context, contentResolver));
             });
 
     public void performLocalInstall(Uri uri, Context context, ContentResolver contentResolver) {
-            String fileName = Tools.getFileName(context, uri);
-            if (fileName == null) return;
-            File outFile = new File(Tools.DIR_CACHE, fileName + ".cf");
-            ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, R.string.multirt_progress_caching);
-            try (InputStream inputStream = contentResolver.openInputStream(uri);
-                 OutputStream outputStream = new FileOutputStream(outFile)) {
-                if (inputStream == null) return;
-                IOUtils.copy(inputStream, outputStream);
-                outputStream.flush();
-            } catch (IOException e) {
-                Tools.showErrorRemote("Error", e);
-                ProgressLayout.clearProgress(ProgressLayout.INSTALL_MODPACK);
-                return;
-            }
-            try {
-                modpackApi.installLocalModpack(fileName, outFile, null);
-            } catch (IOException e) {
-                Tools.showErrorRemote("Error", e);
-            } finally {
-                outFile.delete();
-                ProgressLayout.clearProgress(ProgressLayout.INSTALL_MODPACK);
-            }
+        String fileName = Tools.getFileName(context, uri);
+        if (fileName == null) return;
+        File outFile = new File(Tools.DIR_CACHE, (fileName.toLowerCase().endsWith(".mrpack") || fileName.toLowerCase().endsWith(".zip") ? fileName : fileName + ".cf"));
+        ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, R.string.multirt_progress_caching);
+        try (InputStream inputStream = contentResolver.openInputStream(uri);
+             OutputStream outputStream = new FileOutputStream(outFile)) {
+            if (inputStream == null) return;
+            IOUtils.copy(inputStream, outputStream);
+            outputStream.flush();
+        } catch (IOException e) {
+            Tools.showErrorRemote("Error", e);
+            ProgressLayout.clearProgress(ProgressLayout.INSTALL_MODPACK);
+            return;
+        }
+        try {
+            modpackApi.installLocalModpack(fileName, outFile, null);
+        } catch (IOException e) {
+            Tools.showErrorRemote("Error", e);
+        } finally {
+            outFile.delete();
+            ProgressLayout.clearProgress(ProgressLayout.INSTALL_MODPACK);
+        }
     }
 
     public SearchModFragment(){
@@ -142,7 +145,8 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
             }
         }
 
-        // You can only access resources after attaching to current context
+        autoDetectInstanceFilters(mSearchFilters.projectType);
+
         mModItemAdapter = new ModItemAdapter(getResources(), modpackApi, this);
         ProgressKeeper.addTaskCountListener(mModItemAdapter);
         mSearchEditText = view.findViewById(R.id.search_mod_edittext);
@@ -162,14 +166,32 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         mDefaultTextColor = mStatusTextView.getTextColors();
 
         mFilterBadge = view.findViewById(R.id.search_mod_filter_badge);
+        mLoaderBadge = view.findViewById(R.id.search_mod_loader_badge);
+        mVersionCard = view.findViewById(R.id.search_mod_version_card);
+        mLoaderCard = view.findViewById(R.id.search_mod_loader_card);
+        mRefreshBtn = view.findViewById(R.id.search_mod_refresh_btn);
         mFilterClear = view.findViewById(R.id.search_mod_filter_clear);
         mBrowseHeaderTitle = view.findViewById(R.id.browse_header_title);
         mBrowseHeaderSubtitle = view.findViewById(R.id.browse_header_subtitle);
+
+        if (mVersionCard != null) {
+            CrazeAnimationUtils.attachTouchFeedback(mVersionCard);
+            mVersionCard.setOnClickListener(v -> displayFilterDialog());
+        }
+        if (mLoaderCard != null) {
+            CrazeAnimationUtils.attachTouchFeedback(mLoaderCard);
+            mLoaderCard.setOnClickListener(v -> displayFilterDialog());
+        }
+        if (mRefreshBtn != null) {
+            CrazeAnimationUtils.attachTouchFeedback(mRefreshBtn);
+            mRefreshBtn.setOnClickListener(v -> searchMods(mSearchEditText != null ? mSearchEditText.getText().toString() : ""));
+        }
 
         if (mFilterClear != null) {
             CrazeAnimationUtils.attachTouchFeedback(mFilterClear);
             mFilterClear.setOnClickListener(v -> {
                 mSearchFilters.mcVersion = "";
+                mSearchFilters.modLoader = null;
                 updateFilterBadge();
                 searchMods(mSearchEditText != null ? mSearchEditText.getText().toString() : "");
             });
@@ -189,20 +211,22 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         }
         mRecyclerview.setAdapter(mModItemAdapter);
 
-        mSearchEditText.setOnEditorActionListener((v, actionId, event) -> {
-            searchMods(mSearchEditText.getText().toString());
-            mSearchEditText.clearFocus();
-            return false;
-        });
+        if (mSearchEditText != null) {
+            mSearchEditText.setOnEditorActionListener((v, actionId, event) -> {
+                searchMods(mSearchEditText.getText().toString());
+                mSearchEditText.clearFocus();
+                return false;
+            });
+        }
 
-        CrazeAnimationUtils.attachTouchFeedback(mFilterButton);
-        mFilterButton.setOnClickListener(v -> displayFilterDialog());
+        if (mFilterButton != null) {
+            CrazeAnimationUtils.attachTouchFeedback(mFilterButton);
+            mFilterButton.setOnClickListener(v -> displayFilterDialog());
+        }
         mImportButton = view.findViewById(R.id.mineButton_import_local_modpack);
         if (mImportButton != null) {
             CrazeAnimationUtils.attachTouchFeedback(mImportButton);
-            mImportButton.setOnClickListener(v -> {
-                mImportLauncher.launch("*/*");
-            });
+            mImportButton.setOnClickListener(v -> mImportLauncher.launch("*/*"));
         }
         mTaskCountListener = taskCount -> {
             Activity act = getActivity();
@@ -220,6 +244,26 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
         updateFilterBadge();
         updateHeaderLabels(mSearchFilters.projectType);
         searchMods(null);
+    }
+
+    private void autoDetectInstanceFilters(String type) {
+        if (!"mod".equals(type) && !"resourcepack".equals(type) && !"shader".equals(type)) return;
+        Instance inst = Instances.loadSelectedInstance();
+        if (inst == null) return;
+        if (mSearchFilters.mcVersion == null || mSearchFilters.mcVersion.isEmpty()) {
+            String mcVer = inst.getMinecraftVersion();
+            if (mcVer != null && !mcVer.isEmpty()) {
+                mSearchFilters.mcVersion = mcVer;
+            }
+        }
+        if ("mod".equals(type) && (mSearchFilters.modLoader == null || mSearchFilters.modLoader.isEmpty())) {
+            String loader = inst.getModLoaderType();
+            if (loader != null && !loader.isEmpty()
+                    && !"vanilla".equalsIgnoreCase(loader)
+                    && !"optifine".equalsIgnoreCase(loader)) {
+                mSearchFilters.modLoader = loader.toLowerCase();
+            }
+        }
     }
 
     private void setupChips() {
@@ -243,6 +287,10 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
     private void selectType(String type) {
         mSearchFilters.projectType = type;
         mSearchFilters.isModpack = "modpack".equals(type);
+        if (!"mod".equals(type)) {
+            mSearchFilters.modLoader = null;
+        }
+        autoDetectInstanceFilters(type);
         updateChipVisuals();
         updateFilterBadge();
         updateHeaderLabels(type);
@@ -250,18 +298,38 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
     }
 
     private void updateFilterBadge() {
-        if (mFilterBadge != null) {
-            Context context = mFilterBadge.getContext();
-            String ver = mSearchFilters.mcVersion;
-            if (ver != null && !ver.isEmpty()) {
-                mFilterBadge.setText("MC: " + ver);
-                mFilterBadge.setTextColor(ContextCompat.getColor(context, R.color.craze_accent_dark));
-                if (mFilterClear != null) mFilterClear.setVisibility(View.VISIBLE);
-            } else {
-                mFilterBadge.setText("All MC Versions");
-                mFilterBadge.setTextColor(ContextCompat.getColor(context, R.color.craze_text_muted));
-                if (mFilterClear != null) mFilterClear.setVisibility(View.GONE);
+        String ver = mSearchFilters.mcVersion;
+        String loader = mSearchFilters.modLoader;
+        boolean hasVer = ver != null && !ver.isEmpty();
+        boolean hasLoader = loader != null && !loader.isEmpty();
+        String formattedLoader = hasLoader
+                ? ("neoforge".equalsIgnoreCase(loader) ? "NeoForge" : Character.toUpperCase(loader.charAt(0)) + loader.substring(1))
+                : "All Loaders";
+
+        if (mLoaderBadge != null) {
+            if (mFilterBadge != null) {
+                mFilterBadge.setText(hasVer ? ver : "All Versions");
+                mFilterBadge.setTextColor(Color.parseColor(hasVer ? "#00E5A0" : "#9AA4B2"));
             }
+            mLoaderBadge.setText(formattedLoader);
+            mLoaderBadge.setTextColor(Color.parseColor(hasLoader ? "#00E5A0" : "#CBD5E1"));
+        } else if (mFilterBadge != null) {
+            Context context = mFilterBadge.getContext();
+            if (hasVer || hasLoader) {
+                StringBuilder sb = new StringBuilder();
+                if (hasVer) sb.append(ver);
+                if (hasVer && hasLoader) sb.append(" \u2022 ");
+                if (hasLoader) sb.append(formattedLoader);
+                mFilterBadge.setText(sb.toString());
+                mFilterBadge.setTextColor(ContextCompat.getColor(context, R.color.craze_accent_dark));
+            } else {
+                mFilterBadge.setText("All Versions");
+                mFilterBadge.setTextColor(ContextCompat.getColor(context, R.color.craze_text_muted));
+            }
+        }
+
+        if (mFilterClear != null) {
+            mFilterClear.setVisibility((hasVer || hasLoader) ? View.VISIBLE : View.GONE);
         }
     }
 
@@ -307,14 +375,18 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
 
     private void setChipStyle(TextView chip, boolean isSelected) {
         if (chip == null) return;
-        Context context = chip.getContext();
         if (isSelected) {
-            chip.setBackgroundResource(R.drawable.bg_craze_chip_selected);
-            chip.setTextColor(ContextCompat.getColor(context, R.color.craze_on_accent));
+            float density = chip.getResources().getDisplayMetrics().density;
+            GradientDrawable pill = new GradientDrawable();
+            pill.setColor(Color.parseColor("#1F00E5A0"));
+            pill.setStroke(Math.max(1, Math.round(density)), Color.parseColor("#00E5A0"));
+            pill.setCornerRadius(16f * density);
+            chip.setBackground(pill);
+            chip.setTextColor(Color.parseColor("#FFFFFF"));
             chip.setTypeface(null, android.graphics.Typeface.BOLD);
         } else {
-            chip.setBackgroundResource(R.drawable.bg_craze_chip_unselected);
-            chip.setTextColor(ContextCompat.getColor(context, R.color.craze_text_secondary));
+            chip.setBackground(null);
+            chip.setTextColor(Color.parseColor("#8B95A5"));
             chip.setTypeface(null, android.graphics.Typeface.NORMAL);
         }
     }
@@ -323,7 +395,9 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
     public void onDestroyView() {
         super.onDestroyView();
         ProgressKeeper.removeTaskCountListener(mModItemAdapter);
-        if (mTaskCountListener != null) { ProgressKeeper.removeTaskCountListener(mTaskCountListener); }
+        if (mTaskCountListener != null) {
+            ProgressKeeper.removeTaskCountListener(mTaskCountListener);
+        }
     }
 
     @Override
@@ -351,9 +425,9 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
     }
 
     private void searchMods(String name) {
-        mSearchProgressBar.setVisibility(View.VISIBLE);
+        if (mSearchProgressBar != null) mSearchProgressBar.setVisibility(View.VISIBLE);
         mSearchFilters.name = name == null ? "" : name;
-        mModItemAdapter.performSearchQuery(mSearchFilters);
+        if (mModItemAdapter != null) mModItemAdapter.performSearchQuery(mSearchFilters);
     }
 
     private void displayFilterDialog() {
@@ -361,32 +435,47 @@ public class SearchModFragment extends Fragment implements ModItemAdapter.Search
                 .setView(R.layout.dialog_mod_filters)
                 .create();
 
-        // setup the view behavior
         dialog.setOnShowListener(dialogInterface -> {
             TextView mSelectedVersion = dialog.findViewById(R.id.search_mod_selected_mc_version_textview);
             Button mSelectVersionButton = dialog.findViewById(R.id.search_mod_mc_version_button);
             Button mApplyButton = dialog.findViewById(R.id.search_mod_apply_filters);
             View mClearButton = dialog.findViewById(R.id.search_mod_clear_filters);
-
-            assert mSelectVersionButton != null;
-            assert mSelectedVersion != null;
-            assert mApplyButton != null;
-
-            if (mClearButton != null) {
-                mClearButton.setOnClickListener(v -> mSelectedVersion.setText(""));
+            Spinner loaderSpinner = dialog.findViewById(R.id.search_mod_loader_spinner);
+            String[] loaders = new String[]{"All Loaders", "Fabric", "Forge", "NeoForge", "Quilt"};
+            if (loaderSpinner != null) {
+                ArrayAdapter<String> loaderAdapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_item, loaders);
+                loaderAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                loaderSpinner.setAdapter(loaderAdapter);
+                if (mSearchFilters.modLoader != null) {
+                    for (int i = 1; i < loaders.length; i++) {
+                        if (loaders[i].equalsIgnoreCase(mSearchFilters.modLoader)) {
+                            loaderSpinner.setSelection(i);
+                            break;
+                        }
+                    }
+                }
             }
 
-            // Setup the expendable list behavior
-            mSelectVersionButton.setOnClickListener(v -> VersionSelectorDialog.open(v.getContext(), true, (id, snapshot)-> mSelectedVersion.setText(id)));
+            if (mSelectVersionButton == null || mSelectedVersion == null || mApplyButton == null) return;
 
-            // Apply visually all the current settings
+            if (mClearButton != null) {
+                mClearButton.setOnClickListener(v -> {
+                    mSelectedVersion.setText("");
+                    if (loaderSpinner != null) loaderSpinner.setSelection(0);
+                });
+            }
+
+            mSelectVersionButton.setOnClickListener(v -> VersionSelectorDialog.open(v.getContext(), true, (id, snapshot) -> mSelectedVersion.setText(id)));
             mSelectedVersion.setText(mSearchFilters.mcVersion != null ? mSearchFilters.mcVersion : "");
 
-            // Apply the new settings
             mApplyButton.setOnClickListener(v -> {
                 mSearchFilters.mcVersion = mSelectedVersion.getText().toString();
+                if (loaderSpinner != null) {
+                    int pos = loaderSpinner.getSelectedItemPosition();
+                    mSearchFilters.modLoader = pos > 0 ? loaders[pos].toLowerCase() : null;
+                }
                 updateFilterBadge();
-                searchMods(mSearchEditText.getText().toString());
+                searchMods(mSearchEditText != null ? mSearchEditText.getText().toString() : "");
                 dialogInterface.dismiss();
             });
         });

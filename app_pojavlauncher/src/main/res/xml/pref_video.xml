@@ -62,17 +62,28 @@
             android:summary="@string/preference_use_angle_description"
             android:title="@string/preference_use_angle_title"
             />
+        <Preference
+            android:key="manageDrivers"
+            android:persistent="false"
+            android:summary="@string/driver_config_pref_subtitle"
+            android:title="@string/driver_config_pref_title"/>
         <androidx.preference.SwitchPreferenceCompat
             android:defaultValue="true"
             android:key="vsync_in_zink"
             android:summary="@string/preference_vsync_in_zink_description"
             android:title="@string/preference_vsync_in_zink_title"
             />
-        <SwitchPreference
+        <androidx.preference.SwitchPreferenceCompat
             android:title="@string/preference_force_legacy_zink_title"
             android:summary="@string/preference_force_legacy_zink_description"
             android:key="zinkForceLegacy"
             android:defaultValue="false"
             />
+        <androidx.preference.SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:icon="@drawable/ic_px_volcano"
+            android:key="zinkPreferSystemDriver"
+            android:summary="@string/preference_vulkan_driver_system_description"
+            android:title="@string/preference_vulkan_driver_system_title"/>
     </PreferenceCategory>
 </PreferenceScreen>
