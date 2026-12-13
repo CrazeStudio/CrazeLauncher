@@ -337,25 +337,8 @@ public final class LocalSkinManager {
         }
         Bitmap normalized = null;
         try {
-            if (w % 64 == 0 && w == h * 2) {
-                normalized = srcBitmap;
-            } else {
-                // Normalize 22x17 or custom aspect capes onto a standard 64x32 cape sheet
-                normalized = Bitmap.createBitmap(64, 32, Bitmap.Config.ARGB_8888);
-                Canvas canvas = new Canvas(normalized);
-                Paint p = new Paint();
-                p.setFilterBitmap(false);
-                if (w == 22 && h == 17) {
-                    canvas.drawBitmap(srcBitmap, 0, 0, p);
-                } else if (w > h && (float) w / h >= 1.7f) {
-                    canvas.drawBitmap(srcBitmap, new Rect(0, 0, w, h), new Rect(0, 0, 64, 32), p);
-                } else {
-                    // Treat as front cape art (10x16) and map into standard cape front/back slots
-                    canvas.drawBitmap(srcBitmap, new Rect(0, 0, w, h), new Rect(1, 1, 11, 17), p);
-                    canvas.drawBitmap(srcBitmap, new Rect(0, 0, w, h), new Rect(12, 1, 22, 17), p);
-                }
-            }
-            File saved = getSavedCapeFile(context);
+            normalized = normalizeCapeBitmap(srcBitmap);
+           File saved = getSavedCapeFile(context);
             File parent = saved.getParentFile();
             if (parent != null && !parent.exists()) parent.mkdirs();
             try (FileOutputStream fos = new FileOutputStream(saved)) {
@@ -372,6 +355,58 @@ public final class LocalSkinManager {
         }
     }
 
+    @NonNull
+    public static Bitmap normalizeCapeBitmap(@NonNull Bitmap srcBitmap) {
+        int w = srcBitmap.getWidth();
+int h = srcBitmap.getHeight();
+if (w % 64 == 0 && w == h * 2) {
+return srcBitmap;
+}
+Paint p = new Paint();
+p.setFilterBitmap(false);
+p.setAntiAlias(false);
+if (w % 22 == 0 && w * 17 == h * 22) {
+int s = Math.max(1, w / 22);
+Bitmap normalized = Bitmap.createBitmap(64 * s, 32 * s, Bitmap.Config.ARGB_8888);
+Canvas canvas = new Canvas(normalized);
+canvas.drawBitmap(srcBitmap, new Rect(0, 0, w, h), new Rect(0, 0, 22 * s, 17 * s), p);
+return normalized;
+}
+if (w % 46 == 0 && w * 22 == h * 46) {
+int s = Math.max(1, w / 46);
+Bitmap normalized = Bitmap.createBitmap(64 * s, 32 * s, Bitmap.Config.ARGB_8888);
+Canvas canvas = new Canvas(normalized);
+canvas.drawBitmap(srcBitmap, new Rect(0, 0, 22 * s, 17 * s), new Rect(0, 0, 22 * s, 17 * s), p);
+return normalized;
+}
+Bitmap normalized = Bitmap.createBitmap(64, 32, Bitmap.Config.ARGB_8888);
+Canvas canvas = new Canvas(normalized);
+if (w > h && (float) w / h >= 1.7f) {
+canvas.drawBitmap(srcBitmap, new Rect(0, 0, w, h), new Rect(0, 0, 64, 32), p);
+} else {
+canvas.drawBitmap(srcBitmap, new Rect(0, 0, w, h), new Rect(1, 1, 11, 17), p);
+canvas.drawBitmap(srcBitmap, new Rect(0, 0, w, h), new Rect(12, 1, 22, 17), p);
+}
+return normalized;
+    }
+    
+    @NonNull
+    public static Bitmap renderCapeFront(@NonNull Bitmap capeBmp, int targetW, int targetH) {
+        Bitmap normalized = normalizeCapeBitmap(capeBmp);
+        try {
+            int s = Math.max(1, normalized.getWidth() / 64);
+            Bitmap out = Bitmap.createBitmap(targetW, targetH, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(out);
+            Paint paint = new Paint();
+            paint.setFilterBitmap(false);
+            paint.setAntiAlias(false);
+            canvas.drawBitmap(normalized, new Rect(s, s, 11 * s, 17 * s), new Rect(0, 0, targetW, targetH), paint);
+            return out;
+        } finally {
+            if (normalized != capeBmp) normalized.recycle();
+        }
+    }
+    
     public static void uploadSkinToMicrosoftAsync(
             @NonNull String accessToken,
             @NonNull File skinFile,
@@ -620,6 +655,7 @@ public final class LocalSkinManager {
             writeTargetFile(packDir, "assets/minecraft/textures/entity/cape.png", capeFile);
             writeTargetFile(packDir, "assets/minecraft/textures/entity/elytra.png", capeFile);
             writeTargetFile(packDir, "assets/minecraft/textures/entity/equipment/wings/elytra.png", capeFile);
+            writeTargetFile(packDir, "assets/minecraft/textures/entity/player/cape.png", capeFile);
         }
     }
 
