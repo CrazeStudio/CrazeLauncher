@@ -158,9 +158,15 @@ public class CrazeRecorderManager {
         targetWidth = (targetWidth / 2) * 2;
         targetHeight = (targetHeight / 2) * 2;
 
+        // Blocky, fast-moving video needs about 0.15 bits per pixel to stay sharp.
+        // The chosen bitrate is raised to that if it is lower, up to 40 Mbps.
+        long sharpBitrate = (long) targetWidth * targetHeight * LauncherPreferences.PREF_RECORDER_FPS * 15 / 100;
+        int bitrate = (int) Math.min(40_000_000L,
+                Math.max(LauncherPreferences.PREF_RECORDER_BITRATE, sharpBitrate));
+
         try {
             mRecorder = new CrazeLayerRecorder(activity, gameView, controls, targetWidth, targetHeight,
-                    LauncherPreferences.PREF_RECORDER_FPS, LauncherPreferences.PREF_RECORDER_BITRATE,
+                    LauncherPreferences.PREF_RECORDER_FPS, bitrate,
                     LauncherPreferences.PREF_RECORDER_MIC_ENABLED, this::onRecorderFailure);
             mRecorder.start();
         } catch (Throwable t) {

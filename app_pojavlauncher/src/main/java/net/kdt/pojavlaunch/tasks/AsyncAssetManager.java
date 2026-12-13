@@ -12,6 +12,7 @@ import com.kdt.mcgui.ProgressLayout;
 
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
+import net.kdt.pojavlaunch.utils.CslCapeExporter;
 import net.kdt.pojavlaunch.utils.LocalSkinManager;
 
 import org.apache.commons.io.FileUtils;
@@ -159,5 +160,6 @@ public class AsyncAssetManager {
             Tools.showError(context, e);
         }
         LocalSkinManager.applyToGameDir(context, gamedir);
+        CslCapeExporter.apply(context, gamedir);
     }
 }
