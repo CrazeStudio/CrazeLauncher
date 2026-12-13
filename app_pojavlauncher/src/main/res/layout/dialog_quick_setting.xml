@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -5,24 +6,40 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="#F00B0E14">
+    android:background="#F20B0E14">
 
     <LinearLayout
         android:id="@+id/edit_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="12dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <!-- Compact SVG Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:letterSpacing="0.08"
-            android:text="IN-GAME SETTINGS"
-            android:textColor="#00E5A0"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="@string/quick_setting_title"
+                android:src="@drawable/ic_px_sliders"
+                app:tint="#00E5A0" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.06"
+                android:text="QUICK SETTINGS"
+                android:textColor="#00E5A0"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <!-- Card 1: Display & HUD -->
         <LinearLayout
@@ -33,86 +50,108 @@
             android:orientation="vertical"
             android:padding="12dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:letterSpacing="0.06"
-                android:text="DISPLAY &amp; HUD"
-                android:textColor="#94A3B8"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <!-- Resolution settings -->
+            <!-- Resolution scale -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_craze_chip_unselected"
+                    android:contentDescription="@string/mcl_setting_title_resolution_scaler"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_px_resolution"
+                    app:tint="#00E5A0" />
 
                 <TextView
                     android:id="@+id/editResolution_textView"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:paddingEnd="8dp"
-                    android:text="@string/mcl_setting_title_resolution_scaler"
-                    android:textColor="#E2E8F0"
-                    android:textSize="13sp" />
+                    android:singleLine="true"
+                    android:text="Resolution"
+                    android:textColor="#F1F5F9"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/editResolution_textView_percent"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:gravity="end"
+                    android:background="@drawable/bg_craze_chip_selected"
+                    android:minWidth="52dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="3dp"
                     android:textColor="#00E5A0"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
-                    tools:text="50%" />
+                    tools:text="75%" />
             </LinearLayout>
 
             <com.kdt.CustomSeekbar
                 android:id="@+id/editResolution_seekbar"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/_36sdp"
-                android:layout_marginBottom="6dp"
+                android:layout_height="34dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="8dp"
                 android:min="@integer/resolution_seekbar_min"
                 android:progressTint="#00E5A0"
                 android:thumbTint="#00E5A0"
                 app:seekBarIncrement="@integer/resolution_seekbar_increment" />
 
-            <!-- Button transparency seekbar -->
+            <!-- Button opacity -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_craze_chip_unselected"
+                    android:contentDescription="@string/preference_button_transparency"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_eye_visible"
+                    app:tint="#00E5A0" />
+
                 <TextView
                     android:id="@+id/buttonTransparency_textView"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:paddingEnd="8dp"
-                    android:text="@string/preference_button_transparency"
-                    android:textColor="#E2E8F0"
-                    android:textSize="13sp" />
+                    android:singleLine="true"
+                    android:text="HUD Opacity"
+                    android:textColor="#F1F5F9"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/buttonTransparency_textView_percent"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:gravity="end"
+                    android:background="@drawable/bg_craze_chip_selected"
+                    android:minWidth="52dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="3dp"
                     android:textColor="#00E5A0"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
-                    tools:text="%" />
+                    tools:text="100%" />
             </LinearLayout>
 
             <com.kdt.CustomSeekbar
                 android:id="@+id/buttonTransparency_seekBar"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/_36sdp"
+                android:layout_height="34dp"
+                android:layout_marginTop="4dp"
                 android:max="100"
                 android:min="0"
                 android:progressTint="#00E5A0"
@@ -121,7 +160,7 @@
 
         </LinearLayout>
 
-        <!-- Card 2: Controls & Gestures -->
+        <!-- Card 2: Mouse & Gestures -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -130,40 +169,45 @@
             android:orientation="vertical"
             android:padding="12dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:letterSpacing="0.06"
-                android:text="CONTROLS &amp; GESTURES"
-                android:textColor="#94A3B8"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <!-- Mouse settings -->
+            <!-- Mouse speed -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_craze_chip_unselected"
+                    android:contentDescription="@string/mcl_setting_title_mousespeed"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_px_mouse"
+                    app:tint="#00E5A0" />
+
                 <TextView
                     android:id="@+id/editMouseSpeed_textView"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:paddingEnd="8dp"
-                    android:text="@string/mcl_setting_title_mousespeed"
-                    android:textColor="#E2E8F0"
-                    android:textSize="13sp" />
+                    android:singleLine="true"
+                    android:text="Mouse Speed"
+                    android:textColor="#F1F5F9"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/editMouseSpeed_textView_percent"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:gravity="end"
+                    android:background="@drawable/bg_craze_chip_selected"
+                    android:minWidth="52dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="3dp"
                     android:textColor="#00E5A0"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     tools:text="100%" />
             </LinearLayout>
@@ -171,150 +215,247 @@
             <com.kdt.CustomSeekbar
                 android:id="@+id/editMouseSpeed_seekbar"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/_36sdp"
-                android:layout_marginBottom="6dp"
+                android:layout_height="34dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="8dp"
                 android:max="@integer/mouse_speed_seekbar_max"
                 android:min="@integer/mouse_speed_seekbar_min"
                 android:progressTint="#00E5A0"
                 android:thumbTint="#00E5A0"
                 app:seekBarIncrement="@integer/mouse_speed_seekbar_increment" />
 
-            <!-- Gesture toggle -->
-            <Switch
-                android:id="@+id/checkboxGesture"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/_36sdp"
-                android:layout_marginBottom="6dp"
-                android:text="@string/mcl_disable_gestures"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                tools:ignore="UseSwitchCompatOrMaterialXml" />
-
-            <!-- Gesture settings -->
+            <!-- Disable gestures toggle -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="38dp"
+                android:layout_marginBottom="6dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/editGestureDelay_textView"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:paddingEnd="8dp"
-                    android:text="@string/mcl_setting_title_longpresstrigger"
-                    android:textColor="#E2E8F0"
-                    android:textSize="13sp" />
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_craze_chip_unselected"
+                    android:contentDescription="@string/mcl_disable_gestures"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_px_nogestures"
+                    app:tint="#94A3B8" />
 
-                <TextView
-                    android:id="@+id/editGestureDelay_textView_percent"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="end"
-                    android:textColor="#00E5A0"
+                <Switch
+                    android:id="@+id/checkboxGesture"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="No Gestures"
+                    android:textColor="#F1F5F9"
                     android:textSize="13sp"
                     android:textStyle="bold"
-                    tools:text="270 ms" />
+                    tools:ignore="UseSwitchCompatOrMaterialXml" />
             </LinearLayout>
 
-            <com.kdt.CustomSeekbar
-                android:id="@+id/editGestureDelay_seekbar"
+            <!-- Hold delay -->
+            <LinearLayout
+                android:id="@+id/quick_setting_gesture_delay_row"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/_36sdp"
-                android:max="@integer/gesture_delay_seekbar_max"
-                android:min="@integer/gesture_delay_seekbar_min"
-                android:progressTint="#00E5A0"
-                android:thumbTint="#00E5A0"
-                app:seekBarIncrement="@integer/gesture_delay_seekbar_increment" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="@drawable/bg_craze_chip_unselected"
+                        android:contentDescription="@string/mcl_setting_title_longpresstrigger"
+                        android:padding="6dp"
+                        android:src="@drawable/ic_px_gestures"
+                        app:tint="#00E5A0" />
+
+                    <TextView
+                        android:id="@+id/editGestureDelay_textView"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:singleLine="true"
+                        android:text="Hold Delay"
+                        android:textColor="#F1F5F9"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/editGestureDelay_textView_percent"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_craze_chip_selected"
+                        android:minWidth="56dp"
+                        android:gravity="center"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="3dp"
+                        android:textColor="#00E5A0"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        tools:text="270 ms" />
+                </LinearLayout>
+
+                <com.kdt.CustomSeekbar
+                    android:id="@+id/editGestureDelay_seekbar"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:layout_marginTop="4dp"
+                    android:max="@integer/gesture_delay_seekbar_max"
+                    android:min="@integer/gesture_delay_seekbar_min"
+                    android:progressTint="#00E5A0"
+                    android:thumbTint="#00E5A0"
+                    app:seekBarIncrement="@integer/gesture_delay_seekbar_increment" />
+            </LinearLayout>
 
         </LinearLayout>
 
         <!-- Card 3: Gyroscope -->
         <LinearLayout
+            android:id="@+id/quick_setting_gyro_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="8dp"
             android:background="@drawable/bg_craze_home_panel"
             android:orientation="vertical"
             android:padding="12dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:letterSpacing="0.06"
-                android:text="GYROSCOPE"
-                android:textColor="#94A3B8"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <!-- Gyroscope settings -->
-            <Switch
-                android:id="@+id/checkboxGyro"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/_36sdp"
-                android:text="@string/preference_enable_gyro_title"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                tools:ignore="UseSwitchCompatOrMaterialXml" />
-
-            <Switch
-                android:id="@+id/checkboxGyroX"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/_36sdp"
-                android:text="@string/preference_gyro_invert_x_axis"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                tools:ignore="UseSwitchCompatOrMaterialXml" />
-
-            <Switch
-                android:id="@+id/checkboxGyroY"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/_36sdp"
-                android:layout_marginBottom="6dp"
-                android:text="@string/preference_gyro_invert_y_axis"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                tools:ignore="UseSwitchCompatOrMaterialXml" />
-
-            <!-- Gyroscope sensitivity -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="38dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/editGyro_textView"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:paddingEnd="8dp"
-                    android:text="@string/preference_gyro_sensitivity_title"
-                    android:textColor="#E2E8F0"
-                    android:textSize="13sp" />
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_craze_chip_unselected"
+                    android:contentDescription="@string/preference_enable_gyro_title"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_px_dynamic"
+                    app:tint="#00E5A0" />
 
-                <TextView
-                    android:id="@+id/editGyro_textView_percent"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="end"
-                    android:textColor="#00E5A0"
+                <Switch
+                    android:id="@+id/checkboxGyro"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:text="Gyroscope"
+                    android:textColor="#F1F5F9"
                     android:textSize="13sp"
                     android:textStyle="bold"
-                    tools:text="100%" />
+                    tools:ignore="UseSwitchCompatOrMaterialXml" />
             </LinearLayout>
 
-            <com.kdt.CustomSeekbar
-                android:id="@+id/editGyro_seekbar"
+            <LinearLayout
+                android:id="@+id/quick_setting_gyro_details"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/_36sdp"
-                android:max="@integer/gyro_speed_seekbar_max"
-                android:min="@integer/gyro_speed_seekbar_min"
-                android:progressTint="#00E5A0"
-                android:thumbTint="#00E5A0"
-                app:seekBarIncrement="@integer/gyro_speed_seekbar_increment" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical">
+
+                <!-- Compact 2-column Invert X / Invert Y -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:layout_marginBottom="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="@drawable/bg_craze_chip_unselected"
+                        android:contentDescription="@string/preference_gyro_invert_x_axis"
+                        android:padding="6dp"
+                        android:src="@drawable/ic_px_switch_arrows_x"
+                        app:tint="#94A3B8" />
+
+                    <Switch
+                        android:id="@+id/checkboxGyroX"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:text="Inv X"
+                        android:textColor="#E2E8F0"
+                        android:textSize="12.5sp"
+                        tools:ignore="UseSwitchCompatOrMaterialXml" />
+
+                    <Switch
+                        android:id="@+id/checkboxGyroY"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="Inv Y"
+                        android:textColor="#E2E8F0"
+                        android:textSize="12.5sp"
+                        tools:ignore="UseSwitchCompatOrMaterialXml" />
+                </LinearLayout>
+
+                <!-- Gyro sensitivity -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="@drawable/bg_craze_chip_unselected"
+                        android:contentDescription="@string/preference_gyro_sensitivity_title"
+                        android:padding="6dp"
+                        android:src="@drawable/ic_px_speed"
+                        app:tint="#00E5A0" />
+
+                    <TextView
+                        android:id="@+id/editGyro_textView"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:singleLine="true"
+                        android:text="Sensitivity"
+                        android:textColor="#F1F5F9"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/editGyro_textView_percent"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_craze_chip_selected"
+                        android:minWidth="52dp"
+                        android:gravity="center"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="3dp"
+                        android:textColor="#00E5A0"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        tools:text="100%" />
+                </LinearLayout>
+
+                <com.kdt.CustomSeekbar
+                    android:id="@+id/editGyro_seekbar"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:layout_marginTop="4dp"
+                    android:max="@integer/gyro_speed_seekbar_max"
+                    android:min="@integer/gyro_speed_seekbar_min"
+                    android:progressTint="#00E5A0"
+                    android:thumbTint="#00E5A0"
+                    app:seekBarIncrement="@integer/gyro_speed_seekbar_increment" />
+            </LinearLayout>
 
         </LinearLayout>
 
