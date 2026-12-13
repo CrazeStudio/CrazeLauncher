@@ -95,7 +95,7 @@ public class Skin3DView extends View {
                 ? skinBmp.copy(Bitmap.Config.ARGB_8888, false)
                 : createDefaultSteveBitmap();
         Bitmap nextCape = (capeBmp != null && !capeBmp.isRecycled())
-                ? capeBmp.copy(Bitmap.Config.ARGB_8888, false)
+                ? LocalSkinManager.normalizeCapeBitmap(capeBmp)
                 : null;
         recycleResources();
         skinSheet = nextSkin;
@@ -104,6 +104,8 @@ public class Skin3DView extends View {
         rebuildFaces();
         invalidate();
     }
+
+public void setCameraAngle(float yaw, float pitch) { this.yawDeg = yaw; this.pitchDeg = Math.max(-45f, Math.min(45f, pitch)); invalidate(); }
 
     private void recycleResources() {
         for (Face f : faces) {
@@ -312,8 +314,8 @@ public class Skin3DView extends View {
         float[] p1 = rotateAroundX(x1, y1, z1, pivotY, pivotZ, ct, st);
         float[] p2 = rotateAroundX(x2, y2, z2, pivotY, pivotZ, ct, st);
         float[] p3 = rotateAroundX(x3, y3, z3, pivotY, pivotZ, ct, st);
-        float rny = ny * ct + nz * st;
-        float rnz = -ny * st + nz * ct;
+        float rny = ny * ct - nz * st;
+        float rnz = ny * st + nz * ct;
 
         faces.add(new Face(
                 p0[0], p0[1], p0[2],
@@ -326,8 +328,8 @@ public class Skin3DView extends View {
     private static float[] rotateAroundX(float x, float y, float z, float py, float pz, float ct, float st) {
         float dy = y - py;
         float dz = z - pz;
-        float ry = py + dy * ct + dz * st;
-        float rz = pz - dy * st + dz * ct;
+        float ry = py + dy * ct - dz * st;
+        float rz = pz + dy * st + dz * ct;
         return new float[]{x, ry, rz};
     }
 
