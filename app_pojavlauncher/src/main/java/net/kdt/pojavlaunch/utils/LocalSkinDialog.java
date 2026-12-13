@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Spinner;
@@ -136,6 +137,31 @@ final class LocalSkinDialog {
         Skin3DView preview = new Skin3DView(a);
         previewCard.addView(preview, new LinearLayout.LayoutParams(dp(a, 148), dp(a, 186)));
 
+        final boolean[] backView = {false};
+        LinearLayout previewTools = new LinearLayout(a);
+        previewTools.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams ptLp = new LinearLayout.LayoutParams(-1, -2);
+        ptLp.topMargin = dp(a, 6);
+        previewCard.addView(previewTools, ptLp);
+
+        TextView flipBtn = text(a, "Flip 3D", 11f, ACCENT, true);
+        flipBtn.setBackgroundResource(R.drawable.bg_craze_chip_unselected);
+        flipBtn.setPadding(dp(a, 10), dp(a, 4), dp(a, 10), dp(a, 4));
+        flipBtn.setClickable(true);
+        flipBtn.setFocusable(true);
+        flipBtn.setOnClickListener(v -> {
+            backView[0] = !backView[0];
+            preview.setCameraAngle(backView[0] ? 195f : 24f, -10f);
+        });
+        previewTools.addView(flipBtn);
+
+        ImageView capeThumb = new ImageView(a);
+        capeThumb.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        capeThumb.setVisibility(View.GONE);
+        LinearLayout.LayoutParams ctLp = new LinearLayout.LayoutParams(dp(a, 24), dp(a, 38));
+        ctLp.setMarginStart(dp(a, 8));
+        previewTools.addView(capeThumb, ctLp);
+
         TextView dims = text(a, "", 10.5f, muted, false);
         dims.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams dimsLp = new LinearLayout.LayoutParams(-2, -2);
@@ -226,6 +252,13 @@ final class LocalSkinDialog {
             Bitmap rawCape = hasCape ? BitmapFactory.decodeFile(cape.getAbsolutePath()) : null;
             boolean slim = rawSkin != null && LocalSkinManager.isSlimSkin(rawSkin);
             preview.setSkinAndCape(rawSkin, slim, rawCape);
+            if (hasCape && rawCape != null) {
+                capeThumb.setImageBitmap(LocalSkinManager.renderCapeFront(rawCape, dp(a, 24), dp(a, 38)));
+                capeThumb.setVisibility(View.VISIBLE);
+            } else {
+                capeThumb.setImageBitmap(null);
+                capeThumb.setVisibility(View.GONE);
+            }
             if (rawSkin != null) rawSkin.recycle();
             if (rawCape != null) rawCape.recycle();
 
@@ -271,7 +304,11 @@ final class LocalSkinDialog {
         AlertDialog dialog = new AlertDialog.Builder(a).setView(scroll).create();
         close.setOnClickListener(v -> dialog.dismiss());
         chooseSkin.setOnClickListener(v -> LocalSkinManager.launchSkinPicker(a, refresh));
-        chooseCape.setOnClickListener(v -> LocalSkinManager.launchCapePicker(a, refresh));
+        chooseCape.setOnClickListener(v -> LocalSkinManager.launchCapePicker(a, () -> {
+            refresh.run();
+            backView[0] = true;
+            preview.setCameraAngle(195f, -10f);
+        }));
         marketplaceBtn.setOnClickListener(v -> SkinMarketplaceDialog.show(a, activeAccount, refresh));
         clearSkin.setOnClickListener(v -> {
             LocalSkinManager.clearLocalSkin(a);
