@@ -35,6 +35,7 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
     private Switch mGyroSwitch, mGyroXSwitch, mGyroYSwitch, mGestureSwitch;
     private CustomSeekbar mGyroSensitivityBar, mMouseSpeedBar, mGestureDelayBar, mResolutionBar, mTransparencyBar;
     private TextView mGyroSensitivityText, mGyroSensitivityDisplayText, mMouseSpeedText, mGestureDelayText, mGestureDelayDisplayText, mResolutionText, mTransparencyText;
+    private View mGyroCard, mGyroDetails, mGestureDelayRow;
 
     private boolean mOriginalGyroEnabled, mOriginalGyroXEnabled, mOriginalGyroYEnabled, mOriginalGestureDisabled;
     private float mOriginalGyroSensitivity, mOriginalMouseSpeed, mOriginalResolution;
@@ -62,7 +63,6 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
     }
 
     private void bindLayout() {
-        // Bind layout elements
         mGyroSwitch = mDialogContent.findViewById(R.id.checkboxGyro);
         mGyroXSwitch = mDialogContent.findViewById(R.id.checkboxGyroX);
         mGyroYSwitch = mDialogContent.findViewById(R.id.checkboxGyroY);
@@ -81,6 +81,10 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
         mGestureDelayDisplayText = mDialogContent.findViewById(R.id.editGestureDelay_textView);
         mResolutionText = mDialogContent.findViewById(R.id.editResolution_textView_percent);
         mTransparencyText = mDialogContent.findViewById(R.id.buttonTransparency_textView_percent);
+
+        mGyroCard = mDialogContent.findViewById(R.id.quick_setting_gyro_card);
+        mGyroDetails = mDialogContent.findViewById(R.id.quick_setting_gyro_details);
+        mGestureDelayRow = mDialogContent.findViewById(R.id.quick_setting_gesture_delay_row);
     }
 
     private void setupListeners() {
@@ -152,7 +156,7 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
         setSeekTextMillisecond(mGestureDelayText, mGestureDelayBar.getProgress());
 
         mResolutionBar.setOnSeekBarChangeListener((SimpleSeekBarListener) (seekBar, progress, fromUser) -> {
-            PREF_SCALE_FACTOR = progress/100f;
+            PREF_SCALE_FACTOR = progress / 100f;
             mEditor.putInt("resolutionRatio", progress);
             setSeekTextPercent(mResolutionText, progress);
             onResolutionChanged();
@@ -168,7 +172,6 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
             setSeekTextPercent(mTransparencyText, progress);
             onButtonTransparencyChanged();
         });
-
 
         updateGyroVisibility(mOriginalGyroEnabled);
         updateGestureVisibility(mOriginalGestureDisabled);
@@ -188,27 +191,38 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
 
     private void updateGyroVisibility(boolean isEnabled) {
         int visibility = isEnabled ? View.VISIBLE : View.GONE;
-        mGyroXSwitch.setVisibility(visibility);
-        mGyroYSwitch.setVisibility(visibility);
-
-        mGyroSensitivityBar.setVisibility(visibility);
-        mGyroSensitivityText.setVisibility(visibility);
-        mGyroSensitivityDisplayText.setVisibility(visibility);
+        if (mGyroDetails != null) {
+            mGyroDetails.setVisibility(visibility);
+        } else {
+            mGyroXSwitch.setVisibility(visibility);
+            mGyroYSwitch.setVisibility(visibility);
+            mGyroSensitivityBar.setVisibility(visibility);
+            mGyroSensitivityText.setVisibility(visibility);
+            mGyroSensitivityDisplayText.setVisibility(visibility);
+        }
     }
 
     private void updateGyroCompatibility() {
         boolean isGyroAvailable = Tools.deviceSupportsGyro(mDialogContent.getContext());
         if (!isGyroAvailable) {
-            mGyroSwitch.setVisibility(View.GONE);
-            updateGestureVisibility(false);
+            if (mGyroCard != null) {
+                mGyroCard.setVisibility(View.GONE);
+            } else {
+                mGyroSwitch.setVisibility(View.GONE);
+                updateGyroVisibility(false);
+            }
         }
     }
 
     private void updateGestureVisibility(boolean isDisabled) {
         int visibility = isDisabled ? View.GONE : View.VISIBLE;
-        mGestureDelayBar.setVisibility(visibility);
-        mGestureDelayText.setVisibility(visibility);
-        mGestureDelayDisplayText.setVisibility(visibility);
+        if (mGestureDelayRow != null) {
+            mGestureDelayRow.setVisibility(visibility);
+        } else {
+            mGestureDelayBar.setVisibility(visibility);
+            mGestureDelayText.setVisibility(visibility);
+            mGestureDelayDisplayText.setVisibility(visibility);
+        }
     }
 
     private void removeListeners() {
@@ -234,8 +248,7 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
 
     /** Resets all settings to their original values */
     public void cancel() {
-        // Reset all settings if we were editing
-        if(isDisplaying()) {
+        if (isDisplaying()) {
             PREF_ENABLE_GYRO = mOriginalGyroEnabled;
             PREF_GYRO_INVERT_X = mOriginalGyroXEnabled;
             PREF_GYRO_INVERT_Y = mOriginalGyroYEnabled;
@@ -255,19 +268,9 @@ public abstract class QuickSettingSideDialog extends com.kdt.SideDialogView {
         disappear(true);
     }
 
-    /** Called when the resolution is changed. Use {@link LauncherPreferences#PREF_SCALE_FACTOR} */
     public abstract void onResolutionChanged();
 
-    /** Called when the gyro state is changed.
-     * Use {@link LauncherPreferences#PREF_ENABLE_GYRO}
-     * Use {@link LauncherPreferences#PREF_GYRO_INVERT_X}
-     * Use {@link LauncherPreferences#PREF_GYRO_INVERT_Y}
-     */
     public abstract void onGyroStateChanged();
 
-    /**
-     * Called when the button transparency state is changed. Use {@link LauncherPreferences#PREF_BUTTON_TRANSPARENCY}
-     */
     public abstract void onButtonTransparencyChanged();
-
 }
