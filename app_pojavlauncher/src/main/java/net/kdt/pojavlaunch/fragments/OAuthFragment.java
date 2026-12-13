@@ -20,8 +20,8 @@ public class OAuthFragment extends WebViewCompletionFragment {
 
     private final String mExtraCoreConstant;
 
-    protected OAuthFragment(String mTrackedUrl, String mAuthUrl, String mExtraCoreConstant) {
-        super(mTrackedUrl, mAuthUrl);
+    protected OAuthFragment(String mTrackedUrl, String mAuthUrl, String mExtraCoreConstant, String... extraTrackedUrls) {
+        super(mTrackedUrl, mAuthUrl, extraTrackedUrls);
         this.mExtraCoreConstant = mExtraCoreConstant;
     }
 
@@ -39,7 +39,7 @@ public class OAuthFragment extends WebViewCompletionFragment {
         Uri uri = Uri.parse(fullUrl);
         String error = uri.getQueryParameter(QUERY_ERROR_NAME);
         String code = uri.getQueryParameter(QUERY_OAUTH_CODE);
-        if(code == null) {
+        if(code == null || code.trim().isEmpty()) {
             activity.onBackPressed();
             // Access denied - means the user exited out of the oauth dialog. Just leave the fragment
             if(ERROR_ACCESS_DENIED.equals(error)) return;

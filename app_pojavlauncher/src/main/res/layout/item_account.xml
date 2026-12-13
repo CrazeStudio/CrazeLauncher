@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="14dp"
+    android:paddingHorizontal="10dp"
     android:background="@drawable/bg_craze_card_clickable">
 
     <fr.spse.extended_view.ExtendedTextView
@@ -15,13 +15,16 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:textSize="13.5sp"
+        android:textSize="13sp"
         android:textColor="@color/craze_text_primary"
         android:textStyle="bold"
         android:gravity="center_vertical"
-        android:drawablePadding="12dp"
-        app:drawableStartSize="26dp"
-        app:drawableEndSize="20dp"
+        android:singleLine="true"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:drawablePadding="8dp"
+        app:drawableStartSize="24dp"
+        app:drawableEndSize="18dp"
         tools:text="Player"
         tools:drawableStart="@drawable/ic_craze_logo"
         tools:ignore="RtlSymmetry" />
@@ -30,6 +33,7 @@
         android:id="@+id/delete_account_button"
         android:layout_width="36dp"
         android:layout_height="36dp"
+        android:layout_marginStart="6dp"
         android:background="@drawable/bg_craze_edit_btn"
         android:src="@drawable/ic_px_trash"
         app:tint="@color/craze_danger"

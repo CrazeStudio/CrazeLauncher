@@ -64,6 +64,8 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
 
         @Override
         public boolean onValueSet(String key, @NonNull String value) {
+            ExtraCore.removeValue(key);
+            if (value.trim().isEmpty()) return false;
             mLoginBarPaint.setColor(Color.WHITE);
             BackgroundLogin backgroundLogin = mAuthType.createAuth();
             backgroundLogin.createAccount(AccountSpinner.this, value);
@@ -75,6 +77,7 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
     private final ExtraListener<String> mMicrosoftLoginListener = new LoginExtraListener(AuthType.MICROSOFT);
     private final ExtraListener<String> mElyByLoginListener = new LoginExtraListener(AuthType.ELY_BY);
     private final ExtraListener<String[]> mMojangLoginListener = (key, value) -> {
+        ExtraCore.removeValue(key);
         try {
             Account account = Accounts.create(acc-> acc.username = value[0]);
             onLoginDone(account);
@@ -120,8 +123,6 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
         init();
     }
 
-
-
     private void init() {
         mAdapter = new Adapter(getContext());
         setAdapter(mAdapter);
@@ -145,7 +146,7 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
                 Accounts accounts = Accounts.load();
                 Tools.runOnUiThread(()->refresh(accounts));
             } catch (IOException e) {
-                 throw new RuntimeException(e);
+                throw new RuntimeException(e);
             }
         });
     }
@@ -173,11 +174,14 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
         // Wait until all tasks (including other possible login tasks) are done before
         // attempting to refresh the account.
         ProgressKeeper.waitUntilDone(()->{
-            // Reload the account data before attempting to refresh (what if it was already refreshed in the background?)
             Account refreshAccount = account.reload();
             if(refreshAccount == null) return;
             AuthType authType = refreshAccount.authType;
-            if(authType.requiresLogin() && System.currentTimeMillis() > refreshAccount.expiresAt) {
+            if(authType != null && authType.requiresLogin()
+                    && refreshAccount.refreshToken != null
+                    && !refreshAccount.refreshToken.isEmpty()
+                    && !"0".equals(refreshAccount.refreshToken)
+                    && System.currentTimeMillis() > refreshAccount.expiresAt) {
                 authType.createAuth().refreshAccount(this, refreshAccount);
             }
         });
@@ -191,59 +195,65 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
     protected void onDraw(@NonNull Canvas canvas) {
         super.onDraw(canvas);
         if (mLoginStep < mMaxSteps) {
-          float bottom = getHeight() - mLoginBarPaint.getStrokeWidth()/2;
+            float bottom = getHeight() - mLoginBarPaint.getStrokeWidth()/2;
             float lineFillPercent = (mLoginStep / mMaxSteps);
             canvas.drawLine(0, bottom, lineFillPercent * getWidth(), bottom, mLoginBarPaint);
         }
-        }
+    }
 
     @Override
     public void onLoginDone(Account account) {
-        mLoginStep = mMaxSteps;
-        invalidate();
+        Tools.runOnUiThread(() -> {
+            mLoginStep = mMaxSteps;
+            invalidate();
 
-        Toast.makeText(getContext(), R.string.main_login_done, Toast.LENGTH_SHORT).show();
-        Accounts.setCurrent(account);
-        reload();
+            Toast.makeText(getContext(), R.string.main_login_done, Toast.LENGTH_SHORT).show();
+            Accounts.setCurrent(account);
+            reload();
+        });
     }
-
 
     @Override
     public void onLoginError(Throwable errorMessage) {
-        mLoginBarPaint.setColor(Color.WHITE);
-        invalidate();
+        Tools.runOnUiThread(() -> {
+            mLoginBarPaint.setColor(Color.WHITE);
+            mLoginStep = mMaxSteps;
+            invalidate();
 
-        Context context = getContext();
-        if(!(context instanceof Activity)) return;
-        if(context instanceof LifecycleOwner) {
-            LifecycleOwner lifecycleOwner = (LifecycleOwner) context;
-            Lifecycle.State state = lifecycleOwner.getLifecycle().getCurrentState();
-            if(state != Lifecycle.State.RESUMED) return;
-        }
-
-        if(errorMessage instanceof PresentedException) {
-            PresentedException exception = (PresentedException) errorMessage;
-            Throwable cause = exception.getCause();
-            if(cause == null) {
-                Tools.dialog(context, context.getString(R.string.global_error), exception.toString(context));
-            }else {
-                Tools.showError(context, exception.toString(context), exception.getCause());
+            Context context = getContext();
+            if(!(context instanceof Activity)) return;
+            if(context instanceof LifecycleOwner) {
+                LifecycleOwner lifecycleOwner = (LifecycleOwner) context;
+                Lifecycle.State state = lifecycleOwner.getLifecycle().getCurrentState();
+                if(state != Lifecycle.State.RESUMED) return;
             }
-        }else {
-            Tools.showError(getContext(), errorMessage);
-        }
+
+            if(errorMessage instanceof PresentedException) {
+                PresentedException exception = (PresentedException) errorMessage;
+                Throwable cause = exception.getCause();
+                if(cause == null) {
+                    Tools.dialog(context, context.getString(R.string.global_error), exception.toString(context));
+                }else {
+                    Tools.showError(context, exception.toString(context), exception.getCause());
+                }
+            }else {
+                Tools.showError(getContext(), errorMessage);
+            }
+        });
     }
 
     @Override
     public void onLoginProgress(int step) {
-        mLoginStepAnimator.cancel();
-        mLoginStepAnimator.setFloatValues(mLoginStep, step);
-        mLoginStepAnimator.start();
+        Tools.runOnUiThread(() -> {
+            mLoginStepAnimator.cancel();
+            mLoginStepAnimator.setFloatValues(mLoginStep, step);
+            mLoginStepAnimator.start();
+        });
     }
 
     @Override
     public void setMaxLoginProgress(int max) {
-        mMaxSteps = max;
+        mMaxSteps = Math.max(1, max);
     }
 
     @Override
@@ -273,7 +283,6 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
     private class Adapter extends ArrayAdapter<Account> {
         private final HashMap<Integer, BitmapDrawable> mSkinHeadCache = new HashMap<>();
         private final LayoutInflater mInflater;
-
 
         public Adapter(@NonNull Context context) {
             super(context, R.layout.item_account);
@@ -305,15 +314,14 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
 
             ExtendedTextView textview = view.findViewById(R.id.account_item);
             ImageView deleteButton = view.findViewById(R.id.delete_account_button);
+            view.setOnClickListener(null);
+            view.setClickable(false);
 
             if(position == 0) {
-                // "Add account" button
                 Drawable plusDrawable = ResourcesCompat.getDrawable(resources, R.drawable.ic_craze_add, theme);
                 textview.setCompoundDrawables(plusDrawable, null, null, null);
                 textview.setText(R.string.main_add_account);
                 deleteButton.setVisibility(View.GONE);
-                // A direct add-account action in the home screen remains available even if this
-                // spinner row is already selected and Android therefore emits no selection event.
                 if(isDropDown && getSelectedItemPosition() == 0) {
                     view.setOnClickListener(v -> createAccount());
                 }
@@ -326,7 +334,6 @@ public class AccountSpinner extends AppCompatSpinner implements LoginListener, A
             }else {
                 deleteButton.setVisibility(View.GONE);
             }
-
 
             Account account = Objects.requireNonNull(getItem(position));
 
