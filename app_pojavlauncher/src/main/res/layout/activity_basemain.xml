@@ -170,12 +170,12 @@
 
 	</FrameLayout>
 
-	<ListView
+	<net.kdt.pojavlaunch.game.IngameMenuListView
 		android:id="@+id/main_navigation_view"
-		android:layout_width="224dp"
+		android:layout_width="64dp"
 		android:layout_height="match_parent"
 		android:layout_gravity="right"
-		android:background="#EE0E131B"
+		android:background="#000000"
 		android:clipToPadding="false"
 		android:divider="@null"
 		android:fitsSystemWindows="false"

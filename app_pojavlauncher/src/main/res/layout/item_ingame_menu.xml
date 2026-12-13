@@ -1,42 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Outer padding makes the row gap: ListView ignores margins on item roots. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:paddingVertical="3dp">
 
-    <LinearLayout
+    <net.kdt.pojavlaunch.game.IngameMenuIconView
+        android:id="@+id/ingame_menu_icon"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="42dp"
         android:background="@drawable/bg_craze_ingame_item"
         android:duplicateParentState="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="10dp"
-        android:paddingVertical="6dp">
+        android:padding="9dp"
+        android:scaleType="fitCenter"
+        tools:ignore="ContentDescription"
+        tools:src="@drawable/ic_sharp_settings_24" />
 
-        <ImageView
-            android:id="@+id/ingame_menu_icon"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:layout_marginEnd="12dp"
-            android:background="@drawable/bg_craze_ingame_icon"
-            android:padding="6dp"
-            android:scaleType="fitCenter"
-            tools:ignore="ContentDescription"
-            tools:src="@drawable/ic_sharp_settings_24" />
-
-        <TextView
-            android:id="@+id/ingame_menu_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            tools:text="Settings" />
-    </LinearLayout>
+    <!-- Hidden, but the adapter still needs it. -->
+    <TextView
+        android:id="@+id/ingame_menu_title"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone" />
 </FrameLayout>
