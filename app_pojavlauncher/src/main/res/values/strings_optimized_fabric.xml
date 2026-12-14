@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="optimized_fabric_title" translatable="false">OptimizedFabric</string>
+    <string name="optimized_fabric_description">Fabric with performance mods, installed for your version</string>
+    <string name="optimized_fabric_downloading">Downloading %1$s</string>
+    <string name="optimized_fabric_skipped">The instance was created, but these mods could not be installed for Minecraft %1$s:\n\n%2$s</string>
+</resources>

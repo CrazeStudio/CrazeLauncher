@@ -22,6 +22,7 @@ import net.kdt.pojavlaunch.PojavApplication;
 import git.artdeell.mojo.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.extra.ExtraCore;
+import net.kdt.pojavlaunch.instances.Instance;
 import net.kdt.pojavlaunch.instances.Instances;
 import net.kdt.pojavlaunch.modloaders.FabriclikeUtils;
 import net.kdt.pojavlaunch.modloaders.FabricVersion;
@@ -107,18 +108,29 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
         PojavApplication.sExecutorService.execute(this::performInstallation);
     }
 
+    /** Name given to the created instance. Subclasses may override. */
+    protected String getInstanceName(String gameVersion) {
+        return mFabriclikeUtils.getName();
+    }
+
+    /** Runs on a worker thread after the instance is created. Subclasses may add content to it. */
+    protected void onInstanceCreated(Instance instance, String gameVersion) throws IOException {
+    }
+
     private void performInstallation() {
         try {
-            String versionId = mFabriclikeUtils.install(mSelectedGameVersion, mSelectedLoaderVersion);
+            final String gameVersion = mSelectedGameVersion;
+            String versionId = mFabriclikeUtils.install(gameVersion, mSelectedLoaderVersion);
             if(versionId == null) {
                 getListenerProxy().onDataNotAvailable();
                 return;
             }
-            Instances.createInstance((i)->{
-                i.name = mFabriclikeUtils.getName();
+            Instance instance = Instances.createInstance((i)->{
+                i.name = getInstanceName(gameVersion);
                 i.icon = mFabriclikeUtils.getIconName();
                 i.versionId = versionId;
             }, versionId);
+            onInstanceCreated(instance, gameVersion);
             getListenerProxy().onDownloadFinished(null);
         }catch (IOException e) {
             Tools.showErrorRemote(e);

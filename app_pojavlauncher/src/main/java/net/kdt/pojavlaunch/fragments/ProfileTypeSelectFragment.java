@@ -2,6 +2,7 @@ package net.kdt.pojavlaunch.fragments;
 
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -26,9 +27,18 @@ public class ProfileTypeSelectFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        // Add the OptimizedFabric card just above the plain Fabric one
+        View fabricCard = view.findViewById(R.id.modded_profile_fabric);
+        ViewGroup cardList = (ViewGroup) fabricCard.getParent();
+        View optimizedCard = getLayoutInflater().inflate(R.layout.card_optimized_fabric, cardList, false);
+        cardList.addView(optimizedCard, cardList.indexOfChild(fabricCard));
+        optimizedCard.setOnClickListener(v -> Tools.swapFragment(requireActivity(),
+                OptimizedFabricInstallFragment.class, OptimizedFabricInstallFragment.TAG, null));
+
         int[] clickableIds = {
                 R.id.vanilla_profile,
                 R.id.optifine_profile,
+                R.id.optimized_fabric_profile,
                 R.id.modded_profile_fabric,
                 R.id.modded_profile_forge,
                 R.id.modded_profile_quilt,
