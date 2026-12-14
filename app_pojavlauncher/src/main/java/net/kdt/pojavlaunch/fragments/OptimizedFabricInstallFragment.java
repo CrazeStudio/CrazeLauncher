@@ -1,6 +1,7 @@
 package net.kdt.pojavlaunch.fragments;
 
 import android.app.Activity;
+import android.text.TextUtils;
 import android.util.Log;
 
 import com.kdt.mcgui.ProgressLayout;
@@ -91,7 +92,7 @@ public class OptimizedFabricInstallFragment extends FabriclikeInstallFragment {
                 if (activity.isFinishing()) return;
                 Tools.dialog(activity, activity.getString(R.string.optimized_fabric_title),
                         activity.getString(R.string.optimized_fabric_skipped, gameVersion,
-                                String.join("\n", skipped)));
+                                TextUtils.join("\n", skipped)));
             });
         }
     }
