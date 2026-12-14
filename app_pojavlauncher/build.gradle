@@ -73,7 +73,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "git.artdeell.mjlaunch"
+        applicationId "com.crazestudio.crazelauncher"
         minSdkVersion 21
         targetSdkVersion 34
         versionCode getDateSeconds()
@@ -103,8 +103,8 @@ android {
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.customDebug
-            resValue 'string', 'application_package', 'git.artdeell.mjlaunch.debug'
-            resValue 'string', 'storageProviderAuthorities', 'git.artdeell.mjlaunch.scoped.gamefolder.debug'
+            resValue 'string', 'application_package', 'com.crazestudio.crazelauncher.debug'
+            resValue 'string', 'storageProviderAuthorities', 'com.crazestudio.crazelauncher.scoped.gamefolder.debug'
         }
         proguard {
             initWith debug
@@ -124,8 +124,8 @@ android {
             // defaultConfig already set
             // multiDexEnabled = true
             // debuggable = true
-            resValue 'string', 'storageProviderAuthorities', 'git.artdeell.mjlaunch.scoped.gamefolder'
-            resValue 'string', 'application_package', 'git.artdeell.mjlaunch'
+            resValue 'string', 'storageProviderAuthorities', 'com.crazestudio.crazelauncher.scoped.gamefolder'
+            resValue 'string', 'application_package', 'com.crazestudio.crazelauncher'
         }
         gplay {
             initWith release
