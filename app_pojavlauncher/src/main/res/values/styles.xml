@@ -43,7 +43,10 @@
         <item name="preferenceStyle">@style/CrazePreference</item>
         <item name="checkBoxPreferenceStyle">@style/CrazePreference.CheckBox</item>
         <item name="switchPreferenceCompatStyle">@style/CrazePreference.Switch</item>
-        <item name="switchPreferenceStyle">@style/CrazePreference.Switch</item>
+        <!-- Plain SwitchPreference needs its own style: it looks up android:id/switch_widget,
+             while the Compat style inflates a layout with a different id, so the switch
+             never redrew and the setting looked dead. -->
+        <item name="switchPreferenceStyle">@style/CrazePreference.SwitchPlain</item>
         <item name="seekBarPreferenceStyle">@style/CrazePreference.SeekBar</item>
         <item name="dialogPreferenceStyle">@style/CrazePreference</item>
         <item name="editTextPreferenceStyle">@style/CrazePreference</item>
@@ -76,6 +79,12 @@
     </style>
 
     <style name="CrazePreference.Switch" parent="@style/Preference.SwitchPreferenceCompat.Material">
+        <item name="android:layout">@layout/craze_preference</item>
+        <item name="android:textColorPrimary">@color/craze_text_primary</item>
+        <item name="android:textColorSecondary">@color/craze_text_muted</item>
+    </style>
+
+    <style name="CrazePreference.SwitchPlain" parent="@style/Preference.SwitchPreference.Material">
         <item name="android:layout">@layout/craze_preference</item>
         <item name="android:textColorPrimary">@color/craze_text_primary</item>
         <item name="android:textColorSecondary">@color/craze_text_muted</item>
