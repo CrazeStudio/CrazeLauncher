@@ -725,6 +725,20 @@ public class ModInstallFragment extends Fragment {
         mInstallButton.setTextColor(color(enabled ? R.color.craze_on_accent : R.color.craze_text_muted));
     }
 
+    /**
+     * One clear popup (about 3.5 seconds) so the user knows the install really started.
+     */
+    private void showInstallingNotice(@NonNull Context appContext, @Nullable String name,
+                                      @Nullable String version, int missingDeps) {
+        StringBuilder msg = new StringBuilder("Installing ");
+        msg.append(name == null || name.isEmpty() ? "your download" : name);
+        if (version != null && !version.isEmpty()) msg.append(" (").append(version).append(")");
+        msg.append("\u2026\n\nYour download has started and is working in the background. ");
+        if (missingDeps > 0) msg.append("Required dependencies will be installed too. ");
+        msg.append("Please keep the launcher open until you see \"Installed\".");
+        Toast.makeText(appContext, msg.toString(), Toast.LENGTH_LONG).show();
+    }
+
     private void onInstallClicked() {
         final ModDetail detail = mDetail;
         final Row row = selectedRow();
@@ -739,6 +753,7 @@ public class ModInstallFragment extends Fragment {
         final ModCompat.Target target = mTarget;
 
         ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, 0, R.string.global_waiting);
+        showInstallingNotice(appContext, mItem.title, row.title, isPack ? 0 : mMissingDepCount);
         PojavApplication.sExecutorService.execute(() -> {
             try {
                 if (!isPack) {
