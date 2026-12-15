@@ -5,32 +5,33 @@
     android:layout_height="match_parent"
     android:orientation="horizontal"
     android:background="@color/settings_background"
-    android:padding="8dp">
+    android:padding="10dp">
 
     <!-- Left Sidebar: Category Deck -->
     <LinearLayout
         android:id="@+id/settings_sidebar"
-        android:layout_width="208dp"
+        android:layout_width="224dp"
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:background="@drawable/bg_craze_home_panel"
-        android:paddingHorizontal="10dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="8dp"
-        android:layout_marginEnd="8dp">
+        android:paddingHorizontal="12dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="10dp"
+        android:layout_marginEnd="10dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:layout_marginBottom="10dp">
+            android:layout_marginBottom="14dp"
+            android:paddingHorizontal="4dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="PREFERENCES"
                 android:textColor="@color/settings_text_primary"
-                android:textSize="13sp"
+                android:textSize="15sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.06" />
 
@@ -39,8 +40,8 @@
                 android:layout_height="wrap_content"
                 android:text="Configure launcher"
                 android:textColor="@color/settings_text_secondary"
-                android:textSize="9.5sp"
-                android:layout_marginTop="1dp" />
+                android:textSize="11sp"
+                android:layout_marginTop="2dp" />
         </LinearLayout>
 
         <ScrollView
@@ -58,150 +59,165 @@
                 <LinearLayout
                     android:id="@+id/category_video"
                     android:layout_width="match_parent"
-                    android:layout_height="38dp"
+                    android:layout_height="46dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="10dp"
+                    android:paddingHorizontal="12dp"
                     android:background="@drawable/bg_settings_category_active"
                     android:clickable="true"
                     android:focusable="true"
-                    android:layout_marginBottom="5dp">
+                    android:layout_marginBottom="6dp">
 
                     <ImageView
                         android:id="@+id/icon_video"
-                        android:layout_width="17dp"
-                        android:layout_height="17dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:src="@drawable/ic_px_image"
                         app:tint="@color/craze_accent" />
 
                     <TextView
                         android:id="@+id/text_video"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="11dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
                         android:text="Video &amp; Renderer"
                         android:textColor="@color/craze_accent"
-                        android:textSize="11.5sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/category_controls"
                     android:layout_width="match_parent"
-                    android:layout_height="38dp"
+                    android:layout_height="46dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="10dp"
+                    android:paddingHorizontal="12dp"
                     android:background="@drawable/bg_settings_category_inactive"
                     android:clickable="true"
                     android:focusable="true"
-                    android:layout_marginBottom="5dp">
+                    android:layout_marginBottom="6dp">
 
                     <ImageView
                         android:id="@+id/icon_controls"
-                        android:layout_width="17dp"
-                        android:layout_height="17dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:src="@drawable/ic_px_gamepad"
                         app:tint="@color/craze_text_muted" />
 
                     <TextView
                         android:id="@+id/text_controls"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="11dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
                         android:text="Control Settings"
                         android:textColor="@color/craze_text_muted"
-                        android:textSize="11.5sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/category_java"
                     android:layout_width="match_parent"
-                    android:layout_height="38dp"
+                    android:layout_height="46dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="10dp"
+                    android:paddingHorizontal="12dp"
                     android:background="@drawable/bg_settings_category_inactive"
                     android:clickable="true"
                     android:focusable="true"
-                    android:layout_marginBottom="5dp">
+                    android:layout_marginBottom="6dp">
 
                     <ImageView
                         android:id="@+id/icon_java"
-                        android:layout_width="17dp"
-                        android:layout_height="17dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:src="@drawable/ic_px_java"
                         app:tint="@color/craze_text_muted" />
 
                     <TextView
                         android:id="@+id/text_java"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="11dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
                         android:text="Java &amp; Memory"
                         android:textColor="@color/craze_text_muted"
-                        android:textSize="11.5sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/category_misc"
                     android:layout_width="match_parent"
-                    android:layout_height="38dp"
+                    android:layout_height="46dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="10dp"
+                    android:paddingHorizontal="12dp"
                     android:background="@drawable/bg_settings_category_inactive"
                     android:clickable="true"
                     android:focusable="true"
-                    android:layout_marginBottom="5dp">
+                    android:layout_marginBottom="6dp">
 
                     <ImageView
                         android:id="@+id/icon_misc"
-                        android:layout_width="17dp"
-                        android:layout_height="17dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:src="@drawable/ic_px_alt_sliders"
                         app:tint="@color/craze_text_muted" />
 
                     <TextView
                         android:id="@+id/text_misc"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="11dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
                         android:text="Miscellaneous"
                         android:textColor="@color/craze_text_muted"
-                        android:textSize="11.5sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/category_experimental"
                     android:layout_width="match_parent"
-                    android:layout_height="38dp"
+                    android:layout_height="46dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:paddingHorizontal="10dp"
+                    android:paddingHorizontal="12dp"
                     android:background="@drawable/bg_settings_category_inactive"
                     android:clickable="true"
                     android:focusable="true"
-                    android:layout_marginBottom="5dp">
+                    android:layout_marginBottom="6dp">
 
                     <ImageView
                         android:id="@+id/icon_experimental"
-                        android:layout_width="17dp"
-                        android:layout_height="17dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:src="@drawable/ic_px_experiment"
                         app:tint="@color/craze_text_muted" />
 
                     <TextView
                         android:id="@+id/text_experimental"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="9dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="11dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
                         android:text="Experimental"
                         android:textColor="@color/craze_text_muted"
-                        android:textSize="11.5sp"
+                        android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -214,21 +230,22 @@
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:background="@drawable/bg_settings_preference"
-            android:padding="7dp"
-            android:layout_marginTop="4dp">
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp"
+            android:layout_marginTop="6dp">
 
             <View
-                android:layout_width="6dp"
-                android:layout_height="6dp"
+                android:layout_width="7dp"
+                android:layout_height="7dp"
                 android:background="@drawable/bg_craze_status_online"
-                android:layout_marginEnd="7dp" />
+                android:layout_marginEnd="9dp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Settings auto-save"
                 android:textColor="@color/settings_text_secondary"
-                android:textSize="9.5sp" />
+                android:textSize="11sp" />
         </LinearLayout>
 
     </LinearLayout>
@@ -240,6 +257,6 @@
         android:layout_height="match_parent"
         android:layout_weight="1"
         android:background="@drawable/bg_craze_home_panel"
-        android:padding="6dp" />
+        android:padding="8dp" />
 
 </LinearLayout>

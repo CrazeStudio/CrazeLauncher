@@ -90,7 +90,9 @@
         <item name="android:textColorSecondary">@color/craze_text_muted</item>
     </style>
 
+    <!-- Sliders get the same card as every other row (they used to be flat and unstyled). -->
     <style name="CrazePreference.SeekBar" parent="@style/Preference.SeekBarPreference.Material">
+        <item name="android:layout">@layout/craze_preference_seekbar</item>
         <item name="android:textColorPrimary">@color/craze_text_primary</item>
         <item name="android:textColorSecondary">@color/craze_text_muted</item>
     </style>
