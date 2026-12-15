@@ -21,6 +21,12 @@ import java.util.Objects;
 
 @SuppressWarnings("unused")
 public class ApiHandler {
+    private static final String TAG = "ApiHandler";
+    private static final int CONNECT_TIMEOUT_MS = 20000;
+    // Project version lists (e.g. Sodium) are large; 15s was too short on slow mobile networks.
+    private static final int READ_TIMEOUT_MS = 60000;
+    private static final int MAX_ATTEMPTS = 2;
+
     public final String baseUrl;
     public final Map<String, String> additionalHeaders;
 
@@ -57,22 +63,34 @@ public class ApiHandler {
     }
 
     public static String getRaw(Map<String, String> headers, String url) {
-        Log.d("ApiHandler", url);
-        try {
-            HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
-            conn.setConnectTimeout(15000);
-            conn.setReadTimeout(15000);
-            conn.setRequestProperty("User-Agent", "CrazeLauncher/1.0 (Android)");
-            conn.setRequestProperty("Accept", "application/json");
-            addHeaders(conn, headers);
-            InputStream inputStream = conn.getInputStream();
-            String data = Tools.read(inputStream);
-            Log.d(ApiHandler.class.toString(), data);
-            inputStream.close();
-            conn.disconnect();
-            return data;
-        } catch (IOException e) {
-            e.printStackTrace();
+        Log.d(TAG, url);
+        for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+            HttpURLConnection conn = null;
+            try {
+                conn = (HttpURLConnection) new URL(url).openConnection();
+                conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
+                conn.setReadTimeout(READ_TIMEOUT_MS);
+                conn.setRequestProperty("User-Agent", "CrazeLauncher/1.0 (Android)");
+                conn.setRequestProperty("Accept", "application/json");
+                addHeaders(conn, headers);
+                int code = conn.getResponseCode();
+                if (code >= 400) {
+                    Log.e(TAG, "HTTP " + code + " for " + url);
+                    // Retry only on rate limiting / server errors
+                    if (code == 429 || code >= 500) continue;
+                    return null;
+                }
+                try (InputStream inputStream = conn.getInputStream()) {
+                    String data = Tools.read(inputStream);
+                    // Never log the body: version lists can be several MB.
+                    Log.d(TAG, "Received " + data.length() + " chars from " + url);
+                    return data;
+                }
+            } catch (IOException e) {
+                Log.e(TAG, "Request failed (attempt " + attempt + "/" + MAX_ATTEMPTS + ") for " + url, e);
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
         }
         return null;
     }
@@ -82,10 +100,11 @@ public class ApiHandler {
     }
 
     public static String postRaw(Map<String, String> headers, String url, String body) {
+        HttpURLConnection conn = null;
         try {
-            HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
-            conn.setConnectTimeout(15000);
-            conn.setReadTimeout(15000);
+            conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
+            conn.setReadTimeout(READ_TIMEOUT_MS);
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "application/json");
             conn.setRequestProperty("Accept", "application/json");
@@ -98,14 +117,13 @@ public class ApiHandler {
             outputStream.write(input, 0, input.length);
             outputStream.close();
 
-            InputStream inputStream = conn.getInputStream();
-            String data = Tools.read(inputStream);
-            inputStream.close();
-
-            conn.disconnect();
-            return data;
+            try (InputStream inputStream = conn.getInputStream()) {
+                return Tools.read(inputStream);
+            }
         } catch (IOException e) {
-            e.printStackTrace();
+            Log.e(TAG, "POST failed for " + url, e);
+        } finally {
+            if (conn != null) conn.disconnect();
         }
         return null;
     }
