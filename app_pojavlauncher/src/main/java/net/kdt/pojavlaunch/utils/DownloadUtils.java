@@ -15,6 +15,9 @@ import org.apache.commons.io.*;
 @SuppressWarnings("IOStreamConstructor")
 public class DownloadUtils {
     public static final String USER_AGENT = Tools.APP_NAME;
+    private static final int CONNECT_TIMEOUT_MS = 15000;
+    // A stalled connection used to hang forever (and keep the Install button on "Working...").
+    private static final int READ_TIMEOUT_MS = 30000;
 
     public static void download(String url, OutputStream os) throws IOException {
         download(new URL(url), os);
@@ -26,7 +29,8 @@ public class DownloadUtils {
             // System.out.println("Connecting: " + url.toString());
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestProperty("User-Agent", USER_AGENT);
-            conn.setConnectTimeout(10000);
+            conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
+            conn.setReadTimeout(READ_TIMEOUT_MS);
             conn.setDoInput(true);
             conn.connect();
             if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) {
@@ -67,22 +71,31 @@ public class DownloadUtils {
         FileUtils.ensureParentDirectory(outputFile);
 
         HttpURLConnection conn = (HttpURLConnection) new URL(urlInput).openConnection();
-        InputStream readStr = conn.getInputStream();
-        try (FileOutputStream fos = new FileOutputStream(outputFile)) {
-            int current;
-            int overall = 0;
-            int length = conn.getContentLength();
-
-            if (buffer == null) buffer = new byte[65535];
-
-            while ((current = readStr.read(buffer)) != -1) {
-                overall += current;
-                fos.write(buffer, 0, current);
-                monitor.updateProgress(overall, length);
+        try {
+            conn.setRequestProperty("User-Agent", USER_AGENT);
+            conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
+            conn.setReadTimeout(READ_TIMEOUT_MS);
+            int code = conn.getResponseCode();
+            if (code != HttpURLConnection.HTTP_OK) {
+                throw new IOException("Server returned HTTP " + code + " for " + urlInput);
             }
+            try (InputStream readStr = conn.getInputStream();
+                 FileOutputStream fos = new FileOutputStream(outputFile)) {
+                int current;
+                int overall = 0;
+                int length = conn.getContentLength();
+
+                if (buffer == null) buffer = new byte[65535];
+
+                while ((current = readStr.read(buffer)) != -1) {
+                    overall += current;
+                    fos.write(buffer, 0, current);
+                    monitor.updateProgress(overall, length);
+                }
+            }
+        } finally {
             conn.disconnect();
         }
-
     }
 
     public static <T> T downloadStringCached(String url, String cacheName, ParseCallback<T> parseCallback) throws IOException, ParseException{
@@ -166,6 +179,8 @@ public class DownloadUtils {
             urlConnection.setRequestMethod("HEAD");
             urlConnection.setDoInput(false);
             urlConnection.setDoOutput(false);
+            urlConnection.setConnectTimeout(CONNECT_TIMEOUT_MS);
+            urlConnection.setReadTimeout(READ_TIMEOUT_MS);
             urlConnection.connect();
             int responseCode = urlConnection.getResponseCode();
             if(responseCode >= 200 && responseCode <= 299) return urlConnection.getContentLength();
@@ -215,4 +230,3 @@ public class DownloadUtils {
         }
     }
 }
-
