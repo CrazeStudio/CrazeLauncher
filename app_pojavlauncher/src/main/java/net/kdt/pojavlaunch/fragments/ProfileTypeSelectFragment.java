@@ -3,6 +3,7 @@ package net.kdt.pojavlaunch.fragments;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -28,10 +29,16 @@ public class ProfileTypeSelectFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         // Add the OptimizedFabric card just above the plain Fabric one
-        View fabricCard = view.findViewById(R.id.modded_profile_fabric);
-        ViewGroup cardList = (ViewGroup) fabricCard.getParent();
+        View anchor = view.findViewById(R.id.modded_profile_fabric);
+        ViewGroup cardList = (ViewGroup) anchor.getParent();
+        // In landscape, Fabric sits inside a two-column row: insert above the whole row instead
+        if (cardList instanceof LinearLayout
+                && ((LinearLayout) cardList).getOrientation() == LinearLayout.HORIZONTAL) {
+            anchor = cardList;
+            cardList = (ViewGroup) anchor.getParent();
+        }
         View optimizedCard = getLayoutInflater().inflate(R.layout.card_optimized_fabric, cardList, false);
-        cardList.addView(optimizedCard, cardList.indexOfChild(fabricCard));
+        cardList.addView(optimizedCard, cardList.indexOfChild(anchor));
         optimizedCard.setOnClickListener(v -> Tools.swapFragment(requireActivity(),
                 OptimizedFabricInstallFragment.class, OptimizedFabricInstallFragment.TAG, null));
 
