@@ -111,7 +111,10 @@ public class ModrinthApi implements ModpackApi{
 
     @Override
     public ModDetail getModDetails(ModItem item) {
-        JsonArray response = mApiHandler.get(String.format("project/%s/version", item.id), JsonArray.class);
+        // Changelogs make the version list several times larger and are never shown, so skip them.
+        HashMap<String, Object> versionQuery = new HashMap<>();
+        versionQuery.put("include_changelog", "false");
+        JsonArray response = mApiHandler.get(String.format("project/%s/version", item.id), versionQuery, JsonArray.class);
         if(response == null) return null;
         int responseSize = response.size();
         String[] names = new String[response.size()];
