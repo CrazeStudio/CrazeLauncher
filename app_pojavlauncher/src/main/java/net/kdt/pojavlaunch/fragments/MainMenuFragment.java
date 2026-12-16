@@ -77,7 +77,7 @@ public class MainMenuFragment extends Fragment {
         }
         if (navInstances != null) {
             CrazeAnimationUtils.attachTouchFeedback(navInstances);
-            navInstances.setOnClickListener(v -> Tools.swapFragment(requireActivity(), InstanceManagementFragment.class, InstanceManagementFragment.TAG, null));
+            navInstances.setOnClickListener(v -> safeSwapFragment(InstanceManagementFragment.class, InstanceManagementFragment.TAG, null));
         }
         if (navMods != null) {
             CrazeAnimationUtils.attachTouchFeedback(navMods);
@@ -89,7 +89,7 @@ public class MainMenuFragment extends Fragment {
         }
         if (navSettings != null) {
             CrazeAnimationUtils.attachTouchFeedback(navSettings);
-            navSettings.setOnClickListener(v -> Tools.swapFragment(requireActivity(), LauncherPreferenceFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG, null));
+            navSettings.setOnClickListener(v -> safeSwapFragment(LauncherPreferenceFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG, null));
         }
 
         if (moreButton != null) {
@@ -134,7 +134,7 @@ public class MainMenuFragment extends Fragment {
         View systemCard = view.findViewById(R.id.system_settings_card);
         if (systemCard != null) {
             CrazeAnimationUtils.attachTouchFeedback(systemCard);
-            systemCard.setOnClickListener(v -> Tools.swapFragment(requireActivity(),
+            systemCard.setOnClickListener(v -> safeSwapFragment(
                     LauncherPreferenceFragment.class, LauncherActivity.SETTING_FRAGMENT_TAG, null));
         }
 
@@ -163,7 +163,7 @@ public class MainMenuFragment extends Fragment {
 
         if (mCardNewInstance != null) {
             CrazeAnimationUtils.attachTouchFeedback(mCardNewInstance);
-            mCardNewInstance.setOnClickListener(v -> Tools.swapFragment(requireActivity(), ProfileTypeSelectFragment.class, ProfileTypeSelectFragment.TAG, null));
+            mCardNewInstance.setOnClickListener(v -> safeSwapFragment(ProfileTypeSelectFragment.class, ProfileTypeSelectFragment.TAG, null));
         }
 
         if (mCardModsDirect != null) {
@@ -179,6 +179,13 @@ public class MainMenuFragment extends Fragment {
         CrazeAnimationUtils.attachTouchFeedbackRecursively(view);
         CrazeAnimationUtils.playLauncherIntro(view);
         mHeroLoops = CrazeAnimationUtils.startHeroLoops(view);
+    }
+
+    private void safeSwapFragment(Class<? extends androidx.fragment.app.Fragment> fragmentClass, String tag, Bundle args) {
+        if (!isAdded()) return;
+        androidx.fragment.app.FragmentManager manager = getParentFragmentManager();
+        if (manager.isStateSaved() || manager.findFragmentById(R.id.container_fragment) != this) return;
+        Tools.swapFragment(requireActivity(), fragmentClass, tag, args);
     }
 
     private void showMoreMenu(View anchor) {
@@ -241,7 +248,7 @@ public class MainMenuFragment extends Fragment {
         Bundle args = new Bundle();
         args.putString(SearchModFragment.ARG_PROJECT_TYPE, projectType);
         args.putBoolean(SearchModFragment.ARG_IS_MODPACK, "modpack".equals(projectType));
-        Tools.swapFragment(requireActivity(), SearchModFragment.class, SearchModFragment.TAG, args);
+        safeSwapFragment(SearchModFragment.class, SearchModFragment.TAG, args);
     }
 
     private void showDownloadsMenu() {
@@ -305,6 +312,7 @@ public class MainMenuFragment extends Fragment {
             mHeroLoops.cancel();
             mHeroLoops = null;
         }
+        mVersionSpinner = null;
         super.onDestroyView();
     }
 
