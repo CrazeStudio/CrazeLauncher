@@ -166,7 +166,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         // Make keyboard pan the activity so the user sees what they're typing
         ViewCompat.setOnApplyWindowInsetsListener(getWindow().getDecorView(), (view, insets) -> {
             if(launcherGLView.mSurface == null)
-                return insets;
+                return ViewCompat.onApplyWindowInsets(view, insets);
             if(!insets.isVisible(WindowInsetsCompat.Type.ime())){
                 launcherGLView.mSurface.setTranslationY(0f);
                 launcherGLView.mCursorView.setTranslationY(0f);
@@ -174,13 +174,13 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                 if(androidCompat) {
                     // AndroidX keeps SystemUI visible for some reason after IME session
                     view.postDelayed(() -> {
-                        view.setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN);
+                        view.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN);
                     }, 150);
                 }
-                return insets;
+                return ViewCompat.onApplyWindowInsets(view, insets);
             }
             if(mForcedPanningHeight == 0 && !LauncherPreferences.PREF_KEYBOARD_AUTOPANNING)
-                return insets;
+                return ViewCompat.onApplyWindowInsets(view, insets);
             mImeHeight = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
             int translationY;
             // Autopanning (if keyboardPan wasn't clicked)
@@ -195,7 +195,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                 translationY = mForcedPanningHeight == -1 ? mImeHeight : Math.max(0, Math.min(mImeHeight, mImeHeight - mForcedPanningHeight));
             launcherGLView.mSurface.setTranslationY(-translationY);
             launcherGLView.mCursorView.setTranslationY(-translationY);
-            return insets;
+            return ViewCompat.onApplyWindowInsets(view, insets);
         });
 
         ingameControlsEditorArrayAdapter = new ArrayAdapter<>(this,
@@ -472,6 +472,18 @@ navDrawer.setBackgroundColor(0xF20B0E14);
         if(mLoadingScreen != null && !(PLATFORM instanceof DummyBackend)) hideLoadingScreen();
         if(launcherGLView != null)  // Useful when backing out of the app
             Tools.MAIN_HANDLER.postDelayed(() -> launcherGLView.refreshSize(), 500);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            Tools.setInsetsMode(this, setFullscreen(), shouldIgnoreNotch());
+            onInsetsApplied();
+            if (launcherGLView != null) {
+                launcherGLView.post(() -> launcherGLView.refreshSize());
+            }
+        }
     }
 
     @Override
