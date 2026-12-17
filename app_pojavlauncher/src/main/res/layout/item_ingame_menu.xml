@@ -3,16 +3,18 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingVertical="3dp">
+    android:paddingHorizontal="4dp"
+    android:paddingVertical="4dp">
 
     <net.kdt.pojavlaunch.game.IngameMenuIconView
         android:id="@+id/ingame_menu_icon"
         android:layout_width="match_parent"
-        android:layout_height="42dp"
+        android:layout_height="48dp"
         android:background="@drawable/bg_craze_ingame_item"
         android:duplicateParentState="true"
-        android:padding="9dp"
+        android:padding="10dp"
         android:scaleType="fitCenter"
+        android:visibility="visible"
         tools:ignore="ContentDescription"
         tools:src="@drawable/ic_sharp_settings_24" />
 

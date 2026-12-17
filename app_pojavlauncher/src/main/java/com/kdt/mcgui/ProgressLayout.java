@@ -10,6 +10,7 @@ import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -116,7 +117,7 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
         mPanel.setClickable(true);
         mPanel.setElevation(dp(10));
         mPanel.addView(content);
-        int width = Math.min(dp(320), getResources().getDisplayMetrics().widthPixels - dp(24));
+        int width = Math.min(dp(340), getResources().getDisplayMetrics().widthPixels - dp(24));
         LayoutParams panelParams = new LayoutParams(width, -2, Gravity.TOP | Gravity.END);
         panelParams.setMargins(dp(12), dp(52), dp(12), dp(12));
         addView(mPanel, panelParams);
@@ -126,10 +127,13 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
         mButton.setGravity(Gravity.CENTER);
         mButton.setPadding(dp(8), 0, dp(8), 0);
         mButton.setMinWidth(dp(40));
-        Drawable icon = ContextCompat.getDrawable(getContext(), R.drawable.ic_craze_download).mutate();
-        icon.setTint(primary());
-        icon.setBounds(0, 0, dp(22), dp(22));
-        mButton.setCompoundDrawables(icon, null, null, null);
+        Drawable baseIcon = ContextCompat.getDrawable(getContext(), R.drawable.ic_craze_download);
+        if (baseIcon != null) {
+            Drawable icon = baseIcon.mutate();
+            icon.setTint(primary());
+            icon.setBounds(0, 0, dp(22), dp(22));
+            mButton.setCompoundDrawables(icon, null, null, null);
+        }
         mButton.setContentDescription("Downloads");
         mButton.setOnClickListener(v -> setOpen(mPanel.getVisibility() != VISIBLE));
 
@@ -139,7 +143,9 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
                         @Override
                         public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f,
                                                           @NonNull View v, @Nullable Bundle state) {
-                            if (f instanceof MainMenuFragment) attachToHome((ViewGroup) v);
+                            if (f instanceof MainMenuFragment && v instanceof ViewGroup) {
+                                attachToHome((ViewGroup) v);
+                            }
                             setOpen(false);
                         }
                     }, false);
@@ -151,17 +157,18 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
     /** Adds the icon as a real child of the header row, so it cannot overlap anything. */
     private void attachToHome(ViewGroup home) {
         View spinner = home.findViewById(R.id.account_spinner);
-        if (spinner == null) return;
-        if (mButton.getParent() != null) ((ViewGroup) mButton.getParent()).removeView(mButton);
+        if (spinner == null || !(spinner.getParent() instanceof ViewGroup)) return;
+        if (mButton.getParent() instanceof ViewGroup) {
+            ((ViewGroup) mButton.getParent()).removeView(mButton);
+        }
         ViewGroup accountCard = (ViewGroup) spinner.getParent();
+        if (!(accountCard.getParent() instanceof ViewGroup)) return;
         ViewGroup row = (ViewGroup) accountCard.getParent();
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, dp(40));
         if (row instanceof LinearLayout && row.getChildAt(0) instanceof TextView) {
-            // Landscape: between the "Home" heading and the account card.
             params.setMarginEnd(dp(8));
             row.addView(mButton, row.indexOfChild(accountCard), params);
         } else {
-            // Portrait: at the right end of the app name row.
             ViewGroup header = null;
             for (int i = 0; i < home.getChildCount(); i++) {
                 if (home.getChildAt(i) instanceof ViewGroup) { header = (ViewGroup) home.getChildAt(i); break; }
@@ -180,18 +187,20 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        // Cover the whole screen as an overlay instead of reserving a bottom strip.
         ViewGroup.LayoutParams params = getLayoutParams();
         if (params instanceof ConstraintLayout.LayoutParams) {
             params.height = 0;
             ((ConstraintLayout.LayoutParams) params).topToTop = ConstraintLayout.LayoutParams.PARENT_ID;
             setLayoutParams(params);
-            View container = ((View) getParent()).findViewById(R.id.container_fragment);
-            if (container != null) {
-                ConstraintLayout.LayoutParams c = (ConstraintLayout.LayoutParams) container.getLayoutParams();
-                c.bottomToTop = ConstraintLayout.LayoutParams.UNSET;
-                c.bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID;
-                container.setLayoutParams(c);
+            ViewParent parent = getParent();
+            if (parent instanceof View) {
+                View container = ((View) parent).findViewById(R.id.container_fragment);
+                if (container != null && container.getLayoutParams() instanceof ConstraintLayout.LayoutParams) {
+                    ConstraintLayout.LayoutParams c = (ConstraintLayout.LayoutParams) container.getLayoutParams();
+                    c.bottomToTop = ConstraintLayout.LayoutParams.UNSET;
+                    c.bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID;
+                    container.setLayoutParams(c);
+                }
             }
         }
         setVisibility(VISIBLE);
@@ -297,6 +306,7 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
             top.addView(pause);
 
             bar = new ProgressBar(getContext(), null, android.R.attr.progressBarStyleHorizontal);
+            bar.setMax(100);
             bar.setProgressTintList(ColorStateList.valueOf(ACCENT));
             bar.setIndeterminateTintList(ColorStateList.valueOf(ACCENT));
             detail = text("", 11, primary());
@@ -323,8 +333,7 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
             post(() -> {
                 String message = "";
                 if (resid != -1) message = getContext().getString(resid, va);
-                else if (va.length > 0 && va[0] != null) message = (String) va[0];
-                // Only the file downloader supports pausing.
+                else if (va != null && va.length > 0 && va[0] != null) message = String.valueOf(va[0]);
                 boolean pausable = resid == R.string.newerdl_downloading_files_size
                         || resid == R.string.newerdl_downloading_files_count;
                 boolean paused = pausable && DownloadFileTask.sPaused;
@@ -332,9 +341,10 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
                 pause.setText(paused ? "Resume" : "Pause");
                 bar.setIndeterminate(progress < 0);
                 if (progress >= 0) {
-                    bar.setProgress(progress);
-                    title.setText(nameOf(key) + "  " + progress + "%");
-                    mButton.setText(progress + "%");
+                    int clamped = Math.min(100, progress);
+                    bar.setProgress(clamped);
+                    title.setText(nameOf(key) + "  " + clamped + "%");
+                    mButton.setText(clamped + "%");
                 }
                 detail.setText(paused ? "Paused" : message);
             });
@@ -346,7 +356,7 @@ public class ProgressLayout extends FrameLayout implements TaskCountListener {
                 active = false;
                 mButton.setText("");
                 pause.setVisibility(GONE);
-                if (pause.getText().equals("Resume")) DownloadFileTask.sPaused = false;
+                if ("Resume".contentEquals(pause.getText())) DownloadFileTask.sPaused = false;
                 if (key.equals(AUTHENTICATE) || key.equals(DOWNLOAD_VERSION_LIST)) {
                     mList.removeView(view);
                 } else {

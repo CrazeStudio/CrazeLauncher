@@ -2,8 +2,9 @@ package net.kdt.pojavlaunch.prefs.screens;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.res.Configuration;
+import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.view.View;
@@ -24,30 +25,20 @@ public abstract class LauncherBasePreferenceFragment extends PreferenceFragmentC
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        boolean isLandscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-        view.setBackgroundColor(getResources().getColor(R.color.background_app));
+        view.setBackgroundColor(Color.TRANSPARENT);
         super.onViewCreated(view, savedInstanceState);
 
         setDivider(new ColorDrawable(getResources().getColor(R.color.craze_border)));
-        setDividerHeight((int) (1 * getResources().getDisplayMetrics().density));
+        setDividerHeight(Math.max(1, Math.round(getResources().getDisplayMetrics().density)));
 
         RecyclerView listView = getListView();
         if (listView != null) {
-            listView.setBackgroundColor(getResources().getColor(R.color.background_app));
+            // Keep transparent so all settings visually merge inside the parent panel card.
+            listView.setBackgroundColor(Color.TRANSPARENT);
+            listView.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
             float density = getResources().getDisplayMetrics().density;
-            int screenWidth = getResources().getDisplayMetrics().widthPixels;
-            int availableWidth = screenWidth;
-            // The landscape Settings deck reserves a fixed sidebar; center the actual content
-            // in the remaining pane instead of letting preference rows span ultra-wide screens.
-            if (isLandscape && getParentFragment() != null) {
-                availableWidth -= (int) (254 * density);
-            }
-            int maxContentWidth = (int) (720 * density);
-            int paddingSide = availableWidth > maxContentWidth
-                    ? Math.max((int) (16 * density), (availableWidth - maxContentWidth) / 2)
-                    : (int) (16 * density);
-            int paddingTopBottom = (int) (10 * density);
-            listView.setPadding(paddingSide, paddingTopBottom, paddingSide, paddingTopBottom);
+            int paddingTopBottom = Math.round(6 * density);
+            listView.setPadding(0, paddingTopBottom, 0, paddingTopBottom);
             listView.setClipToPadding(false);
         }
 
@@ -71,7 +62,10 @@ public abstract class LauncherBasePreferenceFragment extends PreferenceFragmentC
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences p, String s) {
-        LauncherPreferences.loadPreferences(getContext());
+        Context context = getContext();
+        if (context != null) {
+            LauncherPreferences.loadPreferences(context);
+        }
     }
 
     protected Preference requirePreference(CharSequence key) {

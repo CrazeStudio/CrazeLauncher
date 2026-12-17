@@ -6,10 +6,16 @@
     <dimen name="craze_home_account_width">132dp</dimen>
     <dimen name="craze_home_play_width">72dp</dimen>
 
-    <!-- Landscape home (the launcher is landscape-only) -->
+    <!-- Landscape home (phones) -->
     <dimen name="craze_land_sidebar_width">124dp</dimen>
     <dimen name="craze_land_dock_width">236dp</dimen>
-    <dimen name="craze_nav_item_height">40dp</dimen>
+    <dimen name="craze_nav_item_height">44dp</dimen>
     <dimen name="craze_icon_button">40dp</dimen>
-    <dimen name="craze_button_height">40dp</dimen>
+    <dimen name="craze_button_height">42dp</dimen>
+
+    <!-- Responsive settings, dialogs, loading screen & in-game menu -->
+    <dimen name="craze_settings_sidebar_width">224dp</dimen>
+    <dimen name="craze_side_dialog_width">312dp</dimen>
+    <dimen name="craze_loading_padding_horizontal">24dp</dimen>
+    <dimen name="craze_ingame_menu_width">64dp</dimen>
 </resources>

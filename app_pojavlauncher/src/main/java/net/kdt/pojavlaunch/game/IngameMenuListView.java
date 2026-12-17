@@ -10,11 +10,10 @@ import android.widget.ListView;
 import git.artdeell.mojo.R;
 
 /**
- * Black drawer list. Narrow for the icon-only game menu,
- * wide for the text list used by the controls editor.
+ * Dark drawer list. Scales responsively for the icon-only game menu,
+ * wider for the text list used by the controls editor.
  */
 public class IngameMenuListView extends ListView {
-    private static final int ICON_WIDTH_DP = 64;
     private static final int TEXT_WIDTH_DP = 224;
 
     public IngameMenuListView(Context context, AttributeSet attrs) {
@@ -23,7 +22,7 @@ public class IngameMenuListView extends ListView {
 
     @Override
     public void setBackgroundColor(int ignored) {
-        super.setBackgroundColor(Color.BLACK);
+        super.setBackgroundColor(Color.parseColor("#E60B0E14"));
     }
 
     @Override
@@ -31,10 +30,12 @@ public class IngameMenuListView extends ListView {
         super.onLayout(changed, l, t, r, b);
         View first = getChildAt(0);
         if (first == null) return;
-        boolean iconsOnly = first.findViewById(R.id.ingame_menu_icon) != null;
-        int dp = iconsOnly ? ICON_WIDTH_DP : TEXT_WIDTH_DP;
-        int width = Math.round(dp * getResources().getDisplayMetrics().density);
         ViewGroup.LayoutParams params = getLayoutParams();
+        if (params == null) return;
+        boolean iconsOnly = first.findViewById(R.id.ingame_menu_icon) != null;
+        int width = iconsOnly
+                ? getResources().getDimensionPixelSize(R.dimen.craze_ingame_menu_width)
+                : Math.round(TEXT_WIDTH_DP * getResources().getDisplayMetrics().density);
         if (params.width != width) {
             params.width = width;
             post(this::requestLayout);

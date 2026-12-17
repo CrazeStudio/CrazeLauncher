@@ -2,14 +2,14 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/settings_background">
+    android:background="@color/settings_background"
+    android:padding="12dp">
 
     <FrameLayout
         android:id="@+id/settings_content_frame"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@drawable/bg_craze_home_panel"
         android:clipToPadding="false"
-        android:paddingHorizontal="4dp"
-        android:paddingTop="4dp"
-        android:paddingBottom="8dp" />
+        android:paddingVertical="6dp" />
 </FrameLayout>

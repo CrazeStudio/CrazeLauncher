@@ -1,131 +1,149 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/crazerecorder_dialog_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="#F20B0E14"
     android:orientation="vertical"
-    android:padding="@dimen/padding_moderate">
+    android:padding="12dp">
 
     <!-- Status & Action Card -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_crazerecorder_card"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_craze_home_panel"
         android:orientation="vertical"
-        android:layout_marginBottom="12dp">
+        android:padding="14dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <ImageView
                 android:id="@+id/crazerecorder_status_icon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/ic_crazerecorder"
-                android:contentDescription="@string/crazer_recorder_title" />
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_craze_chip_unselected"
+                android:contentDescription="@string/crazer_recorder_title"
+                android:padding="8dp"
+                android:src="@drawable/ic_crazerecorder" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="10dp">
+                android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/crazerecorder_status_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/crazer_recorder_status_idle"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp"
+                    android:textColor="#F1F5F9"
+                    android:textSize="15.5sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/crazerecorder_status_timer"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="monospace"
                     android:text="00:00:00"
-                    android:textColor="#AAAAAA"
+                    android:textColor="#00E5A0"
                     android:textSize="13sp"
-                    android:fontFamily="monospace" />
+                    android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Big Start / Stop Button -->
+        <!-- Primary Start / Stop Button -->
         <Button
             android:id="@+id/crazerecorder_btn_main_action"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="12dp"
-            android:backgroundTint="#606060"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:backgroundTint="#00E5A0"
+            android:minHeight="48dp"
             android:text="@string/crazer_recorder_start"
-            android:textColor="#FFFFFF"
+            android:textAllCaps="false"
+            android:textColor="#0B0E14"
+            android:textSize="14.5sp"
             android:textStyle="bold" />
 
         <!-- Pause / Resume secondary button (Visible when recording) -->
         <Button
             android:id="@+id/crazerecorder_btn_pause_action"
             android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:layout_marginTop="6dp"
-            android:visibility="gone"
-            android:backgroundTint="#333333"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#1E293B"
+            android:minHeight="44dp"
             android:text="@string/crazer_recorder_pause"
-            android:textColor="#FFFFFF" />
+            android:textAllCaps="false"
+            android:textColor="#F1F5F9"
+            android:textSize="13.5sp"
+            android:visibility="gone" />
 
         <!-- Clean Minecraft Screenshot Button -->
         <Button
             android:id="@+id/crazerecorder_btn_screenshot"
             android:layout_width="match_parent"
-            android:layout_height="42dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:backgroundTint="#5D5D5D"
-            android:text="@string/crazer_recorder_take_screenshot"
-            android:textColor="#FFFFFF"
+            android:backgroundTint="#1E293B"
+            android:drawablePadding="8dp"
             android:drawableStart="@drawable/ic_craze_screenshot"
-            android:drawablePadding="8dp" />
+            android:minHeight="44dp"
+            android:paddingHorizontal="14dp"
+            android:text="@string/crazer_recorder_take_screenshot"
+            android:textAllCaps="false"
+            android:textColor="#F1F5F9"
+            android:textSize="13.5sp" />
     </LinearLayout>
 
     <!-- Recording Controls & Gameplay Settings Card -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_crazerecorder_card"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_craze_home_panel"
         android:orientation="vertical"
-        android:layout_marginBottom="12dp">
+        android:padding="14dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="RECORDING BEHAVIOR"
-            android:textColor="#80FFFFFF"
-            android:textSize="11sp"
-            android:textStyle="bold"
+            android:layout_marginBottom="8dp"
             android:letterSpacing="0.08"
-            android:layout_marginBottom="8dp" />
+            android:text="RECORDING BEHAVIOR"
+            android:textColor="#00E5A0"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
 
         <!-- Exclude Controls Switch -->
         <Switch
             android:id="@+id/crazerecorder_switch_exclude_controls"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="48dp"
+            android:minHeight="46dp"
             android:text="@string/crazer_recorder_exclude_controls"
-            android:textColor="#FFFFFF"
+            android:textColor="#F1F5F9"
             android:textSize="14sp"
+            android:textStyle="bold"
             tools:ignore="UseSwitchCompatOrMaterialXml" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="-4dp"
-            android:layout_marginBottom="6dp"
+            android:layout_marginBottom="10dp"
             android:text="@string/crazer_recorder_exclude_controls_desc"
-            android:textColor="#888888"
+            android:textColor="#94A3B8"
             android:textSize="12sp" />
 
         <!-- Opacity Option Row -->
@@ -133,23 +151,27 @@
             android:id="@+id/crazerecorder_layout_opacity"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:layout_marginBottom="10dp"
             android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
+            android:orientation="horizontal">
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:text="@string/crazer_recorder_control_opacity"
-                android:textColor="#DDDDDD"
-                android:textSize="13sp" />
+                android:textColor="#E2E8F0"
+                android:textSize="13.5sp" />
 
             <Spinner
                 android:id="@+id/crazerecorder_spinner_opacity"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:backgroundTint="#FFFFFF"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_craze_chip_unselected"
+                android:backgroundTint="#F1F5F9"
+                android:minHeight="44dp"
+                android:minWidth="104dp"
                 android:popupTheme="@android:style/ThemeOverlay.Material.Dark" />
         </LinearLayout>
 
@@ -158,19 +180,19 @@
             android:id="@+id/crazerecorder_switch_mic"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="48dp"
+            android:minHeight="46dp"
             android:text="@string/crazer_recorder_mic"
-            android:textColor="#FFFFFF"
+            android:textColor="#F1F5F9"
             android:textSize="14sp"
+            android:textStyle="bold"
             tools:ignore="UseSwitchCompatOrMaterialXml" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="-4dp"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="10dp"
             android:text="@string/crazer_recorder_mic_desc"
-            android:textColor="#888888"
+            android:textColor="#94A3B8"
             android:textSize="12sp" />
 
         <!-- Floating HUD Switch -->
@@ -178,19 +200,18 @@
             android:id="@+id/crazerecorder_switch_hud"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="48dp"
+            android:minHeight="46dp"
             android:text="@string/crazer_recorder_hud"
-            android:textColor="#FFFFFF"
+            android:textColor="#F1F5F9"
             android:textSize="14sp"
+            android:textStyle="bold"
             tools:ignore="UseSwitchCompatOrMaterialXml" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="-4dp"
-            android:layout_marginBottom="4dp"
             android:text="@string/crazer_recorder_hud_desc"
-            android:textColor="#888888"
+            android:textColor="#94A3B8"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -198,86 +219,93 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_crazerecorder_card"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_craze_home_panel"
         android:orientation="vertical"
-        android:layout_marginBottom="12dp">
+        android:padding="14dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="VIDEO QUALITY"
-            android:textColor="#80FFFFFF"
-            android:textSize="11sp"
-            android:textStyle="bold"
+            android:layout_marginBottom="10dp"
             android:letterSpacing="0.08"
-            android:layout_marginBottom="8dp" />
+            android:text="VIDEO QUALITY"
+            android:textColor="#00E5A0"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
 
         <!-- Resolution Row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:layout_marginBottom="8dp"
             android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
+            android:orientation="horizontal">
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:text="@string/crazer_recorder_resolution"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp" />
+                android:textColor="#F1F5F9"
+                android:textSize="13.5sp" />
 
             <Spinner
                 android:id="@+id/crazerecorder_spinner_resolution"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:minWidth="140dp" />
+                android:minHeight="44dp"
+                android:minWidth="112dp" />
         </LinearLayout>
 
         <!-- FPS Row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:layout_marginBottom="8dp"
             android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
+            android:orientation="horizontal">
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:text="@string/crazer_recorder_fps"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp" />
+                android:textColor="#F1F5F9"
+                android:textSize="13.5sp" />
 
             <Spinner
                 android:id="@+id/crazerecorder_spinner_fps"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:minWidth="140dp" />
+                android:minHeight="44dp"
+                android:minWidth="112dp" />
         </LinearLayout>
 
         <!-- Bitrate Row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:text="@string/crazer_recorder_bitrate"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp" />
+                android:textColor="#F1F5F9"
+                android:textSize="13.5sp" />
 
             <Spinner
                 android:id="@+id/crazerecorder_spinner_bitrate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:minWidth="140dp" />
+                android:minHeight="44dp"
+                android:minWidth="112dp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -285,11 +313,15 @@
     <Button
         android:id="@+id/crazerecorder_btn_recordings"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:backgroundTint="#262626"
-        android:text="@string/crazer_recorder_view_recordings"
-        android:textColor="#D2D2D2"
+        android:layout_height="wrap_content"
+        android:backgroundTint="#1E293B"
+        android:drawablePadding="8dp"
         android:drawableStart="@drawable/ic_craze_video_library"
-        android:drawablePadding="8dp" />
+        android:minHeight="48dp"
+        android:paddingHorizontal="14dp"
+        android:text="@string/crazer_recorder_view_recordings"
+        android:textAllCaps="false"
+        android:textColor="#F1F5F9"
+        android:textSize="13.5sp" />
 
 </LinearLayout>

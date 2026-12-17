@@ -1,17 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Slider row: same rounded card as every other setting, with the slider and its value below the text. -->
+<!-- Merged slider row: seamless row inside unified settings container -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="2dp"
-    android:layout_marginVertical="4dp"
     android:background="@drawable/bg_settings_preference"
     android:clipToPadding="false"
     android:gravity="center_vertical"
-    android:minHeight="60dp"
+    android:minHeight="74dp"
     android:orientation="horizontal"
-    android:paddingHorizontal="16dp"
-    android:paddingVertical="12dp">
+    android:paddingHorizontal="20dp"
+    android:paddingVertical="16dp">
 
     <LinearLayout
         android:id="@+id/icon_frame"
@@ -19,11 +17,13 @@
         android:layout_height="wrap_content"
         android:gravity="start|center_vertical"
         android:orientation="horizontal"
-        android:paddingEnd="14dp">
+        android:paddingEnd="16dp">
         <ImageView
             android:id="@android:id/icon"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_craze_chip_unselected"
+            android:padding="9dp"
             android:scaleType="centerInside"
             android:tint="@color/craze_accent" />
     </LinearLayout>
@@ -41,22 +41,23 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="@color/settings_text_primary"
-            android:textSize="15sp"
+            android:textSize="16.5sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@android:id/summary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:lineSpacingExtra="2dp"
             android:maxLines="4"
             android:textColor="@color/settings_text_secondary"
-            android:textSize="12.5sp" />
+            android:textSize="13.5sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -65,17 +66,23 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:minHeight="28dp"
-                android:paddingHorizontal="12dp" />
+                android:minHeight="36dp"
+                android:paddingHorizontal="10dp"
+                android:progressTint="@color/craze_accent"
+                android:thumbTint="@color/craze_accent" />
 
             <TextView
                 android:id="@+id/seekbar_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:minWidth="56dp"
-                android:textColor="@color/settings_text_primary"
-                android:textSize="13sp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_craze_chip_selected"
+                android:gravity="center"
+                android:minWidth="64dp"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:textColor="@color/craze_accent"
+                android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
