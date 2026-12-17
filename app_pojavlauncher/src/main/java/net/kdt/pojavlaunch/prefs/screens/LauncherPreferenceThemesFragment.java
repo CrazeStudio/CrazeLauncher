@@ -375,7 +375,7 @@ public class LauncherPreferenceThemesFragment extends Fragment {
         input.setGravity(Gravity.TOP | Gravity.START);
         input.setPadding(dp(16), dp(12), dp(16), dp(12));
 
-        new AlertDialog.Builder(requireContext())
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
                 .setTitle("Import Theme JSON")
                 .setView(input)
                 .setNeutralButton("Paste", null)
@@ -391,6 +391,22 @@ public class LauncherPreferenceThemesFragment extends Fragment {
                         Toast.makeText(requireContext(), "Invalid theme JSON", Toast.LENGTH_LONG).show();
                     }
                 })
-                .show();
+                .create();
+        dialog.show();
+
+        Button pasteBtn = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
+        if (pasteBtn != null) {
+            pasteBtn.setOnClickListener(v -> {
+                ClipboardManager cm = (ClipboardManager) requireContext()
+                        .getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip() != null
+                        && cm.getPrimaryClip().getItemCount() > 0) {
+                    CharSequence text = cm.getPrimaryClip().getItemAt(0).getText();
+                    if (text != null) {
+                        input.setText(text);
+                    }
+                }
+            });
+        }
     }
 }

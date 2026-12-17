@@ -113,9 +113,8 @@ public class OptimizedFabricInstallFragment extends FabriclikeInstallFragment {
         String url = "https://api.modrinth.com/v2/project/" + URLEncoder.encode(project, "UTF-8")
                 + "/version?loaders=" + URLEncoder.encode("[\"fabric\"]", "UTF-8")
                 + "&game_versions=" + URLEncoder.encode("[\"" + gameVersion + "\"]", "UTF-8");
-        ByteArrayOutputStream body = new ByteArrayOutputStream();
-        downloadWithRetry(url, body);
-        JSONArray versions = new JSONArray(body.toString("UTF-8"));
+        String body = downloadStringWithRetry(url);
+        JSONArray versions = new JSONArray(body);
         if (versions.length() == 0) {
             skipped.add(project);
             return;
@@ -153,8 +152,8 @@ public class OptimizedFabricInstallFragment extends FabriclikeInstallFragment {
         File target = new File(modsDir, fileName);
         if (!target.exists() || target.length() == 0L) {
             File partial = new File(modsDir, fileName + ".part");
-            try (OutputStream out = new FileOutputStream(partial)) {
-                downloadWithRetry(file.getString("url"), out);
+            try {
+                downloadFileWithRetry(file.getString("url"), partial);
             } catch (IOException e) {
                 partial.delete();
                 throw e;
@@ -176,27 +175,45 @@ public class OptimizedFabricInstallFragment extends FabriclikeInstallFragment {
         }
     }
 
-    private static void downloadWithRetry(String url, OutputStream out) throws IOException {
+    private static String downloadStringWithRetry(String url) throws IOException {
         IOException lastError = null;
         for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
             try {
                 download(url, out);
-                return;
+                return out.toString("UTF-8");
             } catch (IOException e) {
                 lastError = e;
                 if (attempt == MAX_RETRIES) break;
-                if (out instanceof ByteArrayOutputStream) {
-                    ((ByteArrayOutputStream) out).reset();
-                }
-                try {
-                    Thread.sleep(750L * attempt);
-                } catch (InterruptedException ie) {
-                    Thread.currentThread().interrupt();
-                    throw e;
-                }
+                sleepBackoff(attempt, e);
             }
         }
         throw lastError != null ? lastError : new IOException("Download failed: " + url);
+    }
+
+    private static void downloadFileWithRetry(String url, File destination) throws IOException {
+        IOException lastError = null;
+        for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+            try (OutputStream out = new FileOutputStream(destination, false)) {
+                download(url, out);
+                return;
+            } catch (IOException e) {
+                destination.delete();
+                lastError = e;
+                if (attempt == MAX_RETRIES) break;
+                sleepBackoff(attempt, e);
+            }
+        }
+        throw lastError != null ? lastError : new IOException("Download failed: " + url);
+    }
+
+    private static void sleepBackoff(int attempt, IOException cause) throws IOException {
+        try {
+            Thread.sleep(750L * attempt);
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            throw cause;
+        }
     }
 
     private static void download(String url, OutputStream out) throws IOException {
