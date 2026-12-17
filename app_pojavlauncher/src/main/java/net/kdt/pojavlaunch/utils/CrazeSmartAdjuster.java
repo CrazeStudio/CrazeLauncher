@@ -100,7 +100,7 @@ public final class CrazeSmartAdjuster {
             tier = DeviceTier.FLAGSHIP;
         }
 
-        return new DeviceSpecs(totalRamMb, cores, refreshHz, dm.widthPixels, dm.heightPx, tier);
+        return new DeviceSpecs(totalRamMb, cores, refreshHz, dm.widthPixels, dm.heightPixels, tier);
     }
 
     public static int getRecommendedRamMb(@NonNull Context context) {
