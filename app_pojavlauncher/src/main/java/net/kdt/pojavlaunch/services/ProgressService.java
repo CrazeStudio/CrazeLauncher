@@ -24,15 +24,14 @@ import net.kdt.pojavlaunch.progresskeeper.TaskCountListener;
 import net.kdt.pojavlaunch.utils.NotificationUtils;
 
 /**
- * Lazy service which allows the process not to get killed.
- * Can be created from context, can be killed statically
+ * Lazy service which keeps active background downloads/tasks alive.
  */
 public class ProgressService extends Service implements TaskCountListener {
 
     private NotificationManagerCompat notificationManagerCompat;
 
     /** Simple wrapper to start the service */
-    public static void startService(Context context){
+    public static void startService(Context context) {
         Intent intent = new Intent(context, ProgressService.class);
         ContextCompat.startForegroundService(context, intent);
     }
@@ -45,11 +44,11 @@ public class ProgressService extends Service implements TaskCountListener {
         notificationManagerCompat = NotificationManagerCompat.from(getApplicationContext());
         Intent killIntent = new Intent(getApplicationContext(), ProgressService.class);
         killIntent.putExtra("kill", true);
-        PendingIntent pendingKillIntent = PendingIntent.getService(this, NotificationUtils.PENDINGINTENT_CODE_KILL_PROGRESS_SERVICE
-                , killIntent, Build.VERSION.SDK_INT >=23 ? PendingIntent.FLAG_IMMUTABLE : 0);
+        PendingIntent pendingKillIntent = PendingIntent.getService(this, NotificationUtils.PENDINGINTENT_CODE_KILL_PROGRESS_SERVICE,
+                killIntent, Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
         mNotificationBuilder = new NotificationCompat.Builder(this, "channel_id")
-                .setContentTitle(getString(R.string.lazy_service_default_title))
-                .addAction(android.R.drawable.ic_menu_close_clear_cancel,  getString(R.string.notification_terminate), pendingKillIntent)
+                .setContentTitle("CrazeLauncher")
+                .addAction(android.R.drawable.ic_menu_close_clear_cancel, getString(R.string.notification_terminate), pendingKillIntent)
                 .setSmallIcon(R.drawable.notif_icon)
                 .setNotificationSilent();
     }
@@ -57,12 +56,10 @@ public class ProgressService extends Service implements TaskCountListener {
     @SuppressLint("StringFormatInvalid")
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if(intent != null) {
-            if(intent.getBooleanExtra("kill", false)) {
-                stopSelf(); // otherwise Android tries to restart the service since it "crashed"
-                Process.killProcess(Process.myPid());
-                return START_NOT_STICKY;
-            }
+        if (intent != null && intent.getBooleanExtra("kill", false)) {
+            stopSelf();
+            Process.killProcess(Process.myPid());
+            return START_NOT_STICKY;
         }
         Log.d("ProgressService", "Started!");
         mNotificationBuilder.setContentText(getString(R.string.progresslayout_tasks_in_progress, ProgressKeeper.getTaskCount()));
@@ -72,7 +69,7 @@ public class ProgressService extends Service implements TaskCountListener {
         } else {
             startForeground(NotificationUtils.NOTIFICATION_ID_PROGRESS_SERVICE, notification);
         }
-        if(ProgressKeeper.getTaskCount() < 1) stopSelf();
+        if (ProgressKeeper.getTaskCount() < 1) stopSelf();
         else ProgressKeeper.addTaskCountListener(this, false);
 
         return START_NOT_STICKY;
@@ -91,11 +88,11 @@ public class ProgressService extends Service implements TaskCountListener {
 
     @Override
     public boolean onUpdateTaskCount(int taskCount) {
-        Tools.MAIN_HANDLER.post(()->{
-            if(taskCount > 0) {
+        Tools.MAIN_HANDLER.post(() -> {
+            if (taskCount > 0) {
                 mNotificationBuilder.setContentText(getString(R.string.progresslayout_tasks_in_progress, taskCount));
-                notificationManagerCompat.notify(1, mNotificationBuilder.build());
-            }else{
+                notificationManagerCompat.notify(NotificationUtils.NOTIFICATION_ID_PROGRESS_SERVICE, mNotificationBuilder.build());
+            } else {
                 stopSelf();
             }
         });
