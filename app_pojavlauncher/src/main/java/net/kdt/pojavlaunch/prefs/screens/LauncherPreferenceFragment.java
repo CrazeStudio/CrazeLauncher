@@ -14,13 +14,15 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import git.artdeell.mojo.R;
-import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.theme.CrazeTheme;
+import net.kdt.pojavlaunch.theme.CrazeThemeManager;
 import net.kdt.pojavlaunch.utils.CrazeAnimationUtils;
+import net.kdt.pojavlaunch.utils.CrazeMotionHelper;
 
 /**
  * Root Settings Fragment for CrazeLauncher.
- * Features a modern master-detail dual pane layout with frosted glass aesthetic in landscape mode,
- * and a standard clean categorized preference layout in portrait mode.
+ * Master-detail dual pane layout in landscape and clean merged layout in portrait,
+ * including the dedicated Themes & Smart Adjuster tab.
  */
 public class LauncherPreferenceFragment extends Fragment {
 
@@ -74,7 +76,8 @@ public class LauncherPreferenceFragment extends Fragment {
                 root.findViewById(R.id.category_controls),
                 root.findViewById(R.id.category_java),
                 root.findViewById(R.id.category_misc),
-                root.findViewById(R.id.category_experimental)
+                root.findViewById(R.id.category_experimental),
+                root.findViewById(R.id.category_themes)
         };
 
         mCategoryIcons = new ImageView[]{
@@ -82,7 +85,8 @@ public class LauncherPreferenceFragment extends Fragment {
                 root.findViewById(R.id.icon_controls),
                 root.findViewById(R.id.icon_java),
                 root.findViewById(R.id.icon_misc),
-                root.findViewById(R.id.icon_experimental)
+                root.findViewById(R.id.icon_experimental),
+                root.findViewById(R.id.icon_themes)
         };
 
         mCategoryTexts = new TextView[]{
@@ -90,27 +94,28 @@ public class LauncherPreferenceFragment extends Fragment {
                 root.findViewById(R.id.text_controls),
                 root.findViewById(R.id.text_java),
                 root.findViewById(R.id.text_misc),
-                root.findViewById(R.id.text_experimental)
+                root.findViewById(R.id.text_experimental),
+                root.findViewById(R.id.text_themes)
         };
 
         for (int i = 0; i < mCategoryContainers.length; i++) {
             final int index = i;
             if (mCategoryContainers[i] != null) {
-                CrazeAnimationUtils.attachTouchFeedback(mCategoryContainers[i]);
+                CrazeMotionHelper.attachSpringPress(mCategoryContainers[i]);
                 mCategoryContainers[i].setOnClickListener(v -> selectCategory(index));
             }
         }
 
         ViewGroup categoriesContainer = root.findViewById(R.id.categories_container);
         if (categoriesContainer != null) {
-            CrazeAnimationUtils.animateStaggeredChildren(categoriesContainer);
+            CrazeMotionHelper.animateStaggeredChildren(categoriesContainer);
         }
 
         selectCategory(mSelectedCategory);
     }
 
     public void selectCategory(int index) {
-        if (index < 0 || index >= 5) return;
+        if (index < 0 || index >= 6) return;
         mSelectedCategory = index;
 
         updateCategoryStyles();
@@ -132,6 +137,9 @@ public class LauncherPreferenceFragment extends Fragment {
             case 4:
                 targetFragment = new LauncherPreferenceExperimentalFragment();
                 break;
+            case 5:
+                targetFragment = new LauncherPreferenceThemesFragment();
+                break;
             default:
                 targetFragment = new LauncherPreferenceVideoFragment();
                 break;
@@ -142,12 +150,16 @@ public class LauncherPreferenceFragment extends Fragment {
                 .commit();
     }
 
-    private void updateCategoryStyles() {
-        if (mCategoryContainers == null) return;
+    public void refreshAccentTheme() {
+        updateCategoryStyles();
+    }
 
-        int activeColor = getResources().getColor(R.color.craze_accent);
+    private void updateCategoryStyles() {
+        if (mCategoryContainers == null || !isAdded()) return;
+
+        CrazeTheme activeTheme = CrazeThemeManager.getActiveTheme(requireContext());
+        int activeColor = activeTheme.accentColor;
         int inactiveTextColor = getResources().getColor(R.color.craze_text_muted);
-        int inactiveIconColor = getResources().getColor(R.color.craze_text_muted);
 
         for (int i = 0; i < mCategoryContainers.length; i++) {
             boolean isSelected = (i == mSelectedCategory);
@@ -159,7 +171,7 @@ public class LauncherPreferenceFragment extends Fragment {
             }
 
             if (mCategoryIcons != null && mCategoryIcons[i] != null) {
-                mCategoryIcons[i].setImageTintList(ColorStateList.valueOf(isSelected ? activeColor : inactiveIconColor));
+                mCategoryIcons[i].setImageTintList(ColorStateList.valueOf(isSelected ? activeColor : inactiveTextColor));
             }
 
             if (mCategoryTexts != null && mCategoryTexts[i] != null) {

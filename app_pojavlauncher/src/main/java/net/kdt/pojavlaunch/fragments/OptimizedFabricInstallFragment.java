@@ -11,6 +11,7 @@ import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.instances.Instance;
 import net.kdt.pojavlaunch.instances.Instances;
 import net.kdt.pojavlaunch.modloaders.FabriclikeUtils;
+import net.kdt.pojavlaunch.utils.CrazeSmartAdjuster;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -31,9 +32,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Fabric instance with a set of performance mods matching the chosen Minecraft version. */
+/** Fabric instance pre-configured with verified performance mods and device-tuned options.txt. */
 public class OptimizedFabricInstallFragment extends FabriclikeInstallFragment {
     public static final String TAG = "OptimizedFabricInstallFragment";
+    private static final int MAX_RETRIES = 3;
 
     /** Modrinth project slugs. */
     private static final String[] MODS = {
@@ -59,9 +61,15 @@ public class OptimizedFabricInstallFragment extends FabriclikeInstallFragment {
         instance.write();
         Instances.setSelectedInstance(instance);
 
-        File modsDir = new File(instance.getGameDirectory(), "mods");
+        File gameDir = instance.getGameDirectory();
+        File modsDir = new File(gameDir, "mods");
         if (!modsDir.isDirectory() && !modsDir.mkdirs()) {
             throw new IOException("Could not create the mods folder");
+        }
+
+        // Pre-tune Minecraft options.txt for this device
+        if (activity != null) {
+            CrazeSmartAdjuster.applyOptimalOptions(activity, gameDir, CrazeSmartAdjuster.Profile.AUTO);
         }
 
         ArrayDeque<String> queue = new ArrayDeque<>(Arrays.asList(MODS));
@@ -71,8 +79,9 @@ public class OptimizedFabricInstallFragment extends FabriclikeInstallFragment {
         try {
             while (!queue.isEmpty()) {
                 String project = queue.poll();
-                if (done.contains(project)) continue;
-                int percent = processed * 100 / (processed + queue.size() + 1);
+                if (project == null || done.contains(project)) continue;
+                int totalEstimate = Math.max(1, processed + queue.size() + 1);
+                int percent = Math.min(99, (processed * 100) / totalEstimate);
                 ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, percent,
                         R.string.optimized_fabric_downloading, project);
                 processed++;
@@ -83,13 +92,15 @@ public class OptimizedFabricInstallFragment extends FabriclikeInstallFragment {
                     skipped.add(project);
                 }
             }
+            ProgressLayout.setProgress(ProgressLayout.INSTALL_MODPACK, 100,
+                    R.string.optimized_fabric_downloading, "Complete");
         } finally {
             ProgressLayout.clearProgress(ProgressLayout.INSTALL_MODPACK);
         }
 
         if (!skipped.isEmpty() && activity != null) {
             Tools.runOnUiThread(() -> {
-                if (activity.isFinishing()) return;
+                if (activity.isFinishing() || activity.isDestroyed()) return;
                 Tools.dialog(activity, activity.getString(R.string.optimized_fabric_title),
                         activity.getString(R.string.optimized_fabric_skipped, gameVersion,
                                 TextUtils.join("\n", skipped)));
@@ -99,43 +110,58 @@ public class OptimizedFabricInstallFragment extends FabriclikeInstallFragment {
 
     private void installMod(String project, String gameVersion, File modsDir,
                             ArrayDeque<String> queue, Set<String> done, List<String> skipped) throws Exception {
-        String url = "https://api.modrinth.com/v2/project/" + project + "/version?loaders="
-                + URLEncoder.encode("[\"fabric\"]", "UTF-8") + "&game_versions="
-                + URLEncoder.encode("[\"" + gameVersion + "\"]", "UTF-8");
+        String url = "https://api.modrinth.com/v2/project/" + URLEncoder.encode(project, "UTF-8")
+                + "/version?loaders=" + URLEncoder.encode("[\"fabric\"]", "UTF-8")
+                + "&game_versions=" + URLEncoder.encode("[\"" + gameVersion + "\"]", "UTF-8");
         ByteArrayOutputStream body = new ByteArrayOutputStream();
-        download(url, body);
+        downloadWithRetry(url, body);
         JSONArray versions = new JSONArray(body.toString("UTF-8"));
         if (versions.length() == 0) {
             skipped.add(project);
             return;
         }
 
-        // Newest release if there is one, otherwise the newest beta/alpha
+        // Prefer newest stable release; fall back to newest beta/alpha
         JSONObject version = versions.getJSONObject(0);
         for (int i = 0; i < versions.length(); i++) {
-            if ("release".equals(versions.getJSONObject(i).optString("version_type"))) {
-                version = versions.getJSONObject(i);
+            JSONObject candidate = versions.getJSONObject(i);
+            if ("release".equalsIgnoreCase(candidate.optString("version_type"))) {
+                version = candidate;
                 break;
             }
         }
-        String projectId = version.getString("project_id");
-        if (done.contains(projectId)) return;
+        String projectId = version.optString("project_id", project);
+        if (done.contains(projectId)) {
+            done.add(project);
+            return;
+        }
 
-        JSONArray files = version.getJSONArray("files");
+        JSONArray files = version.optJSONArray("files");
+        if (files == null || files.length() == 0) {
+            skipped.add(project);
+            return;
+        }
         JSONObject file = files.getJSONObject(0);
         for (int i = 0; i < files.length(); i++) {
-            if (files.getJSONObject(i).optBoolean("primary")) file = files.getJSONObject(i);
+            JSONObject candidateFile = files.getJSONObject(i);
+            if (candidateFile.optBoolean("primary")) {
+                file = candidateFile;
+                break;
+            }
         }
         String fileName = new File(file.getString("filename")).getName();
         File target = new File(modsDir, fileName);
-        File partial = new File(modsDir, fileName + ".part");
-        try (OutputStream out = new FileOutputStream(partial)) {
-            download(file.getString("url"), out);
-        } catch (IOException e) {
-            partial.delete();
-            throw e;
+        if (!target.exists() || target.length() == 0L) {
+            File partial = new File(modsDir, fileName + ".part");
+            try (OutputStream out = new FileOutputStream(partial)) {
+                downloadWithRetry(file.getString("url"), out);
+            } catch (IOException e) {
+                partial.delete();
+                throw e;
+            }
+            if (target.exists()) target.delete();
+            if (!partial.renameTo(target)) throw new IOException("Could not save " + fileName);
         }
-        if (!partial.renameTo(target)) throw new IOException("Could not save " + fileName);
         done.add(project);
         done.add(projectId);
 
@@ -145,19 +171,55 @@ public class OptimizedFabricInstallFragment extends FabriclikeInstallFragment {
             JSONObject dependency = dependencies.getJSONObject(i);
             if (!"required".equals(dependency.optString("dependency_type"))
                     || dependency.isNull("project_id")) continue;
-            String id = dependency.getString("project_id");
-            if (!done.contains(id)) queue.add(id);
+            String id = dependency.optString("project_id", "");
+            if (!id.isEmpty() && !done.contains(id)) queue.add(id);
         }
+    }
+
+    private static void downloadWithRetry(String url, OutputStream out) throws IOException {
+        IOException lastError = null;
+        for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+            try {
+                download(url, out);
+                return;
+            } catch (IOException e) {
+                lastError = e;
+                if (attempt == MAX_RETRIES) break;
+                if (out instanceof ByteArrayOutputStream) {
+                    ((ByteArrayOutputStream) out).reset();
+                }
+                try {
+                    Thread.sleep(750L * attempt);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
+        }
+        throw lastError != null ? lastError : new IOException("Download failed: " + url);
     }
 
     private static void download(String url, OutputStream out) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
+        connection.setInstanceFollowRedirects(true);
         connection.setRequestProperty("User-Agent", "CrazeStudio/CrazeLauncher");
         connection.setConnectTimeout(15000);
         connection.setReadTimeout(30000);
         try {
-            if (connection.getResponseCode() != 200) {
-                throw new IOException("HTTP " + connection.getResponseCode() + " for " + url);
+            int code = connection.getResponseCode();
+            if (code == 429) {
+                String retryAfter = connection.getHeaderField("Retry-After");
+                if (retryAfter != null) {
+                    try {
+                        long waitMs = Math.min(5000L, Long.parseLong(retryAfter.trim()) * 1000L);
+                        Thread.sleep(waitMs);
+                    } catch (NumberFormatException | InterruptedException ignored) {
+                    }
+                }
+                throw new IOException("HTTP 429 rate-limited for " + url);
+            }
+            if (code != 200) {
+                throw new IOException("HTTP " + code + " for " + url);
             }
             try (InputStream in = connection.getInputStream()) {
                 byte[] buffer = new byte[16384];
