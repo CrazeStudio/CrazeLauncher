@@ -40,6 +40,9 @@ import java.util.Locale;
 public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
 
+    /** Idle hero animations start after the entrance animation, so the first frames stay smooth. */
+    private static final long HERO_LOOPS_DELAY_MS = 700L;
+
     private mcVersionSpinner mVersionSpinner;
     private CrazeAnimationUtils.Loops mHeroLoops;
     private boolean mMoreNavigationPending;
@@ -178,7 +181,11 @@ public class MainMenuFragment extends Fragment {
 
         CrazeAnimationUtils.attachTouchFeedbackRecursively(view);
         CrazeAnimationUtils.playLauncherIntro(view);
-        mHeroLoops = CrazeAnimationUtils.startHeroLoops(view);
+        // Start the endless hero animations only once the entrance has finished.
+        view.postDelayed(() -> {
+            if (!isAdded() || getView() != view || mHeroLoops != null) return;
+            mHeroLoops = CrazeAnimationUtils.startHeroLoops(view);
+        }, HERO_LOOPS_DELAY_MS);
     }
 
     private void safeSwapFragment(Class<? extends androidx.fragment.app.Fragment> fragmentClass, String tag, Bundle args) {
