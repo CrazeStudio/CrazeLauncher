@@ -10,6 +10,7 @@ import android.content.pm.PackageManager;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Looper;
 import android.system.Os;
 import android.view.View;
 import android.widget.ImageButton;
@@ -46,6 +47,9 @@ import net.kdt.pojavlaunch.lifecycle.ContextAwareDoneListener;
 import net.kdt.pojavlaunch.lifecycle.ContextExecutor;
 import net.kdt.pojavlaunch.modloaders.modpacks.imagecache.IconCacheJanitor;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
+import net.kdt.pojavlaunch.theme.CrazeTheme;
+import net.kdt.pojavlaunch.theme.CrazeThemeApplier;
+import net.kdt.pojavlaunch.theme.CrazeThemeManager;
 import net.kdt.pojavlaunch.utils.CrazeAnimationUtils;
 import net.kdt.pojavlaunch.utils.CrazeWindowUtils;
 import net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment;
@@ -70,10 +74,26 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
     private NotificationManager mNotificationManager;
     private ActivityResultLauncher<String> mRequestPermissionLauncher;
 
+    /** Repaints the whole launcher whenever the user changes the theme. */
+    private final CrazeThemeManager.Listener mThemeListener = theme -> {
+        if (isFinishing() || isDestroyed()) return;
+        applyThemeToWindow(theme);
+        CrazeThemeApplier.apply(findViewById(android.R.id.content), theme);
+    };
+
+    private void applyThemeToWindow(@NonNull CrazeTheme theme) {
+        getWindow().setBackgroundDrawable(new ColorDrawable(theme.backgroundColor));
+        CrazeWindowUtils.fillCutout(this, theme.backgroundColor);
+    }
+
     /* Allows to switch from one button "type" to another */
     private final FragmentManager.FragmentLifecycleCallbacks mFragmentCallbackListener = new FragmentManager.FragmentLifecycleCallbacks() {
         @Override
         public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f, @NonNull View v, @Nullable Bundle savedInstanceState) {
+            // Every new screen picks up the active theme before it is first drawn.
+            if (f.getId() == R.id.container_fragment || f.getParentFragment() != null) {
+                CrazeThemeApplier.applyActive(v);
+            }
             // Sub-screens slide/fade in; the home screen plays its own richer intro.
             if (!(f instanceof MainMenuFragment) && f.getId() == R.id.container_fragment) {
                 CrazeAnimationUtils.animateScreenEnter(v);
@@ -125,6 +145,8 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
                             title = getString(R.string.preference_category_miscellaneous);
                         } else if (f instanceof net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceExperimentalFragment) {
                             title = getString(R.string.preference_experimental_title);
+                        } else if (f instanceof net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceThemesFragment) {
+                            title = "Themes";
                         } else if (f instanceof net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment
                                 || f instanceof net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceMainFragment) {
                             title = getString(R.string.settings);
@@ -257,10 +279,10 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
         return getResources().getConfiguration().orientation == ORIENTATION_PORTRAIT;
     }
 
-    /** Paint the notch/cutout area with the launcher background instead of leaving a black strip. */
+    /** Paint the notch/cutout area with the theme background instead of leaving a black strip. */
     @Override
     protected void onInsetsApplied() {
-        CrazeWindowUtils.fillCutout(this, ContextCompat.getColor(this, R.color.background_app));
+        CrazeWindowUtils.fillCutout(this, CrazeThemeManager.getActiveTheme(this).backgroundColor);
     }
 
     @Override
@@ -271,6 +293,10 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Load the saved theme first so the very first frame already uses its colours.
+        final CrazeTheme theme = CrazeThemeManager.getActiveTheme(this);
+        // A solid window background avoids black flashes during screen transitions.
+        getWindow().setBackgroundDrawable(new ColorDrawable(theme.backgroundColor));
         setContentView(R.layout.activity_pojav_launcher);
 
         try {
@@ -280,20 +306,15 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
             throw new RuntimeException(e);
         }
 
-        PojavApplication.sExecutorService.execute(IconCacheJanitor::runJanitor);
-
-        // A solid window background avoids black flashes during screen transitions.
-        getWindow().setBackgroundDrawable(new ColorDrawable(ContextCompat.getColor(this, R.color.background_app)));
         bindViews();
+        CrazeThemeApplier.apply(findViewById(android.R.id.content), theme);
+        CrazeThemeManager.addListener(mThemeListener);
         mRequestPermissionLauncher = this.registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
                 isAllowed -> {
                     if(!isAllowed) Tools.runOnUiThread(() -> Toast.makeText(this, R.string.notification_permission_toast, Toast.LENGTH_LONG).show());
                 }
         );
-        checkNotificationPermission();
-        if(LauncherPreferences.PREF_MIGRATION_NOTICE)
-            PojavApplication.sExecutorService.submit(this::checkPreviousInstalls);
 
         mNotificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         ProgressKeeper.addTaskCountListener(mDoubleLaunchPreventionListener);
@@ -321,8 +342,7 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
 
         new AsyncVersionList().getVersionList(versions -> ExtraCore.setValue(ExtraConstants.RELEASE_TABLE, versions));
         getSupportFragmentManager().registerFragmentLifecycleCallbacks(mFragmentCallbackListener, true);
-        UpdateChecker.checkForUpdates(this);
-        
+
         mProgressLayout.observe(ProgressLayout.DOWNLOAD_GAME);
         mProgressLayout.observe(ProgressLayout.UNPACK_RUNTIME);
         mProgressLayout.observe(ProgressLayout.INSTALL_MODPACK);
@@ -330,6 +350,25 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
         mProgressLayout.observe(ProgressLayout.DOWNLOAD_VERSION_LIST);
         mProgressLayout.observe(ProgressLayout.INSTANCE_INSTALL);
         mProgressLayout.observe(ProgressLayout.DATA_MIGRATION);
+
+        runDeferredStartupWork();
+    }
+
+    /**
+     * Everything the first frame does not need (icon cache cleanup, update check, permission and
+     * migration dialogs) waits until the main thread is idle, so the launcher appears sooner and
+     * the home-screen intro animation is not competing with start-up work.
+     */
+    private void runDeferredStartupWork() {
+        Looper.myQueue().addIdleHandler(() -> {
+            if (isFinishing() || isDestroyed()) return false;
+            PojavApplication.sExecutorService.execute(IconCacheJanitor::runJanitor);
+            UpdateChecker.checkForUpdates(this);
+            checkNotificationPermission();
+            if(LauncherPreferences.PREF_MIGRATION_NOTICE)
+                PojavApplication.sExecutorService.submit(this::checkPreviousInstalls);
+            return false; // one-shot
+        });
     }
 
     @Override
@@ -354,6 +393,7 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        CrazeThemeManager.removeListener(mThemeListener);
         mProgressLayout.cleanUpObservers();
         ProgressKeeper.removeTaskCountListener(mProgressLayout);
         ProgressKeeper.removeTaskCountListener(mProgressServiceKeeper);
