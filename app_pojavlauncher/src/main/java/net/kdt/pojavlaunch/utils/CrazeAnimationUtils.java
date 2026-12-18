@@ -23,6 +23,8 @@ import android.widget.SeekBar;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import net.kdt.pojavlaunch.theme.CrazeThemeManager;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,7 +32,8 @@ import git.artdeell.mojo.R;
 
 /**
  * Launcher motion toolkit. Every entry point is a no-op when the user has disabled animations
- * system-wide (Developer options / battery saver), so the UI stays fully usable without motion.
+ * system-wide (Developer options / battery saver) or turned off "smooth UI animations" in the
+ * Themes settings, so the UI stays fully usable (and fast) without motion.
  */
 public final class CrazeAnimationUtils {
     private CrazeAnimationUtils() {}
@@ -54,13 +57,20 @@ public final class CrazeAnimationUtils {
         }
 
         public void cancel() {
-            for (Animator a : mAnimators) a.cancel();
+            for (Animator a : mAnimators) {
+                a.cancel();
+                // Loops render their view into a hardware layer; release it when they stop.
+                if (a instanceof ObjectAnimator && ((ObjectAnimator) a).getTarget() instanceof View) {
+                    ((View) ((ObjectAnimator) a).getTarget()).setLayerType(View.LAYER_TYPE_NONE, null);
+                }
+            }
             mAnimators.clear();
         }
     }
 
     public static boolean animationsEnabled(@Nullable View view) {
         if (view == null) return false;
+        if (!CrazeThemeManager.areAnimationsEnabled(view.getContext())) return false;
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled();
     }
 
@@ -208,6 +218,9 @@ public final class CrazeAnimationUtils {
 
     private static ObjectAnimator loop(View v, long duration, TimeInterpolator interpolator,
                                        long startDelay, PropertyValuesHolder... holders) {
+        // Animating a view that lives in its own hardware layer only moves a texture on the GPU
+        // instead of re-drawing the view every frame, which keeps the home screen smooth.
+        v.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         ObjectAnimator a = ObjectAnimator.ofPropertyValuesHolder(v, holders);
         a.setDuration(duration);
         a.setInterpolator(interpolator);
