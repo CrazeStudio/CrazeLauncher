@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
@@ -13,15 +15,30 @@ import org.json.JSONException;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
-/** Manages built-in presets, active theme persistence, and JSON import/export. */
+/** Manages built-in presets, active theme persistence, live change notifications and JSON import/export. */
 public final class CrazeThemeManager {
     private static final String PREFS_NAME = "craze_theme_prefs";
     private static final String KEY_ACTIVE_THEME_JSON = "active_theme_json";
 
+    /** Notified (on the main thread) whenever the active theme's colours change. */
+    public interface Listener {
+        void onThemeChanged(@NonNull CrazeTheme theme);
+    }
+
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static final List<Listener> sListeners = new CopyOnWriteArrayList<>();
+
     private static CrazeTheme sCachedTheme;
 
     private static final List<CrazeTheme> BUILT_IN_THEMES = Arrays.asList(
+            // Matches the launcher's original palette in colors.xml, so the default look is unchanged.
+            new CrazeTheme("soft", "Craze Soft", true,
+                    Color.parseColor("#1B1D26"), Color.parseColor("#252836"),
+                    Color.parseColor("#9AA5FF"), Color.parseColor("#1B1D26"),
+                    Color.parseColor("#F1F3FA"), Color.parseColor("#C3C9DA"),
+                    Color.parseColor("#2F3243"), 14, true),
             new CrazeTheme("emerald", "Craze Emerald", true,
                     Color.parseColor("#0B0E14"), Color.parseColor("#121722"),
                     Color.parseColor("#00E5A0"), Color.parseColor("#0B0E14"),
@@ -71,6 +88,14 @@ public final class CrazeThemeManager {
         return BUILT_IN_THEMES.get(0);
     }
 
+    public static void addListener(@NonNull Listener listener) {
+        if (!sListeners.contains(listener)) sListeners.add(listener);
+    }
+
+    public static void removeListener(@NonNull Listener listener) {
+        sListeners.remove(listener);
+    }
+
     @NonNull
     public static synchronized CrazeTheme getActiveTheme(@Nullable Context context) {
         if (sCachedTheme != null) return sCachedTheme;
@@ -90,8 +115,12 @@ public final class CrazeThemeManager {
         return sCachedTheme;
     }
 
-    public static synchronized void saveActiveTheme(@NonNull Context context, @NonNull CrazeTheme theme) {
-        sCachedTheme = theme;
+    public static void saveActiveTheme(@NonNull Context context, @NonNull CrazeTheme theme) {
+        final CrazeTheme previous;
+        synchronized (CrazeThemeManager.class) {
+            previous = sCachedTheme;
+            sCachedTheme = theme;
+        }
         try {
             SharedPreferences prefs = context.getApplicationContext()
                     .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
@@ -99,6 +128,27 @@ public final class CrazeThemeManager {
         } catch (JSONException ignored) {
             // Safe no-op
         }
+        // Only repaint the app when something visible changed (a radius drag still repaints corners).
+        if (previous == null || !sameLook(previous, theme)) dispatch(theme);
+    }
+
+    private static boolean sameLook(CrazeTheme a, CrazeTheme b) {
+        return a.backgroundColor == b.backgroundColor
+                && a.surfaceColor == b.surfaceColor
+                && a.accentColor == b.accentColor
+                && a.accentTextColor == b.accentTextColor
+                && a.textPrimaryColor == b.textPrimaryColor
+                && a.textSecondaryColor == b.textSecondaryColor
+                && a.borderColor == b.borderColor
+                && a.cornerRadiusDp == b.cornerRadiusDp;
+    }
+
+    private static void dispatch(@NonNull CrazeTheme theme) {
+        Runnable r = () -> {
+            for (Listener l : sListeners) l.onThemeChanged(theme);
+        };
+        if (Looper.myLooper() == Looper.getMainLooper()) r.run();
+        else MAIN.post(r);
     }
 
     @NonNull

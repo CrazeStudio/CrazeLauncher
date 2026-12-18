@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tag: view subtree is coloured manually and must be ignored by CrazeThemeApplier. -->
+    <item name="craze_theme_skip" type="id" />
+    <!-- Tag: palette that CrazeThemeApplier last applied to a view. -->
+    <item name="craze_theme_palette" type="id" />
+    <!-- Tag: RecyclerView already has the theme child listener attached. -->
+    <item name="craze_theme_recycler" type="id" />
+</resources>
