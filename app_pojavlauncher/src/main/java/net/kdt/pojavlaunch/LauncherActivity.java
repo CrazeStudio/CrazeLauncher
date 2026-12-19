@@ -52,6 +52,7 @@ import net.kdt.pojavlaunch.theme.CrazeThemeApplier;
 import net.kdt.pojavlaunch.theme.CrazeThemeManager;
 import net.kdt.pojavlaunch.utils.CrazeAnimationUtils;
 import net.kdt.pojavlaunch.utils.CrazeWindowUtils;
+import net.kdt.pojavlaunch.utils.FirstLaunchGuide;
 import net.kdt.pojavlaunch.prefs.screens.LauncherPreferenceFragment;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
 import net.kdt.pojavlaunch.progresskeeper.TaskCountListener;
@@ -355,20 +356,28 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
     }
 
     /**
-     * Everything the first frame does not need (icon cache cleanup, update check, permission and
-     * migration dialogs) waits until the main thread is idle, so the launcher appears sooner and
-     * the home-screen intro animation is not competing with start-up work.
+     * Everything the first frame does not need (icon cache cleanup, update check, first-launch guide,
+     * permission and migration dialogs) waits until the main thread is idle, so the launcher appears
+     * sooner and the home-screen intro animation is not competing with start-up work.
      */
     private void runDeferredStartupWork() {
         Looper.myQueue().addIdleHandler(() -> {
             if (isFinishing() || isDestroyed()) return false;
             PojavApplication.sExecutorService.execute(IconCacheJanitor::runJanitor);
             UpdateChecker.checkForUpdates(this);
-            checkNotificationPermission();
-            if(LauncherPreferences.PREF_MIGRATION_NOTICE)
-                PojavApplication.sExecutorService.submit(this::checkPreviousInstalls);
+            // New players get the guide first; the other first-run dialogs wait until it is closed
+            // so two dialogs never stack on top of each other.
+            boolean guideShown = FirstLaunchGuide.showIfNeeded(this, this::runFirstRunDialogs);
+            if (!guideShown) runFirstRunDialogs();
             return false; // one-shot
         });
+    }
+
+    private void runFirstRunDialogs() {
+        if (isFinishing() || isDestroyed()) return;
+        checkNotificationPermission();
+        if(LauncherPreferences.PREF_MIGRATION_NOTICE)
+            PojavApplication.sExecutorService.submit(this::checkPreviousInstalls);
     }
 
     @Override

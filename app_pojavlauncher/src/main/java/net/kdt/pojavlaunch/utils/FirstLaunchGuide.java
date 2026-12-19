@@ -37,7 +37,7 @@ public final class FirstLaunchGuide {
                             + "zero to playing in a few steps. You can skip it any time."},
             {"1. Add your account",
                     "On the home screen tap the add-account button. Sign in with Microsoft to play online, "
-                            + "or use a Local account for offline play and a LittleSkin/Ely.by account if you use those."},
+                            + "or add a Local account for offline play. Ely.by accounts work too."},
             {"2. Create an instance",
                     "An instance is one Minecraft setup with its own version, mods and worlds. Tap \"New instance\", "
                             + "pick a version (Vanilla, Fabric, Forge, NeoForge or Quilt) and let it install."},
