@@ -73,6 +73,9 @@ import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.prefs.QuickSettingSideDialog;
 import net.kdt.pojavlaunch.services.GameService;
 import net.kdt.pojavlaunch.tasks.AsyncAssetManager;
+import net.kdt.pojavlaunch.theme.CrazeTheme;
+import net.kdt.pojavlaunch.theme.CrazeThemeApplier;
+import net.kdt.pojavlaunch.theme.CrazeThemeManager;
 import net.kdt.pojavlaunch.utils.JREUtils;
 import net.kdt.pojavlaunch.utils.MCOptionUtils;
 import net.kdt.pojavlaunch.authenticator.accounts.Account;
@@ -229,6 +232,10 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         bindValues();
         mControlLayout.setMenuListener(this);
 
+        // Loading screen and menu follow the launcher theme.
+        final CrazeTheme theme = CrazeThemeManager.getActiveTheme(this);
+        CrazeThemeApplier.apply(mLoadingScreen, theme);
+
         CrazeAnimationUtils.attachTouchFeedback(mDrawerPullButton);
         mDrawerPullButton.setOnClickListener(v -> onClickedMenu());
         drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
@@ -249,10 +256,12 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
             // Menu
             navDrawer.setDivider(null);
-navDrawer.setDividerHeight(0);
-int pad = Math.round(Tools.dpToPx(8));
-navDrawer.setPadding(pad, pad, pad, pad);
-navDrawer.setBackgroundColor(0xF20B0E14);
+            navDrawer.setDividerHeight(0);
+            int pad = Math.round(Tools.dpToPx(8));
+            navDrawer.setPadding(pad, pad, pad, pad);
+            navDrawer.setBackgroundColor((theme.backgroundColor & 0xFFFFFF) | 0xF2000000);
+            final int menuAccent = theme.accentColor;
+            final int menuText = theme.textPrimaryColor;
             String[] menuItems = getResources().getStringArray(R.array.menu_ingame);
         gameActionArrayAdapter = new ArrayAdapter<String>(this,
                 R.layout.item_ingame_menu, R.id.ingame_menu_title, menuItems) {
@@ -263,13 +272,13 @@ navDrawer.setBackgroundColor(0xF20B0E14);
                 ImageView icon = row.findViewById(R.id.ingame_menu_icon);
                 TextView title = row.findViewById(R.id.ingame_menu_title);
               int[] menuIcons = { R.drawable.ic_craze_close, R.drawable.ic_craze_log_doc, R.drawable.ic_px_console, R.drawable.ic_sharp_settings_24, R.drawable.ic_craze_gamepad, R.drawable.ic_craze_video_library, R.drawable.ic_craze_screenshot };
-                int[] menuColors = { 0xFF00E5A0, 0xFFFFFFFF, 0xFF00E5A0, 0xFFFFFFFF, 0xFF00E5A0, 0xFFFFFFFF, 0xFF00E5A0 };
+                int[] menuColors = { menuAccent, menuText, menuAccent, menuText, menuAccent, menuText, menuAccent };
                 String[] menuLabels = { "Force Close", "Logs", "Keycode", "Settings", "Controls", "Recorder", "Screenshot" };
                 int idx = Math.min(position, menuIcons.length - 1);
                 icon.setImageResource(menuIcons[idx]);
                 icon.setColorFilter(menuColors[idx]);
                 title.setText(menuLabels[idx]);
-                title.setTextColor(0xFFFFFFFF);
+                title.setTextColor(menuText);
                 return row;
             }
         };
@@ -347,6 +356,15 @@ navDrawer.setBackgroundColor(0xF20B0E14);
         mLoadingTimerText = findViewById(R.id.main_loading_screen_timer);
         mLoadingTipText = findViewById(R.id.main_loading_screen_tip);
         mLoadingStartMs = System.currentTimeMillis();
+
+        // The pull button lives under the loading screen, so give the loading screen its own entry
+        // point to the in-game menu (Force Close, Logs, Settings...) while the game is starting.
+        View loadingMenuButton = findViewById(R.id.loading_menu_button);
+        if (loadingMenuButton != null) {
+            CrazeAnimationUtils.attachTouchFeedback(loadingMenuButton);
+            loadingMenuButton.setOnClickListener(v -> onClickedMenu());
+        }
+
         mLoadingTimerRunnable = new Runnable() {
             @Override
             public void run() {
