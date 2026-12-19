@@ -12,7 +12,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
-        android:paddingVertical="18dp">
+        android:paddingVertical="16dp">
 
         <!-- Header -->
         <LinearLayout
@@ -31,10 +31,10 @@
                     android:id="@+id/themes_title_text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:letterSpacing="0.08"
                     android:text="THEMES &amp; APPEARANCE"
                     android:textColor="@color/craze_accent"
                     android:textSize="13.5sp"
-                    android:letterSpacing="0.08"
                     android:textStyle="bold" />
 
                 <TextView
@@ -42,7 +42,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="Craze Emerald"
+                    android:text="Craze Soft"
                     android:textColor="@color/settings_text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -60,12 +60,12 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
-        <!-- Live Preview Card -->
+        <!-- Live preview: one surface, no nested card -->
         <LinearLayout
             android:id="@+id/themes_preview_bg"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="12dp"
             android:orientation="vertical"
             android:padding="16dp">
 
@@ -74,8 +74,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="14dp">
+                android:orientation="horizontal">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -96,7 +95,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Minecraft 1.21 • Fabric Optimized"
+                        android:text="Changes apply to the whole app instantly"
                         android:textSize="12.5sp" />
                 </LinearLayout>
 
@@ -112,14 +111,14 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Built-in Themes -->
+        <!-- Presets: plain swatches, no boxes -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:layout_marginBottom="10dp"
             android:letterSpacing="0.08"
-            android:text="BUILT-IN PRESETS"
+            android:text="PRESETS"
             android:textColor="@color/craze_accent"
             android:textSize="12.5sp"
             android:textStyle="bold" />
@@ -136,50 +135,14 @@
                 android:orientation="horizontal" />
         </HorizontalScrollView>
 
-        <!-- Import / Export Actions -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/themes_btn_import"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1"
-                android:backgroundTint="#1E293B"
-                android:minHeight="48dp"
-                android:text="Import Theme"
-                android:textAllCaps="false"
-                android:textColor="#F1F5F9"
-                android:textSize="13.5sp"
-                android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/themes_btn_export"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:backgroundTint="#00E5A0"
-                android:minHeight="48dp"
-                android:text="Export Theme"
-                android:textAllCaps="false"
-                android:textColor="#0B0E14"
-                android:textSize="13.5sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <!-- Color Customizers -->
+        <!-- Colors: one flat list with dividers -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="4dp"
             android:letterSpacing="0.08"
-            android:text="CUSTOMIZE COLORS"
+            android:text="COLORS"
             android:textColor="@color/craze_accent"
             android:textSize="12.5sp"
             android:textStyle="bold" />
@@ -190,7 +153,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical" />
 
-        <!-- Corner Radius & Animations -->
+        <!-- Style & motion -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -212,7 +175,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Card Corner Radius"
+                android:text="Corner radius"
                 android:textColor="@color/settings_text_primary"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -243,19 +206,53 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:minHeight="52dp"
-            android:text="Enable smooth UI animations"
+            android:text="Smooth UI animations"
             android:textColor="@color/settings_text_primary"
             android:textSize="15sp"
             android:textStyle="bold" />
 
-        <!-- Smart Adjuster Section -->
+        <!-- Import / export -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/themes_btn_import"
+                style="@style/Widget.AppCompat.Button.Borderless"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="Import theme"
+                android:textAllCaps="false"
+                android:textColor="@color/craze_accent"
+                android:textSize="13.5sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/themes_btn_export"
+                style="@style/Widget.AppCompat.Button.Borderless"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="Export theme"
+                android:textAllCaps="false"
+                android:textColor="@color/craze_accent"
+                android:textSize="13.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Smart adjuster -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="18dp"
             android:layout_marginBottom="6dp"
             android:letterSpacing="0.08"
-            android:text="SMART GAME ADJUSTER (OPTIONS.TXT)"
+            android:text="SMART GAME ADJUSTER"
             android:textColor="@color/craze_accent"
             android:textSize="12.5sp"
             android:textStyle="bold" />
@@ -270,34 +267,32 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="4dp"
             android:orientation="horizontal">
 
             <Button
                 android:id="@+id/smart_adjuster_btn_auto"
+                style="@style/Widget.AppCompat.Button.Borderless"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:backgroundTint="#00E5A0"
                 android:minHeight="48dp"
                 android:text="Auto-Tune"
                 android:textAllCaps="false"
-                android:textColor="#0B0E14"
+                android:textColor="@color/craze_accent"
                 android:textSize="13.5sp"
                 android:textStyle="bold" />
 
             <Button
                 android:id="@+id/smart_adjuster_btn_fps"
+                style="@style/Widget.AppCompat.Button.Borderless"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
                 android:layout_weight="1"
-                android:backgroundTint="#1E293B"
                 android:minHeight="48dp"
                 android:text="Max FPS"
                 android:textAllCaps="false"
-                android:textColor="#F1F5F9"
+                android:textColor="@color/craze_accent"
                 android:textSize="13.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
