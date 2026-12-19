@@ -16,6 +16,7 @@ import androidx.fragment.app.Fragment;
 import git.artdeell.mojo.R;
 import net.kdt.pojavlaunch.theme.CrazeTheme;
 import net.kdt.pojavlaunch.theme.CrazeThemeManager;
+import net.kdt.pojavlaunch.theme.CrazeThemeViews;
 import net.kdt.pojavlaunch.utils.CrazeAnimationUtils;
 import net.kdt.pojavlaunch.utils.CrazeMotionHelper;
 
@@ -108,7 +109,7 @@ public class LauncherPreferenceFragment extends Fragment {
 
         ViewGroup categoriesContainer = root.findViewById(R.id.categories_container);
         if (categoriesContainer != null) {
-            CrazeMotionHelper.animateStaggeredChildren(categoriesContainer);
+            CrazeAnimationUtils.animateStaggeredChildren(categoriesContainer);
         }
 
         selectCategory(mSelectedCategory);
@@ -159,7 +160,8 @@ public class LauncherPreferenceFragment extends Fragment {
 
         CrazeTheme activeTheme = CrazeThemeManager.getActiveTheme(requireContext());
         int activeColor = activeTheme.accentColor;
-        int inactiveTextColor = getResources().getColor(R.color.craze_text_muted);
+        // Muted text = secondary text colour at ~70% so it follows the theme.
+        int inactiveTextColor = (activeTheme.textSecondaryColor & 0xFFFFFF) | 0xB3000000;
 
         for (int i = 0; i < mCategoryContainers.length; i++) {
             boolean isSelected = (i == mSelectedCategory);
@@ -168,6 +170,8 @@ public class LauncherPreferenceFragment extends Fragment {
                 mCategoryContainers[i].setBackgroundResource(
                         isSelected ? R.drawable.bg_settings_category_active : R.drawable.bg_settings_category_inactive
                 );
+                // A stock drawable was just swapped in, so it needs the theme applied again.
+                CrazeThemeViews.reapply(mCategoryContainers[i]);
             }
 
             if (mCategoryIcons != null && mCategoryIcons[i] != null) {
