@@ -31,7 +31,7 @@ public class AsyncAssetManager {
      * Bump this whenever assets/default.json is redesigned. Existing installs keep the old file
      * otherwise (the asset is only copied when missing), so players would never see the change.
      */
-    private static final int DEFAULT_CONTROLS_VERSION = 1;
+    private static final int DEFAULT_CONTROLS_VERSION = 2;
     private static final String ASSET_PREFS = "craze_asset_versions";
     private static final String KEY_DEFAULT_CONTROLS_VERSION = "default_controls_version";
 
