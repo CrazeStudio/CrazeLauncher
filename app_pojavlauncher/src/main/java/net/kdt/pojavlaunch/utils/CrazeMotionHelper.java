@@ -26,6 +26,7 @@ public final class CrazeMotionHelper {
             view.setTranslationY(0f);
             return;
         }
+        view.animate().cancel();
         view.setAlpha(0f);
         view.setScaleX(0.95f);
         view.setScaleY(0.95f);
@@ -38,6 +39,9 @@ public final class CrazeMotionHelper {
                 .setStartDelay(Math.max(0L, delayMs))
                 .setDuration(260L)
                 .setInterpolator(new OvershootInterpolator(0.9f))
+                // The animator is shared per view: clear the delay or every later press-scale
+                // on this view would start late by the same amount.
+                .withEndAction(() -> view.animate().setStartDelay(0L))
                 .start();
     }
 
@@ -56,11 +60,11 @@ public final class CrazeMotionHelper {
                 return false;
             }
             if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                v.animate().scaleX(0.96f).scaleY(0.96f).setDuration(90L)
+                v.animate().setStartDelay(0L).scaleX(0.96f).scaleY(0.96f).setDuration(90L)
                         .setInterpolator(new DecelerateInterpolator()).start();
             } else if (event.getAction() == MotionEvent.ACTION_UP
                     || event.getAction() == MotionEvent.ACTION_CANCEL) {
-                v.animate().scaleX(1f).scaleY(1f).setDuration(150L)
+                v.animate().setStartDelay(0L).scaleX(1f).scaleY(1f).setDuration(150L)
                         .setInterpolator(new OvershootInterpolator(1.2f)).start();
             }
             return false;
