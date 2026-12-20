@@ -50,6 +50,7 @@ import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.theme.CrazeTheme;
 import net.kdt.pojavlaunch.theme.CrazeThemeApplier;
 import net.kdt.pojavlaunch.theme.CrazeThemeManager;
+import net.kdt.pojavlaunch.utils.CrashHelper;
 import net.kdt.pojavlaunch.utils.CrazeAnimationUtils;
 import net.kdt.pojavlaunch.utils.CrazeWindowUtils;
 import net.kdt.pojavlaunch.utils.FirstLaunchGuide;
@@ -378,6 +379,8 @@ public class LauncherActivity extends BaseActivity implements androidx.preferenc
         checkNotificationPermission();
         if(LauncherPreferences.PREF_MIGRATION_NOTICE)
             PojavApplication.sExecutorService.submit(this::checkPreviousInstalls);
+        // Explain the previous game session if it crashed (only ever reported once per log).
+        CrashHelper.checkLastSession(this);
     }
 
     @Override
