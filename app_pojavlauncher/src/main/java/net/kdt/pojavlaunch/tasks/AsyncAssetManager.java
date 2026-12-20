@@ -5,6 +5,7 @@ import static net.kdt.pojavlaunch.Architecture.archAsString;
 import static net.kdt.pojavlaunch.PojavApplication.sExecutorService;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.res.AssetManager;
 import android.util.Log;
 
@@ -25,6 +26,14 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 public class AsyncAssetManager {
+
+    /**
+     * Bump this whenever assets/default.json is redesigned. Existing installs keep the old file
+     * otherwise (the asset is only copied when missing), so players would never see the change.
+     */
+    private static final int DEFAULT_CONTROLS_VERSION = 1;
+    private static final String ASSET_PREFS = "craze_asset_versions";
+    private static final String KEY_DEFAULT_CONTROLS_VERSION = "default_controls_version";
 
     private AsyncAssetManager(){}
 
@@ -68,7 +77,7 @@ public class AsyncAssetManager {
         ProgressLayout.setProgress(ProgressLayout.EXTRACT_SINGLE_FILES, 0);
         sExecutorService.execute(() -> {
             try {
-                Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, false);
+                unpackDefaultControls(ctx);
                 Tools.copyAssetFile(ctx, "launcher_profiles.json", Tools.DIR_GAME_NEW, false);
                 Tools.copyAssetFile(ctx,"resolv.conf",Tools.DIR_DATA, false);
             } catch (IOException e) {
@@ -76,6 +85,33 @@ public class AsyncAssetManager {
             }
             ProgressLayout.clearProgress(ProgressLayout.EXTRACT_SINGLE_FILES);
         });
+    }
+
+    /**
+     * Installs the bundled default controls. When the bundled layout is newer than the one this
+     * device last received, the old default.json is kept as default_old.json and replaced once.
+     */
+    private static void unpackDefaultControls(Context ctx) throws IOException {
+        SharedPreferences prefs = ctx.getSharedPreferences(ASSET_PREFS, Context.MODE_PRIVATE);
+        boolean refresh = prefs.getInt(KEY_DEFAULT_CONTROLS_VERSION, 0) < DEFAULT_CONTROLS_VERSION;
+
+        if (refresh) {
+            File existing = new File(Tools.CTRLMAP_PATH, "default.json");
+            if (existing.isFile()) {
+                try {
+                    // Keep the player's previous default so nothing they customised is lost.
+                    FileUtils.copyFile(existing, new File(Tools.CTRLMAP_PATH, "default_old.json"));
+                } catch (IOException e) {
+                    Log.w("AsyncAssetManager", "Could not back up the old default controls", e);
+                }
+            }
+        }
+
+        Tools.copyAssetFile(ctx, "default.json", Tools.CTRLMAP_PATH, refresh);
+
+        if (refresh) {
+            prefs.edit().putInt(KEY_DEFAULT_CONTROLS_VERSION, DEFAULT_CONTROLS_VERSION).apply();
+        }
     }
 
     public static void unpackComponents(Context ctx){
